@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="玄境 25 标志">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1d9ad"/>
+      <stop offset=".48" stop-color="#d8bd8a"/>
+      <stop offset="1" stop-color="#8c7450"/>
+    </linearGradient>
+    <radialGradient id="bg" cx=".5" cy=".4" r=".7">
+      <stop offset="0" stop-color="#152438"/>
+      <stop offset="1" stop-color="#070b12"/>
+    </radialGradient>
+  </defs>
+  <circle cx="48" cy="48" r="46" fill="url(#bg)" stroke="url(#g)" stroke-width="1.5"/>
+  <circle cx="48" cy="48" r="35" fill="none" stroke="url(#g)" stroke-width=".8" opacity=".55"/>
+  <path d="M48 18a15 15 0 0 0 0 30 15 15 0 0 1 0 30 15 15 0 0 0 0-30 15 15 0 0 1 0-30Z" fill="none" stroke="url(#g)" stroke-width="1.2"/>
+  <circle cx="48" cy="33" r="3" fill="#d8bd8a"/>
+  <circle cx="48" cy="63" r="3" fill="#0a111b" stroke="#d8bd8a" stroke-width="1"/>
+  <text x="48" y="54" text-anchor="middle" font-family="Songti SC, SimSun, serif" font-size="18" fill="#f1d9ad">玄</text>
+  <text x="48" y="84" text-anchor="middle" font-family="Georgia, serif" font-size="8" letter-spacing="3" fill="#d8bd8a">XXV</text>
+</svg>

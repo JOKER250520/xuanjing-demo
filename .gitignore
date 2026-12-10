@@ -1,0 +1,10 @@
+# Windows 系统文件
+desktop.ini
+Thumbs.db
+
+# macOS
+.DS_Store
+
+# 编辑器/本地临时文件
+*.swp
+*~

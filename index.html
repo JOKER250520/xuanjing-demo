@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b12">
+  <meta name="description" content="玄境 25：东方周易、生辰八字与西方塔罗的文化探索原型。纯本地运行，包含独立排盘、六十四卦、78 张塔罗图鉴与本地模拟 AI 融合报告。">
+  <meta name="color-scheme" content="dark">
+  <title>玄境 25 · 东方智慧 / 西方象征 / AI 反思</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="preload" as="image" href="assets/images/xuanjing-bg.jpg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animation.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#app-main">跳到主要内容</a>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-bazi" viewBox="0 0 24 24"><path d="M12 3v18M5 7.5h14M5 16.5h14"/><path d="M7.5 7.5c0 4.5 2 7 4.5 9 2.5-2 4.5-4.5 4.5-9"/><path d="M7.5 16.5c0-4.5 2-7 4.5-9 2.5 2 4.5 4.5 4.5 9"/></symbol>
+    <symbol id="i-yijing" viewBox="0 0 24 24"><path d="M5 5h14M5 9.5h14M8 14h3.5M13.5 14H17M5 18.5h14"/><circle cx="12" cy="12" r="9.5" opacity=".28"/></symbol>
+    <symbol id="i-tarot" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 7.5h6M9 11h6M9 14.5h3"/><path d="M4.2 6.2 2.5 18.1" opacity=".55"/><path d="M19.8 6.2 21.5 18.1" opacity=".55"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M12 3.5 13.6 8l4.4 1.7-4.4 1.6L12 15.8l-1.6-4.5L6 9.7 10.4 8Z"/><path d="M18.5 14.5 19.3 17l2.2.9-2.2.8-.8 2.4-.8-2.4-2.2-.8 2.2-.9Z"/><path d="M5.5 15.5 6 17l1.5.5L6 18l-.5 1.5L5 18l-1.5-.5L5 17Z"/></symbol>
+    <symbol id="i-memory" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4-6.5 4v-16a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 11.5h4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4.5V9h4.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c4.5 0 6.5 10 11 10H21"/><path d="M3 17h3.5c4.5 0 6.5-10 11-10H21"/><path d="m17.5 4 3.5 3-3.5 3M17.5 14l3.5 3-3.5 3"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3.5h11l3 3V21H5Z"/><path d="M8 3.5v6h8v-6M8 21v-7h8v7"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 14h9l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l11-11-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5V17M12 7.2v.3"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7Z"/><path d="M17 12h.2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12 5 5 10-10"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 20 6v6c0 5-3.2 8-8 9.2C7.2 20 4 17 4 12V6Z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14 4l3-3"/><path d="M21 20v-6h-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="8" rx="5" ry="2.5"/><path d="M4 8v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V8"/><ellipse cx="15" cy="15" rx="5" ry="2.5"/><path d="M10 15v3c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-3"/></symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__image"></div>
+    <div class="ambient__veil"></div>
+    <div class="ambient__stars"></div>
+    <div class="ambient__grain"></div>
+  </div>
+
+  <aside class="sidebar" id="sidebar" aria-label="主导航">
+    <a class="brand" href="#/home" data-nav="home" aria-label="玄境 25 首页">
+      <span class="brand__mark"><img src="assets/icons/logo-mark.svg" alt="" width="54" height="54"></span>
+      <span class="brand__text">
+        <span class="brand__name">玄境 <em>25</em></span>
+        <span class="brand__sub">东方智慧 · 西方象征</span>
+      </span>
+    </a>
+
+    <div class="sidebar__rule"><span></span><i>XXV</i><span></span></div>
+
+    <nav class="nav" id="primary-nav">
+      <a class="nav__item" href="#/home" data-nav="home"><span class="nav__num">01</span><span class="nav__icon"><svg class="icon"><use href="#i-home"></use></svg></span><span class="nav__label">玄境总览</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/bazi" data-nav="bazi"><span class="nav__num">02</span><span class="nav__icon"><svg class="icon"><use href="#i-bazi"></use></svg></span><span class="nav__label">生辰八字</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/yijing" data-nav="yijing"><span class="nav__num">03</span><span class="nav__icon"><svg class="icon"><use href="#i-yijing"></use></svg></span><span class="nav__label">周易六十四卦</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/tarot" data-nav="tarot"><span class="nav__num">04</span><span class="nav__icon"><svg class="icon"><use href="#i-tarot"></use></svg></span><span class="nav__label">塔罗七十八牌</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/report" data-nav="report"><span class="nav__num">05</span><span class="nav__icon"><svg class="icon"><use href="#i-report"></use></svg></span><span class="nav__label">AI 融合报告</span><span class="nav__dot"></span></a>
+      <div class="nav__split"><span>记忆与档案</span></div>
+      <a class="nav__item" href="#/memory" data-nav="memory"><span class="nav__num">06</span><span class="nav__icon"><svg class="icon"><use href="#i-memory"></use></svg></span><span class="nav__label">个人记忆</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/history" data-nav="history"><span class="nav__num">07</span><span class="nav__icon"><svg class="icon"><use href="#i-history"></use></svg></span><span class="nav__label">历史报告</span><span class="nav__dot"></span></a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="local-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div><strong>纯本地运行</strong><small>LocalStorage · 无服务器</small></div>
+      </div>
+      <div class="sidebar__quote">「观乎天文，以察时变；<br>观乎人文，以化成天下。」</div>
+      <div class="sidebar__meta"><span>XJ / 25</span><span>BUILD 1.0</span></div>
+    </div>
+  </aside>
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <header class="topbar" id="topbar">
+      <div class="topbar__left">
+        <button class="icon-button menu-toggle" type="button" data-action="toggle-drawer" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+          <svg class="icon"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="topbar__context">
+          <span class="eyebrow" id="top-eyebrow">ORIENTAL COSMOLOGY · TAROT · AI</span>
+          <h2 id="top-title">玄境总览</h2>
+        </div>
+      </div>
+      <div class="topbar__right">
+        <span class="mode-pill"><span class="mode-pill__dot"></span>本地模式</span>
+        <time class="topbar__date" id="top-date"></time>
+        <button class="icon-button topbar__history" type="button" data-nav="history" aria-label="查看历史报告">
+          <svg class="icon"><use href="#i-history"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="app-main" tabindex="-1">
+      <noscript><section class="panel"><h1>需要启用 JavaScript</h1><p>玄境 25 的所有计算与交互均在浏览器本地运行，请启用 JavaScript 后重新打开本页。</p></section></noscript>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__mark"><img src="assets/icons/logo-mark.svg" alt="" width="34" height="34"><span>玄境 25</span></div>
+      <p>东方文化 × 西方象征 × AI 个性化体验。文化探索原型，不构成预测、医疗、法律或投资建议。</p>
+      <div class="site-footer__links">
+        <button type="button" class="text-button" data-action="open-sources">数据来源</button>
+        <button type="button" class="text-button" data-action="open-about">关于本项目</button>
+        <span>© 2026 XJ25</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="modal-root" class="modal-root" hidden></div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/bazi.js"></script>
+  <script src="js/yijing.js"></script>
+  <script src="js/tarot.js"></script>
+  <script src="js/memory.js"></script>
+  <script src="js/ai-report.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

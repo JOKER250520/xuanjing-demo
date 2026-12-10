@@ -1,0 +1,372 @@
+/* ==========================================================================
+   玄境 25 · Responsive rules
+   Desktop exhibition layout → tablet reading → mobile ritual cards
+   ========================================================================== */
+
+@media (max-width: 1480px) {
+  :root { --sidebar-w: 248px; }
+  .hero { gap: 36px; }
+  .hero__visual { min-height: 500px; }
+  .hero__orbit { width: 450px; height: 450px; }
+  .hero__halo { width: 470px; height: 470px; }
+  .tarot-gallery-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hex-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1240px) {
+  :root { --sidebar-w: 226px; }
+  .sidebar { padding-left: 16px; padding-right: 16px; }
+  .brand__name { font-size: 22px; }
+  .brand__mark { flex-basis: 48px; }
+  .brand__mark img { width: 48px; height: 48px; }
+  .nav__item { grid-template-columns: 19px 25px 1fr 7px; gap: 7px; padding: 0 8px; }
+  .nav__label { font-size: 11.5px; }
+  .hero__title { font-size: clamp(46px, 5.8vw, 76px); }
+  .hero__visual { min-height: 460px; }
+  .hero__orbit { width: 390px; height: 390px; }
+  .hero__halo { width: 410px; height: 410px; }
+  .hero-daily { left: 0; }
+  .portal { padding: 22px; min-height: 290px; }
+  .portal h3 { font-size: 26px; }
+  .report-section { grid-template-columns: 180px 1fr; gap: 30px; }
+  .bazi-layout { grid-template-columns: 330px minmax(0, 1fr); }
+  .element-board { grid-template-columns: minmax(0, 1fr) 240px; gap: 20px; }
+}
+
+@media (max-width: 1100px) {
+  :root { --sidebar-w: 0px; }
+  .app-shell { margin-left: 0; }
+  .sidebar {
+    width: min(310px, 84vw);
+    transform: translateX(-104%);
+    transition: transform 0.38s var(--ease-out);
+    box-shadow: 30px 0 80px rgba(0, 0, 0, 0.5);
+    padding: 30px 22px 22px;
+  }
+  .sidebar.is-open { transform: translateX(0); }
+  .brand__name { font-size: 25px; }
+  .brand__mark { flex-basis: 54px; }
+  .brand__mark img { width: 54px; height: 54px; }
+  .nav__item { grid-template-columns: 22px 28px 1fr 8px; gap: 8px; padding: 0 10px; }
+  .nav__label { font-size: 12.5px; }
+  .menu-toggle { display: inline-flex; }
+  .drawer-backdrop { display: block; }
+  .drawer-backdrop[hidden] { display: none; }
+  .topbar { min-height: 80px; }
+  .topbar__left { gap: 13px; }
+  .hero { grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr); gap: 26px; }
+  .hero__visual { min-height: 430px; }
+  .hero__orbit { width: 350px; height: 350px; }
+  .hero__halo { width: 370px; height: 370px; }
+  .hero-card { width: min(64%, 330px); }
+  .hero-daily { width: min(220px, 48%); padding: 14px; }
+  .hero-daily h3 { font-size: 18px; }
+  .portal-grid { gap: 12px; }
+  .portal { min-height: 275px; }
+  .portal--wide { min-height: 200px; }
+  .tarot-top { grid-template-columns: 0.85fr 1.15fr; }
+  .report-section { grid-template-columns: 160px 1fr; gap: 26px; }
+}
+
+@media (max-width: 980px) {
+  main { padding-bottom: 60px; }
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 34px;
+    padding-top: 32px;
+  }
+  .hero__copy { max-width: 720px; }
+  .hero__visual { min-height: 500px; margin-top: 10px; }
+  .hero__orbit { width: 440px; height: 440px; }
+  .hero__halo { width: 460px; height: 460px; }
+  .hero-card { width: min(56%, 350px); }
+  .hero-daily { left: 10%; bottom: 4%; }
+  .hero__stamp { right: 12%; }
+  .hero::before { right: 5%; top: 74%; font-size: 220px; }
+  .hero__meta { gap: 26px; }
+
+  .daily-strip { grid-template-columns: 1fr 1fr; }
+  .daily-intro { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); padding-right: 0; }
+  .daily-item:nth-child(2) { border-left: 0; }
+  .daily-item:nth-child(3) { border-right: 0; }
+
+  .portal-grid { grid-template-columns: repeat(2, 1fr); }
+  .portal { grid-column: span 1; }
+  .portal--wide { grid-column: 1 / -1; }
+  .portal:last-of-type { grid-column: 1 / -1; min-height: 260px; }
+  .home-lower { grid-template-columns: 1fr; }
+
+  .bazi-layout { grid-template-columns: 1fr; }
+  .form-panel { position: static; }
+  .result-panel { min-height: 500px; }
+  .oracle-empty { min-height: 420px; }
+  .element-board { grid-template-columns: minmax(0, 1fr) 280px; }
+
+  .yijing-top { grid-template-columns: 1fr; }
+  .cast-result-panel { min-height: 280px; }
+  .cast-panel { min-height: 360px; }
+  .hex-grid { grid-template-columns: repeat(6, 1fr); }
+  .trigram-strip { grid-template-columns: repeat(4, 1fr); }
+  .trigram:nth-child(4) { border-right: 0; }
+  .trigram:nth-child(-n+4) { border-bottom: 1px solid var(--line); }
+
+  .tarot-top { grid-template-columns: 1fr; }
+  .draw-stage-panel { min-height: 420px; }
+  .tarot-gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .report-builder { grid-template-columns: 1fr; }
+  .compose-panel { position: static; min-height: auto; }
+  .compose-orbit { margin: 30px auto 25px; }
+  .report-options { grid-template-columns: 1fr 1fr; }
+  .report-sheet { padding: 34px; }
+  .report-section { grid-template-columns: 1fr; gap: 20px; }
+  .report-section__marker { position: static; display: flex; align-items: baseline; gap: 14px; }
+  .report-section__index { font-size: 36px; margin: 0; }
+  .report-section__marker h2 { font-size: 21px; }
+  .report-section__marker .eyebrow { margin: 0 0 0 auto; }
+  .report-section { padding: 32px 0; }
+  .report-opening { padding-top: 28px; }
+  .compare-cards { grid-template-columns: 1fr; }
+  .axis-table th, .axis-table td { font-size: 8.5px; padding: 8px; }
+
+  .memory-layout { grid-template-columns: 1fr; }
+  .memory-form { order: -1; }
+  .report-toolbar { align-items: flex-start; }
+}
+
+@media (max-width: 760px) {
+  body { font-size: 14px; }
+  .topbar { min-height: 70px; padding: 12px 18px; gap: 12px; }
+  .topbar__context h2 { font-size: 16px; }
+  .topbar__context .eyebrow { font-size: 7px; letter-spacing: 0.14em; }
+  .topbar__right { gap: 8px; }
+  .topbar__date, .mode-pill { display: none; }
+  .topbar__history { width: 36px; height: 36px; }
+  main { padding: 0 18px 48px; }
+  .page-head { align-items: flex-start; flex-direction: column; gap: 18px; padding-top: 28px; margin-bottom: 26px; }
+  .page-head h1 { font-size: clamp(34px, 9vw, 48px); margin: 9px 0 12px; }
+  .page-head p { font-size: 13px; line-height: 1.9; }
+  .page-head__aside { display: none; }
+  .section-head { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .section-head p { font-size: 12px; }
+
+  .hero { padding-top: 22px; gap: 24px; }
+  .hero__title { font-size: clamp(43px, 12vw, 62px); }
+  .hero__kicker { font-size: 7.5px; margin-bottom: 18px; }
+  .hero__lead { margin: 18px 0 24px; font-size: 13px; }
+  .hero__visual { min-height: 430px; }
+  .hero__orbit { width: 350px; height: 350px; }
+  .hero__halo { width: 370px; height: 370px; }
+  .hero-card { width: min(62%, 300px); }
+  .hero-daily { left: 2%; bottom: 2%; width: min(210px, 55%); }
+  .hero__stamp { right: 4%; width: 52px; height: 52px; font-size: 12px; }
+  .hero::before { display: none; }
+  .hero__meta { gap: 18px; margin-top: 24px; }
+  .hero__meta-item b { font-size: 19px; }
+
+  .daily-strip { grid-template-columns: 1fr; margin-bottom: 48px; }
+  .daily-intro { padding: 22px 0; }
+  .daily-item { border-right: 0; border-top: 1px solid var(--line); padding: 18px 0; }
+  .daily-item:nth-child(2) { border-top: 1px solid var(--line); }
+  .daily-item__glyph { width: 42px; height: 52px; flex-basis: 42px; }
+
+  .portal-grid { grid-template-columns: 1fr; }
+  .portal, .portal--wide, .portal:last-of-type { grid-column: 1 / -1; min-height: 250px; }
+  .portal--wide { display: block; }
+  .portal__bigmark { display: none; }
+  .portal__wide-cta { margin-top: 16px; }
+  .portal--wide h3 { font-size: 31px; }
+  .portal h3 { font-size: 26px; }
+
+  .manifesto { grid-template-columns: auto 1fr; gap: 16px; padding: 24px 0; }
+  .manifesto > span { grid-column: 2; text-align: left; }
+  .manifesto p { font-size: 16px; }
+
+  .field-row { grid-template-columns: 1fr; gap: 0; }
+  .bazi-layout { gap: 14px; }
+  .form-panel { padding: 20px; }
+  .result-panel { padding: 20px; }
+  .pillar-grid { grid-template-columns: repeat(2, 1fr); }
+  .pillar__char b { font-size: 42px; }
+  .element-board { grid-template-columns: 1fr; gap: 14px; padding: 18px 0; }
+  .radar-wrap { order: -1; }
+  .radar-wrap svg { max-width: 230px; }
+  .insight-grid { grid-template-columns: 1fr; }
+  .result-head { flex-direction: column; }
+  .result-head__actions { justify-content: flex-start; }
+
+  .cast-panel { padding: 20px; }
+  .cast-board { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .cast-lines { width: 100%; align-items: center; }
+  .cast-coins { align-self: center; }
+  .cast-result-panel { padding: 22px; }
+  .cast-result__names h3 { font-size: 25px; }
+  .hex-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .hex-card { min-height: 145px; padding: 11px; }
+  .hex-card h3 { font-size: 16px; }
+  .hex-card p { font-size: 7.5px; }
+  .trigram-strip { margin-bottom: 34px; }
+  .trigram { padding: 12px 8px; }
+  .trigram__symbol { font-size: 21px; }
+  .trigram__name { font-size: 13px; }
+  .gallery-toolbar { flex-direction: column; align-items: stretch; }
+  .search-box { width: 100%; }
+
+  .draw-panel { padding: 22px; }
+  .draw-stage-panel { padding: 18px; min-height: 360px; }
+  .draw-stage { min-height: 310px; }
+  .draw-stage__back-stack { width: 150px; height: 225px; }
+  .draw-card { width: min(45%, 160px); }
+  .draw-stage--three .draw-card { width: min(29%, 130px); }
+  .draw-card__caption strong { font-size: 11px; }
+  .tarot-gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .tarot-tile__label strong { font-size: 10px; }
+  .tarot-filters { align-items: flex-start; flex-direction: column; }
+
+  .report-form { padding: 22px; }
+  .report-options { grid-template-columns: 1fr; gap: 12px; }
+  .option-grid--3 { grid-template-columns: 1fr; }
+  .option-grid--2 { grid-template-columns: 1fr; }
+  .compose-panel { padding: 22px; }
+  .compose-orbit { width: 240px; height: 240px; }
+  .compose-orbit__center { inset: 78px; }
+  .report-sheet { padding: 23px 18px; border-radius: 3px; }
+  .report-cover h1 { font-size: clamp(31px, 9vw, 44px); }
+  .report-question { font-size: 15px; }
+  .report-cover__top { flex-direction: column-reverse; gap: 12px; }
+  .report-issue { text-align: left; }
+  .report-cover__meta { gap: 14px; }
+  .report-section { padding: 26px 0; }
+  .report-kicker { font-size: 7px; }
+  .report-compare h2 { font-size: 24px; }
+  .report-compare__head { align-items: flex-start; flex-direction: column; }
+  .action-grid { grid-template-columns: 1fr; }
+  .reflection-item { gap: 12px; }
+  .reflection-item p { font-size: 14.5px; }
+
+  .report-toolbar { flex-direction: column; align-items: flex-start; }
+  .report-toolbar__right { width: 100%; }
+  .report-toolbar__right .btn { flex: 1; padding: 0 10px; }
+
+  .memory-panel, .memory-form { padding: 21px; }
+  .history-item { grid-template-columns: 1fr auto; gap: 10px; padding: 14px; }
+  .history-item__date { grid-column: 1; display: flex; gap: 8px; align-items: baseline; }
+  .history-item__date strong { display: inline; }
+  .history-item__main { grid-column: 1; min-width: 0; }
+  .history-item__actions { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .history-item__meta { margin-top: 5px; }
+  .history-summary { flex-wrap: wrap; gap: 18px; }
+  .history-summary > div:last-child { margin-left: 0 !important; width: 100%; }
+  .daily-intro__meta { flex-wrap: wrap; }
+
+  .site-footer { align-items: flex-start; flex-direction: column; gap: 14px; padding: 22px 18px; }
+  .site-footer__links { flex-wrap: wrap; gap: 12px; }
+
+  .modal-root { padding: 10px; }
+  .modal { max-height: 92vh; border-radius: 15px; }
+  .modal__head { padding: 16px 18px 12px; }
+  .modal__body { padding: 18px; }
+  .modal__foot { padding: 12px 18px; }
+  .hex-detail__body { grid-template-columns: 1fr; }
+  .hex-detail__diagram { min-height: 200px; }
+  .hex-detail__head { gap: 14px; }
+  .hex-detail__symbol { width: 62px; height: 62px; font-size: 36px; }
+  .hex-detail__head h2 { font-size: 28px; }
+  .tarot-detail__layout { grid-template-columns: 1fr; }
+  .tarot-detail__art { width: min(220px, 70%); margin: 0 auto; position: static; }
+  .tarot-detail__head { text-align: center; }
+  .tarot-detail__head .chip-row { justify-content: center; }
+  .toast-root { right: 12px; bottom: 12px; left: 12px; align-items: stretch; }
+  .toast { max-width: none; }
+}
+
+@media (max-width: 520px) {
+  .topbar__context .eyebrow { display: none; }
+  .topbar__context h2 { font-size: 17px; letter-spacing: 0.06em; }
+  .hero__title { font-size: clamp(38px, 12.4vw, 53px); }
+  .hero__actions { flex-direction: column; align-items: stretch; }
+  .hero__actions .btn { width: 100%; }
+  .hero__visual { min-height: 400px; }
+  .hero__orbit { width: 300px; height: 300px; }
+  .hero__halo { width: 320px; height: 320px; }
+  .hero-card { width: 64%; }
+  .hero-daily { left: 0; bottom: 0; width: 64%; padding: 12px; }
+  .hero-daily h3 { font-size: 16px; }
+  .hero-daily p { font-size: 8.5px; }
+  .hero__stamp { top: 1%; right: 3%; }
+  .hero__meta { justify-content: space-between; }
+  .hero__meta-item span { font-size: 7px; }
+
+  .portal { padding: 20px; }
+  .portal h3 { font-size: 25px; }
+  .portal__motif { opacity: 0.32; }
+  .section-head h2 { font-size: 24px; }
+  .daily-item h3 { font-size: 15px; }
+
+  .pillar-grid { gap: 8px; }
+  .pillar { padding: 14px 8px 12px; }
+  .pillar__char b { font-size: 37px; }
+  .pillar__hidden span { font-size: 9px; }
+  .element-summary { flex-wrap: wrap; gap: 12px; }
+  .element-summary__item { min-width: 40%; }
+
+  .cast-lines { width: auto; align-self: center; }
+  .cast-line__bar { width: 86px; }
+  .cast-coins { gap: 12px; }
+  .coin { width: 48px; height: 48px; font-size: 15px; }
+  .cast-actions .btn { width: 100%; }
+  .hex-grid { grid-template-columns: repeat(3, 1fr); }
+  .hex-card { min-height: 136px; }
+  .hex-card h3 { font-size: 15px; }
+  .hex-card__summary { display: none; }
+  .trigram-strip { grid-template-columns: repeat(4, 1fr); }
+
+  .tarot-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tarot-tile__label span { display: none; }
+  .draw-card { width: min(50%, 155px); }
+  .draw-stage--three { gap: 6px; }
+  .draw-stage--three .draw-card { width: 30%; }
+  .draw-card__caption span { font-size: 6px; }
+  .draw-card__caption strong { font-size: 10px; }
+
+  .report-cover { padding-bottom: 25px; }
+  .report-sheet { padding: 20px 14px; }
+  .report-cover h1 { font-size: 29px; }
+  .report-question { font-size: 14px; padding-left: 11px; }
+  .report-question::before { display: block; margin-bottom: 4px; }
+  .report-opening p { font-size: 15px; }
+  .report-prose p { font-size: 14.5px; }
+  .report-section__marker .eyebrow { display: none; }
+  .report-chips .chip { font-size: 8.5px; }
+  .axis-table { display: block; overflow-x: auto; white-space: nowrap; }
+  .reflection-item p { font-size: 13.5px; }
+  .report-closing p { font-size: 20px; }
+
+  .history-summary { gap: 14px; padding: 14px; }
+  .history-summary__item strong { font-size: 21px; }
+  .memory-summary, .memory-form, .memory-panel { padding: 17px; }
+  .memory-entry__main strong { font-size: 10.5px; }
+  .data-boundary { padding: 13px; }
+  .storage-meter { flex-wrap: wrap; }
+
+  .option-grid--2 { grid-template-columns: 1fr 1fr; }
+  .compose-panel__caption { font-size: 9px; }
+  .compose-orbit { width: 220px; height: 220px; }
+  .compose-orbit__center { inset: 70px; font-size: 21px; }
+  .compose-node { width: 49px; height: 49px; font-size: 7px; }
+  .compose-node--2 { right: -3px; }
+  .compose-node--3 { left: -3px; }
+  .report-toolbar__right { flex-wrap: wrap; }
+  .report-toolbar__right .btn { min-width: calc(50% - 8px); }
+}
+
+@media (max-width: 380px) {
+  main { padding-left: 14px; padding-right: 14px; }
+  .hero__title { font-size: 36px; }
+  .hero-daily { width: 70%; }
+  .pillar__char b { font-size: 33px; }
+  .hex-grid { grid-template-columns: repeat(2, 1fr); }
+  .tarot-gallery-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .option-grid--2 { grid-template-columns: 1fr; }
+}

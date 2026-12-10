@@ -1,0 +1,3118 @@
+{
+  "meta": {
+    "title": "塔罗 78 牌图鉴",
+    "tradition": "Rider–Waite–Smith 象征传统（中文阐释为文化再创作）",
+    "deckCount": 78,
+    "source": "牌名、牌组结构与基础牌义参考 Tarotoo Tarot Card Meanings 开放数据集（MIT License）；中文牌义、象征描述、主题标签与全部牌面视觉为玄境 25 原创或改编。",
+    "artNote": "本项目不附带第三方牌面扫描图；所有卡面均由 CSS 与 SVG 程序化生成，使用原创几何符号与汉字印记。",
+    "reversalNote": "逆位并非‘坏牌’，而是同一象征能量的内折、延迟、过量或需要觉察的一面。",
+    "disclaimer": "塔罗解读用于象征反思与文化体验，不构成确定性预测。"
+  },
+  "suits": [
+    {
+      "key": "wands",
+      "name": "权杖",
+      "nameEn": "Wands",
+      "element": "火",
+      "tone": "ember",
+      "glyph": "♣"
+    },
+    {
+      "key": "cups",
+      "name": "圣杯",
+      "nameEn": "Cups",
+      "element": "水",
+      "tone": "tide",
+      "glyph": "♡"
+    },
+    {
+      "key": "swords",
+      "name": "宝剑",
+      "nameEn": "Swords",
+      "element": "风",
+      "tone": "steel",
+      "glyph": "†"
+    },
+    {
+      "key": "pentacles",
+      "name": "星币",
+      "nameEn": "Pentacles",
+      "element": "土",
+      "tone": "jade",
+      "glyph": "✦"
+    }
+  ],
+  "cards": [
+    {
+      "id": 0,
+      "name": "愚者",
+      "nameEn": "The Fool",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 0,
+      "roman": "0",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "新开始",
+          "自由",
+          "信任",
+          "冒险"
+        ],
+        "reversed": [
+          "鲁莽",
+          "犹豫",
+          "逃避责任",
+          "准备不足"
+        ]
+      },
+      "upright": "愚者站在悬崖边，行囊很轻，眼睛望向天空。他象征尚未被经验规训的起点：好奇、信任、愿意迈出第一步。正位不保证安全，而是提醒你保留试错的勇气。",
+      "reversed": "逆位时，轻盈可能变成逃避，冒险也可能缺少准备。先分清楚你是在信任直觉，还是在回避必要的责任。",
+      "symbolism": "悬崖、白玫瑰、行囊与远方的太阳",
+      "themes": [
+        "beginning",
+        "action",
+        "trust"
+      ],
+      "advice": "把那个‘如果失败也没关系’的小实验，真的做一次。",
+      "glyph": "愚",
+      "tone": "steel",
+      "correspondence": "风 · Uranus · Aquarius"
+    },
+    {
+      "id": 1,
+      "name": "魔术师",
+      "nameEn": "The Magician",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 1,
+      "roman": "I",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "显化",
+          "意志",
+          "资源",
+          "专注"
+        ],
+        "reversed": [
+          "分心",
+          "操控",
+          "能力错配",
+          "空谈"
+        ]
+      },
+      "upright": "魔术师一手指天、一手指地，桌上四元素齐备。它表示资源已经在场，关键在意志、专注与把想法变成动作。",
+      "reversed": "逆位提示工具虽多却未聚焦，或表达与真实能力之间出现缝隙。先减少炫技，回到一项可验证的练习。",
+      "symbolism": "无限符号、权杖、圣杯、宝剑、星币与红玫瑰",
+      "themes": [
+        "action",
+        "clarity",
+        "structure"
+      ],
+      "advice": "列出你已有的三项资源，用其中一项完成一个可见的成果。",
+      "glyph": "术",
+      "tone": "steel",
+      "correspondence": "风 · Mercury · Gemini"
+    },
+    {
+      "id": 2,
+      "name": "女祭司",
+      "nameEn": "The High Priestess",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 2,
+      "roman": "II",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "直觉",
+          "静默",
+          "内在知识",
+          "潜意识"
+        ],
+        "reversed": [
+          "忽略直觉",
+          "秘密",
+          "情感封闭",
+          "自欺"
+        ]
+      },
+      "upright": "女祭司坐在黑白双柱之间，卷轴半掩。她代表尚未被语言说尽的内在知识：静下来，答案可能以感觉、梦或迟疑出现。",
+      "reversed": "逆位时，直觉被噪音覆盖，或秘密开始制造距离。不要用‘我还没准备好’代替真实的倾听。",
+      "symbolism": "黑白双柱、帷幕、石榴、月冠与卷轴",
+      "themes": [
+        "inner",
+        "rest",
+        "trust"
+      ],
+      "advice": "给自己一段不输入信息的时间，记录最先浮现的三个词。",
+      "glyph": "月",
+      "tone": "tide",
+      "correspondence": "水 · Moon · Cancer"
+    },
+    {
+      "id": 3,
+      "name": "皇后",
+      "nameEn": "The Empress",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 3,
+      "roman": "III",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "丰盛",
+          "滋养",
+          "创造",
+          "身体"
+        ],
+        "reversed": [
+          "过度付出",
+          "依赖",
+          "创造力受阻",
+          "忽视自己"
+        ]
+      },
+      "upright": "皇后坐在丰饶的花园里，麦田与森林围绕。她象征滋养、创造与身体性的丰盛：让事物生长，而不是催熟。",
+      "reversed": "逆位可能表示把照顾全部给了别人，或创造能量被日常耗尽。先把自己放回被滋养的位置。",
+      "symbolism": "麦田、森林、维纳斯符号、王座与流水",
+      "themes": [
+        "abundance",
+        "relation",
+        "self"
+      ],
+      "advice": "为身体安排一件真正恢复能量的事，并把它当成正事。",
+      "glyph": "生",
+      "tone": "jade",
+      "correspondence": "土 · Venus · Taurus"
+    },
+    {
+      "id": 4,
+      "name": "皇帝",
+      "nameEn": "The Emperor",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 4,
+      "roman": "IV",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "秩序",
+          "权威",
+          "稳定",
+          "边界"
+        ],
+        "reversed": [
+          "控制",
+          "僵化",
+          "权力失衡",
+          "专断"
+        ]
+      },
+      "upright": "皇帝坐在石座上，铠甲与公羊象征结构化的力量。他关乎边界、责任与可持续的秩序：自由需要框架才能长久。",
+      "reversed": "逆位时，秩序可能变成控制，或权威缺乏温度。检查你是在建立结构，还是在用规则掩饰不安。",
+      "symbolism": "石座、公羊头、权杖、铠甲与远山",
+      "themes": [
+        "structure",
+        "action",
+        "discipline"
+      ],
+      "advice": "为一件混乱的事写下清晰的规则、负责人和截止时间。",
+      "glyph": "帝",
+      "tone": "ember",
+      "correspondence": "火 · Mars · Aries"
+    },
+    {
+      "id": 5,
+      "name": "教皇",
+      "nameEn": "The Hierophant",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 5,
+      "roman": "V",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "传统",
+          "指引",
+          "共同价值",
+          "学习"
+        ],
+        "reversed": [
+          "教条",
+          "叛逆",
+          "缺乏引导",
+          "形式主义"
+        ]
+      },
+      "upright": "教皇在双柱之间举手祝福，信众俯身聆听。他象征传统、师承与共同价值：有些智慧需要经由他人与仪式传递。",
+      "reversed": "逆位提示对教条的质疑，也可能表示缺少可信的引导。区分‘我不认同’与‘我只是不想被约束’。",
+      "symbolism": "三重冠、祝福手势、双柱与信众",
+      "themes": [
+        "structure",
+        "relation",
+        "trust"
+      ],
+      "advice": "找一位真正有实践经验的人请教，同时保留自己的判断。",
+      "glyph": "教",
+      "tone": "jade",
+      "correspondence": "土 · Venus · Taurus"
+    },
+    {
+      "id": 6,
+      "name": "恋人",
+      "nameEn": "The Lovers",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 6,
+      "roman": "VI",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "结合",
+          "选择",
+          "价值一致",
+          "真诚"
+        ],
+        "reversed": [
+          "价值冲突",
+          "逃避选择",
+          "关系失衡",
+          "诱惑"
+        ]
+      },
+      "upright": "恋人以天使、男女与两棵树构成伊甸园场景。它不仅谈爱情，也谈一个人如何在欲望、价值与关系之间做出选择。",
+      "reversed": "逆位时，选择被拖延，或关系中的价值差异开始显露。先承认不一致，再谈是否继续。",
+      "symbolism": "天使、裸身男女、生命树、智慧树与火焰",
+      "themes": [
+        "relation",
+        "trust",
+        "change"
+      ],
+      "advice": "把选择背后的价值排序写下来，看看哪一项不能妥协。",
+      "glyph": "合",
+      "tone": "steel",
+      "correspondence": "风 · Mercury · Gemini"
+    },
+    {
+      "id": 7,
+      "name": "战车",
+      "nameEn": "The Chariot",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 7,
+      "roman": "VII",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "决心",
+          "胜利",
+          "自律",
+          "方向"
+        ],
+        "reversed": [
+          "失控",
+          "急躁",
+          "方向不明",
+          "内耗"
+        ]
+      },
+      "upright": "战车由两只斯芬克斯拉动，驾驭者以意志统合相反的力量。它象征专注、自律与在矛盾中保持方向。",
+      "reversed": "逆位时，速度超过了掌控，或两种欲望互相拉扯。先停下来校准方向，而不是更用力。",
+      "symbolism": "战车、两只斯芬克斯、星冠与权杖",
+      "themes": [
+        "action",
+        "discipline",
+        "clarity"
+      ],
+      "advice": "设一个本周唯一的主目标，把其他机会暂时放进等待区。",
+      "glyph": "行",
+      "tone": "tide",
+      "correspondence": "水 · Moon · Cancer"
+    },
+    {
+      "id": 8,
+      "name": "力量",
+      "nameEn": "Strength",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 8,
+      "roman": "VIII",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "勇气",
+          "温柔的力量",
+          "耐心",
+          "自我信任"
+        ],
+        "reversed": [
+          "自我怀疑",
+          "压抑",
+          "耗竭",
+          "逞强"
+        ]
+      },
+      "upright": "女子以温柔的手安抚狮子，而不是以暴力制服它。力量牌讲的是与本能合作：真正的勇气包含耐心与自我慈悲。",
+      "reversed": "逆位时，你也许在用逞强掩盖恐惧，或把压抑误当成控制。允许自己承认累。",
+      "symbolism": "女子与狮、无限符号、花环与远山",
+      "themes": [
+        "inner",
+        "trust",
+        "rest"
+      ],
+      "advice": "对最害怕的那件事，先做一个温柔而诚实的小步骤。",
+      "glyph": "柔",
+      "tone": "ember",
+      "correspondence": "火 · Sun · Leo"
+    },
+    {
+      "id": 9,
+      "name": "隐者",
+      "nameEn": "The Hermit",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 9,
+      "roman": "IX",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "独处",
+          "内省",
+          "智慧",
+          "寻找"
+        ],
+        "reversed": [
+          "孤立",
+          "逃避",
+          "固步自封",
+          "迷失"
+        ]
+      },
+      "upright": "隐者站在雪山之巅，以灯笼照亮脚下的一小段路。他象征主动的独处与内在寻找：答案不需要一次照亮全部。",
+      "reversed": "逆位时，独处可能变成隔离，或你用思考代替行动。确认你是在恢复，还是在躲开关系。",
+      "symbolism": "灯笼、六芒星、手杖、雪山与深色斗篷",
+      "themes": [
+        "inner",
+        "rest",
+        "clarity"
+      ],
+      "advice": "安排一次不带屏幕的散步，只问自己一个真正重要的问题。",
+      "glyph": "隐",
+      "tone": "jade",
+      "correspondence": "土 · Mercury · Virgo"
+    },
+    {
+      "id": 10,
+      "name": "命运之轮",
+      "nameEn": "Wheel of Fortune",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 10,
+      "roman": "X",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "转机",
+          "循环",
+          "时机",
+          "变化"
+        ],
+        "reversed": [
+          "重复",
+          "抗拒变化",
+          "失控感",
+          "旧循环"
+        ]
+      },
+      "upright": "轮盘在云中转动，四活物守在四方。它象征周期与转折：有些变化不由你控制，但你可以选择如何进入下一轮。",
+      "reversed": "逆位提示同样的模式再次出现，或你对变化过度抵抗。看清循环中的那一环，才有机会中断它。",
+      "symbolism": "轮盘、四活物、字母 TARO、云与蛇",
+      "themes": [
+        "change",
+        "trust",
+        "release"
+      ],
+      "advice": "找出最近重复出现的一个模式，只改变其中最小的动作。",
+      "glyph": "轮",
+      "tone": "ember",
+      "correspondence": "火 · Jupiter · Sagittarius"
+    },
+    {
+      "id": 11,
+      "name": "正义",
+      "nameEn": "Justice",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 11,
+      "roman": "XI",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "公正",
+          "因果",
+          "诚实",
+          "责任"
+        ],
+        "reversed": [
+          "偏见",
+          "逃责",
+          "失衡",
+          "不公"
+        ]
+      },
+      "upright": "正义手持天平与宝剑，要求事实、比例与责任。它不保证结果令人舒服，但邀请你做出经得起回看的判断。",
+      "reversed": "逆位时，偏见、双重标准或逃避责任正在发生。先承认自己在其中的那一份。",
+      "symbolism": "天平、宝剑、王冠、帷幕与双柱",
+      "themes": [
+        "clarity",
+        "structure",
+        "trust"
+      ],
+      "advice": "把一件事的事实、感受与判断分开写，再决定下一步。",
+      "glyph": "衡",
+      "tone": "steel",
+      "correspondence": "风 · Venus · Libra"
+    },
+    {
+      "id": 12,
+      "name": "倒吊人",
+      "nameEn": "The Hanged Man",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 12,
+      "roman": "XII",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "暂停",
+          "换位",
+          "放下",
+          "新视角"
+        ],
+        "reversed": [
+          "拖延",
+          "无意义牺牲",
+          "抗拒",
+          "僵持"
+        ]
+      },
+      "upright": "倒吊人以自愿的暂停换取新视角，头顶的光环说明他并非受害者。有些问题需要先放下控制，才会显出新解。",
+      "reversed": "逆位时，暂停变成了拖延，或牺牲已经失去意义。问自己：我还在等什么？这个等待值得吗？",
+      "symbolism": "倒吊者、T 形树、光环、绑绳与交叉双腿",
+      "themes": [
+        "rest",
+        "release",
+        "clarity"
+      ],
+      "advice": "主动暂停一个决定 24 小时，从对方或未来的视角重写它。",
+      "glyph": "舍",
+      "tone": "tide",
+      "correspondence": "水 · Neptune · Pisces"
+    },
+    {
+      "id": 13,
+      "name": "死神",
+      "nameEn": "Death",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 13,
+      "roman": "XIII",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "结束",
+          "转化",
+          "清空",
+          "重生"
+        ],
+        "reversed": [
+          "抗拒结束",
+          "停滞",
+          "旧伤",
+          "恐惧变化"
+        ]
+      },
+      "upright": "死神骑马而来，白玫瑰与落日暗示结束并非纯粹毁灭。它要求你承认某个阶段已经结束，好让能量回到当下。",
+      "reversed": "逆位时，结束被拖延，旧关系或旧身份仍在占据空间。温柔而清楚地完成告别，比假装没事更有力量。",
+      "symbolism": "白马、黑旗、白玫瑰、落日与远塔",
+      "themes": [
+        "release",
+        "change",
+        "risk"
+      ],
+      "advice": "为一个已经结束的阶段举行一个小而具体的告别仪式。",
+      "glyph": "蜕",
+      "tone": "tide",
+      "correspondence": "水 · Mars · Scorpio"
+    },
+    {
+      "id": 14,
+      "name": "节制",
+      "nameEn": "Temperance",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 14,
+      "roman": "XIV",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "平衡",
+          "调和",
+          "耐心",
+          "整合"
+        ],
+        "reversed": [
+          "失衡",
+          "过量",
+          "急躁",
+          "极端"
+        ]
+      },
+      "upright": "天使在两只杯之间调和流水，一只脚在水中、一只脚在岸上。节制不是平庸，而是让不同部分找到可持续的比例。",
+      "reversed": "逆位时，某种力量过量，或你在两个极端之间来回摆荡。先减少剂量，再谈平衡。",
+      "symbolism": "天使、双杯、流水、一条通往远山的路",
+      "themes": [
+        "rest",
+        "structure",
+        "trust"
+      ],
+      "advice": "给一件容易过量的事设定具体上限，并安排一个替代动作。",
+      "glyph": "节",
+      "tone": "ember",
+      "correspondence": "火 · Jupiter · Sagittarius"
+    },
+    {
+      "id": 15,
+      "name": "恶魔",
+      "nameEn": "The Devil",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 15,
+      "roman": "XV",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "束缚",
+          "欲望",
+          "模式",
+          "诱惑"
+        ],
+        "reversed": [
+          "松开枷锁",
+          "觉察",
+          "重获主动",
+          "戒断"
+        ]
+      },
+      "upright": "恶魔牌中的锁链其实并不紧，人物却停留在原地。它描绘欲望、依赖与自愿的束缚：看见模式，是松动的开始。",
+      "reversed": "逆位象征觉察与松绑，也可能只是把同样的模式换了一个对象。诚实面对诱因，别急着宣布自由。",
+      "symbolism": "山羊头、锁链、倒五芒星、火炬与裸身男女",
+      "themes": [
+        "risk",
+        "inner",
+        "release"
+      ],
+      "advice": "写下那个让你反复回到原点的诱因，并为它设计一个替代路径。",
+      "glyph": "缚",
+      "tone": "jade",
+      "correspondence": "土 · Saturn · Capricorn"
+    },
+    {
+      "id": 16,
+      "name": "高塔",
+      "nameEn": "The Tower",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 16,
+      "roman": "XVI",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "崩塌",
+          "真相",
+          "突变",
+          "解放"
+        ],
+        "reversed": [
+          "延迟崩塌",
+          "抗拒",
+          "余震",
+          "恐惧"
+        ]
+      },
+      "upright": "闪电击中高塔，虚假的结构被迫瓦解。高塔不浪漫化灾难，但它承认：有些真相会以破坏的方式到来。",
+      "reversed": "逆位时，崩塌被延迟，或你在废墟上强行维持旧秩序。先处理余震，再决定重建什么。",
+      "symbolism": "高塔、闪电、坠落的人、王冠与黑云",
+      "themes": [
+        "change",
+        "risk",
+        "release"
+      ],
+      "advice": "列出你正在勉强维持的一个结构，评估它是否还值得修复。",
+      "glyph": "破",
+      "tone": "ember",
+      "correspondence": "火 · Mars · Aries"
+    },
+    {
+      "id": 17,
+      "name": "星星",
+      "nameEn": "The Star",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 17,
+      "roman": "XVII",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "希望",
+          "疗愈",
+          "更新",
+          "灵感"
+        ],
+        "reversed": [
+          "失去信心",
+          "封闭",
+          "希望受抑",
+          "失望"
+        ]
+      },
+      "upright": "星光下，女子将水倒入池与土地，远处朱鹮带来更新。星星象征灾后的希望与温柔疗愈：光不必刺眼，也能指引。",
+      "reversed": "逆位时，希望被疲惫遮住，或你不愿再相信任何好事。先允许失望存在，再为微小的恢复留门。",
+      "symbolism": "八芒星、水罐、水池、朱鹮与远山",
+      "themes": [
+        "trust",
+        "inner",
+        "abundance"
+      ],
+      "advice": "为未来的自己写一封短信，只写一件你仍愿意期待的事。",
+      "glyph": "星",
+      "tone": "steel",
+      "correspondence": "风 · Saturn · Aquarius"
+    },
+    {
+      "id": 18,
+      "name": "月亮",
+      "nameEn": "The Moon",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 18,
+      "roman": "XVIII",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "潜意识",
+          "幻象",
+          "不确定",
+          "直觉"
+        ],
+        "reversed": [
+          "迷雾散去",
+          "焦虑",
+          "自欺结束",
+          "真相浮现"
+        ]
+      },
+      "upright": "月亮照在两条塔之间，狼犬与小龙虾从水中出现。它描绘不确定、梦与潜意识：现在看到的未必是全部。",
+      "reversed": "逆位时，迷雾开始散去，或焦虑已经盖过直觉。先区分事实与想象，再行动。",
+      "symbolism": "月亮、狼犬、小龙虾、双塔与蜿蜒小路",
+      "themes": [
+        "inner",
+        "risk",
+        "clarity"
+      ],
+      "advice": "把担忧写成‘事实 / 推测 / 感受’三栏，看看哪一栏最重。",
+      "glyph": "梦",
+      "tone": "tide",
+      "correspondence": "水 · Jupiter · Pisces"
+    },
+    {
+      "id": 19,
+      "name": "太阳",
+      "nameEn": "The Sun",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 19,
+      "roman": "XIX",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "喜悦",
+          "清晰",
+          "生命力",
+          "成功"
+        ],
+        "reversed": [
+          "暂时阴霾",
+          "过度乐观",
+          "疲惫",
+          "延迟"
+        ]
+      },
+      "upright": "太阳照耀花园，白马上的孩童张开双臂。它象征清晰、生命力与公开的喜悦：好的东西值得被看见和分享。",
+      "reversed": "逆位时，光被云遮住，或过度乐观掩盖了疲惫。快乐不需要表演，先恢复真实感受。",
+      "symbolism": "太阳、白马、向日葵、孩童与红色旗帜",
+      "themes": [
+        "abundance",
+        "clarity",
+        "action"
+      ],
+      "advice": "把一件让你开心的小事分享给一个人，不用等它完美。",
+      "glyph": "日",
+      "tone": "ember",
+      "correspondence": "火 · Sun · Leo"
+    },
+    {
+      "id": 20,
+      "name": "审判",
+      "nameEn": "Judgement",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 20,
+      "roman": "XX",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "觉醒",
+          "召唤",
+          "复盘",
+          "重生"
+        ],
+        "reversed": [
+          "自责",
+          "回避召唤",
+          "悬而未决",
+          "旧事重提"
+        ]
+      },
+      "upright": "号角响起，沉睡者回应召唤。审判关乎复盘、原谅与重新选择：过去的事实不变，但你与它的关系可以改变。",
+      "reversed": "逆位时，自责或逃避让召唤变得模糊。先区分‘我错了’与‘我仍然可以行动’。",
+      "symbolism": "天使、号角、复活的人群、十字旗与海",
+      "themes": [
+        "change",
+        "inner",
+        "trust"
+      ],
+      "advice": "为一段旧事写下你学到的三件事，然后决定要回应哪个召唤。",
+      "glyph": "醒",
+      "tone": "ember",
+      "correspondence": "火 · Pluto · Scorpio"
+    },
+    {
+      "id": 21,
+      "name": "世界",
+      "nameEn": "The World",
+      "arcana": "major",
+      "arcanaLabel": "大阿尔卡那",
+      "suit": null,
+      "suitName": "大阿尔卡那",
+      "suitEn": "Major Arcana",
+      "rank": null,
+      "rankLabel": "",
+      "number": 21,
+      "roman": "XXI",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "完成",
+          "整合",
+          "圆满",
+          "自由"
+        ],
+        "reversed": [
+          "差一步",
+          "未收尾",
+          "害怕结束",
+          "停滞"
+        ]
+      },
+      "upright": "舞者在花环中央，四活物见证一个周期的完成。世界牌不是永恒完美，而是承认一段旅程已经走完，可以进入下一圈。",
+      "reversed": "逆位时，收尾还差一步，或你因为害怕结束而迟迟不完成。把最后一件事做完，新的空间才会出现。",
+      "symbolism": "花环、舞者、四活物、权杖与紫色丝带",
+      "themes": [
+        "structure",
+        "release",
+        "abundance"
+      ],
+      "advice": "列出最后一个未完成的小步骤，今天把它关掉。",
+      "glyph": "成",
+      "tone": "jade",
+      "correspondence": "土 · Saturn · Capricorn"
+    },
+    {
+      "id": 22,
+      "name": "权杖王牌",
+      "nameEn": "Ace of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 1,
+      "rankLabel": "王牌",
+      "number": 1,
+      "roman": "Ⅰ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "灵感",
+          "新机会",
+          "创造火花"
+        ],
+        "reversed": [
+          "延迟",
+          "缺乏方向",
+          "热情不足"
+        ]
+      },
+      "upright": "火种被递到手中：一个灵感、邀请或值得尝试的新方向正在出现。正位鼓励你先点燃，再学习如何维持火焰。",
+      "reversed": "热情可能被延迟、分散或困在想象里。先确认自己真正想创造什么，再投入资源。",
+      "symbolism": "云中手握发芽的权杖，远方城堡与河流。",
+      "themes": [
+        "action",
+        "beginning"
+      ],
+      "advice": "先做一个 30 分钟就能看到雏形的尝试。",
+      "glyph": "一",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 23,
+      "name": "权杖二",
+      "nameEn": "Two of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 2,
+      "rankLabel": "二",
+      "number": 2,
+      "roman": "Ⅱ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "规划",
+          "远见",
+          "抉择"
+        ],
+        "reversed": [
+          "犹豫",
+          "计划落空",
+          "舒适区"
+        ]
+      },
+      "upright": "你已握住第一根权杖，却仍站在熟悉的墙内眺望世界。此牌关乎把愿景变成路线，并为远行做选择。",
+      "reversed": "计划可能停留在纸面，或因为害怕失去安全感而迟迟不动。先把下一步具体化。",
+      "symbolism": "手持地球仪眺望海面，两根权杖一高一低。",
+      "themes": [
+        "action",
+        "relation",
+        "change"
+      ],
+      "advice": "为那个想了很久的方向写出一张三步路线图。",
+      "glyph": "二",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 24,
+      "name": "权杖三",
+      "nameEn": "Three of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 3,
+      "rankLabel": "三",
+      "number": 3,
+      "roman": "Ⅲ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "扩展",
+          "进展",
+          "远见"
+        ],
+        "reversed": [
+          "延迟",
+          "视野受限",
+          "等待"
+        ]
+      },
+      "upright": "船已出海，视野正在打开。此牌表示早期投入开始产生回响，适合观察趋势、等待回航，同时继续扩展。",
+      "reversed": "进展比预期慢，或你只看见远方的可能性而忽略眼前协作。调整预期，不必收回全部期待。",
+      "symbolism": "高崖上的人望着远处归航的船只，三根权杖立地。",
+      "themes": [
+        "action",
+        "relation",
+        "abundance"
+      ],
+      "advice": "把等待变成观察：记录一个正在发生的微小信号。",
+      "glyph": "三",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 25,
+      "name": "权杖四",
+      "nameEn": "Four of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 4,
+      "rankLabel": "四",
+      "number": 4,
+      "roman": "Ⅳ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "庆祝",
+          "归属",
+          "里程碑"
+        ],
+        "reversed": [
+          "庆祝延后",
+          "家庭摩擦",
+          "不稳定"
+        ]
+      },
+      "upright": "四根权杖搭起庆祝之门，象征阶段性的归属与安定。它邀请你承认成果，让共同体的喜悦成为下一程的根基。",
+      "reversed": "庆祝被推迟，或家庭与团队中出现细小裂缝。先处理归属感，而不是用热闹遮盖问题。",
+      "symbolism": "花环与四根权杖搭成门，远处人群庆祝。",
+      "themes": [
+        "action",
+        "structure",
+        "rest"
+      ],
+      "advice": "为最近完成的一件事，安排一次真诚的小庆祝。",
+      "glyph": "四",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 26,
+      "name": "权杖五",
+      "nameEn": "Five of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 5,
+      "rankLabel": "五",
+      "number": 5,
+      "roman": "Ⅴ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "竞争",
+          "摩擦",
+          "混乱"
+        ],
+        "reversed": [
+          "回避冲突",
+          "内耗",
+          "平息"
+        ]
+      },
+      "upright": "多人各持权杖，能量彼此碰撞。竞争与摩擦未必是坏事，它在测试你的立场，也迫使规则变得清楚。",
+      "reversed": "冲突可能转入地下，变成消耗或回避。把争夺改成明确的协商，别让内耗代替行动。",
+      "symbolism": "五个人各持权杖交错挥舞，场面混乱。",
+      "themes": [
+        "action",
+        "risk",
+        "change"
+      ],
+      "advice": "把一场争执改写成三个具体可谈的条件。",
+      "glyph": "五",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 27,
+      "name": "权杖六",
+      "nameEn": "Six of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 6,
+      "rankLabel": "六",
+      "number": 6,
+      "roman": "Ⅵ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "胜利",
+          "认可",
+          "信心"
+        ],
+        "reversed": [
+          "缺乏认可",
+          "自大",
+          "成果受质疑"
+        ]
+      },
+      "upright": "骑手戴冠而归，众人以权杖相迎。此牌关于被看见的成果，也提醒认可只是过程，不是身份。",
+      "reversed": "期待中的认可没有到来，或自信滑向自满。把评价权部分收回，继续做能证明自己的事。",
+      "symbolism": "骑白马者戴桂冠，众人高举权杖簇拥。",
+      "themes": [
+        "action",
+        "clarity"
+      ],
+      "advice": "公开分享一次成果，同时写下下一步要补的功课。",
+      "glyph": "六",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 28,
+      "name": "权杖七",
+      "nameEn": "Seven of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 7,
+      "rankLabel": "七",
+      "number": 7,
+      "roman": "Ⅶ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "坚持",
+          "防守",
+          "立场"
+        ],
+        "reversed": [
+          "疲惫",
+          "退让",
+          "孤立"
+        ]
+      },
+      "upright": "站在高处，以一根权杖抵挡六根。此牌象征为重要立场而守，不是好战，而是知道什么值得坚持。",
+      "reversed": "长期防御让人疲惫，你可能把一切建议都当成攻击。分清真正的威胁与善意的提醒。",
+      "symbolism": "站在高地，以一根权杖抵挡下方六根。",
+      "themes": [
+        "action",
+        "inner",
+        "rest"
+      ],
+      "advice": "指出你真正要守的底线，其余部分留出协商空间。",
+      "glyph": "七",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 29,
+      "name": "权杖八",
+      "nameEn": "Eight of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 8,
+      "rankLabel": "八",
+      "number": 8,
+      "roman": "Ⅷ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "加速",
+          "消息",
+          "迅速"
+        ],
+        "reversed": [
+          "延误",
+          "急躁",
+          "信息混乱"
+        ]
+      },
+      "upright": "八根权杖破空而来，消息、行动与节奏同时加速。此牌适合推进，但要求你先对准方向，否则速度只会放大偏差。",
+      "reversed": "延误、误解或过快的节奏造成混乱。先同步信息，再重新启动。",
+      "symbolism": "八根权杖在空中飞驰，下方河流与田野。",
+      "themes": [
+        "action",
+        "change"
+      ],
+      "advice": "在加速前，先给相关的人发一条对齐信息。",
+      "glyph": "八",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 30,
+      "name": "权杖九",
+      "nameEn": "Nine of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 9,
+      "rankLabel": "九",
+      "number": 9,
+      "roman": "Ⅸ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "韧性",
+          "最后坚持",
+          "警觉"
+        ],
+        "reversed": [
+          "过度防御",
+          "倦怠",
+          "放弃边缘"
+        ]
+      },
+      "upright": "带着旧伤仍守在最后一根权杖前。此牌赞美韧性，也提醒你不必把警觉变成永不卸下的盔甲。",
+      "reversed": "过度防御和倦怠正在消耗你。允许自己求助，或暂时退出战场。",
+      "symbolism": "头缠绷带的人守在九根权杖前，神情警觉。",
+      "themes": [
+        "action",
+        "abundance",
+        "inner"
+      ],
+      "advice": "把‘再撑一下’改成一次真实的休息或求助。",
+      "glyph": "九",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 31,
+      "name": "权杖十",
+      "nameEn": "Ten of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 10,
+      "rankLabel": "十",
+      "number": 10,
+      "roman": "Ⅹ",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "责任",
+          "重负",
+          "承担"
+        ],
+        "reversed": [
+          "放下负担",
+          "过劳",
+          "无法放手"
+        ]
+      },
+      "upright": "抱着十根权杖前行，责任已经遮住视线。此牌不是赞美硬扛，而是问你：哪些重量本不该由你独自承担？",
+      "reversed": "过度负荷到了必须卸下的时刻。放下不是失败，是让系统重新分配。",
+      "symbolism": "人物抱着十根权杖前行，几乎看不见道路。",
+      "themes": [
+        "action",
+        "release",
+        "structure"
+      ],
+      "advice": "列出三项负担，选一项交还、外包或推迟。",
+      "glyph": "十",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 32,
+      "name": "权杖侍从",
+      "nameEn": "Page of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 11,
+      "rankLabel": "侍从",
+      "number": 11,
+      "roman": "侍",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "热情",
+          "探索",
+          "消息"
+        ],
+        "reversed": [
+          "三分钟热度",
+          "方向不明",
+          "坏消息"
+        ]
+      },
+      "upright": "年轻的火元素在探索世界，带来消息、好奇与尝试的冲动。此牌鼓励学习，但不必急着成为专家。",
+      "reversed": "热情来得快也散得快，计划可能缺少落点。给好奇心一个可完成的小项目。",
+      "symbolism": "站在荒漠中，手持权杖，衣饰有火蜥蜴。",
+      "themes": [
+        "action",
+        "beginning",
+        "clarity"
+      ],
+      "advice": "给好奇心设一个一周内可交付的小实验。",
+      "glyph": "侍",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 33,
+      "name": "权杖骑士",
+      "nameEn": "Knight of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 12,
+      "rankLabel": "骑士",
+      "number": 12,
+      "roman": "骑",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "行动",
+          "冒险",
+          "热情"
+        ],
+        "reversed": [
+          "冲动",
+          "半途而废",
+          "鲁莽"
+        ]
+      },
+      "upright": "骑士策马向前，把火元素变成行动。此牌关于勇气与冒险，也测试你能否在速度中保持方向。",
+      "reversed": "冲动、鲁莽或三分钟热度可能带来代价。先确认目的地，再加速。",
+      "symbolism": "身披铠甲骑马跃起，权杖前指。",
+      "themes": [
+        "action",
+        "risk"
+      ],
+      "advice": "在行动前写下‘我为什么要去’和‘何时停’。",
+      "glyph": "骑",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 34,
+      "name": "权杖王后",
+      "nameEn": "Queen of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 13,
+      "rankLabel": "王后",
+      "number": 13,
+      "roman": "后",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "自信",
+          "魅力",
+          "温暖"
+        ],
+        "reversed": [
+          "嫉妒",
+          "自我怀疑",
+          "控制"
+        ]
+      },
+      "upright": "王后坐在火元素中央，温暖而有磁场。此牌象征自信、魅力与创造力，也提醒你不必通过取悦来发光。",
+      "reversed": "自我怀疑、嫉妒或控制欲遮蔽了本来的光。把注意力收回自己的创造。",
+      "symbolism": "正面端坐，手持权杖与向日葵，黑猫相伴。",
+      "themes": [
+        "action",
+        "inner",
+        "trust"
+      ],
+      "advice": "做一件只为自己开心、不需要被点赞的事。",
+      "glyph": "后",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 35,
+      "name": "权杖国王",
+      "nameEn": "King of Wands",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "wands",
+      "suitName": "权杖",
+      "suitEn": "Wands",
+      "rank": 14,
+      "rankLabel": "国王",
+      "number": 14,
+      "roman": "王",
+      "element": "火",
+      "keywords": {
+        "upright": [
+          "远见",
+          "领导",
+          "创业"
+        ],
+        "reversed": [
+          "专断",
+          "急躁",
+          "虚荣"
+        ]
+      },
+      "upright": "国王以远见统御火元素，能把热情变成事业。此牌鼓励大胆领导，同时要求你为跟随者承担后果。",
+      "reversed": "专断、急躁或虚荣可能透支信任。把愿景说清楚，也给别人发言的位置。",
+      "symbolism": "王座饰有火蜥蜴，手持权杖，火焰披风。",
+      "themes": [
+        "action",
+        "structure"
+      ],
+      "advice": "把愿景讲成别人能参与的角色，而不只是你的雄心。",
+      "glyph": "王",
+      "tone": "ember",
+      "correspondence": "火元素 · 权杖"
+    },
+    {
+      "id": 36,
+      "name": "圣杯王牌",
+      "nameEn": "Ace of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 1,
+      "rankLabel": "王牌",
+      "number": 1,
+      "roman": "Ⅰ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "新感情",
+          "开启",
+          "同情"
+        ],
+        "reversed": [
+          "情感堵塞",
+          "自我耗竭",
+          "错过"
+        ]
+      },
+      "upright": "一只圣杯从云中递出，情感之水开始流动。此牌象征新的爱、同情与创造力，先允许心被触动。",
+      "reversed": "情感可能被压抑，或你把所有水都倒给别人。先照顾自己的杯子。",
+      "symbolism": "云中手托圣杯，五道水流涌出，白鸽飞临。",
+      "themes": [
+        "relation",
+        "beginning"
+      ],
+      "advice": "今天允许自己感受一件事，不急着解释它。",
+      "glyph": "一",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 37,
+      "name": "圣杯二",
+      "nameEn": "Two of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 2,
+      "rankLabel": "二",
+      "number": 2,
+      "roman": "Ⅱ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "伙伴",
+          "相互吸引",
+          "和解"
+        ],
+        "reversed": [
+          "失衡",
+          "分离",
+          "误解"
+        ]
+      },
+      "upright": "两人相对举杯，象征平等的连接与相互选择。此牌关注关系中的回应，而不是单方面的想象。",
+      "reversed": "关系中出现失衡、误解或依赖。把期待说出来，别用沉默测试对方。",
+      "symbolism": "男女相对举杯，上方有双蛇杖与狮首。",
+      "themes": [
+        "relation",
+        "change"
+      ],
+      "advice": "向一个重要的人表达一次明确的感谢或邀请。",
+      "glyph": "二",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 38,
+      "name": "圣杯三",
+      "nameEn": "Three of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 3,
+      "rankLabel": "三",
+      "number": 3,
+      "roman": "Ⅲ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "友谊",
+          "庆祝",
+          "共享"
+        ],
+        "reversed": [
+          "过度社交",
+          "小团体",
+          "流言"
+        ]
+      },
+      "upright": "三位女子举杯共舞，友谊与共享的喜悦被点亮。此牌鼓励庆祝，也提醒群体需要边界。",
+      "reversed": "社交过量、流言或小团体压力可能消耗你。选择真正滋养你的陪伴。",
+      "symbolism": "三位女子举杯共舞，脚下果实与丰收。",
+      "themes": [
+        "relation",
+        "abundance"
+      ],
+      "advice": "主动联系一位久未见面的朋友，安排一次无目的的相聚。",
+      "glyph": "三",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 39,
+      "name": "圣杯四",
+      "nameEn": "Four of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 4,
+      "rankLabel": "四",
+      "number": 4,
+      "roman": "Ⅳ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "沉思",
+          "倦怠",
+          "错过邀请"
+        ],
+        "reversed": [
+          "重新接受",
+          "觉察机会",
+          "走出冷漠"
+        ]
+      },
+      "upright": "树下的人抱臂不看云中递来的杯。此牌描绘倦怠与错过，也提醒新的邀请可能就在眼前。",
+      "reversed": "冷漠开始松动，你愿意重新看见机会。先从小小的接受开始。",
+      "symbolism": "树下年轻人抱臂，云中手递来第四只杯。",
+      "themes": [
+        "relation",
+        "structure",
+        "rest"
+      ],
+      "advice": "把最近拒绝的一件事重新拿出来看一眼，只评估，不答应。",
+      "glyph": "四",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 40,
+      "name": "圣杯五",
+      "nameEn": "Five of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 5,
+      "rankLabel": "五",
+      "number": 5,
+      "roman": "Ⅴ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "失落",
+          "哀伤",
+          "遗憾"
+        ],
+        "reversed": [
+          "接受",
+          "向前",
+          "疗愈开始"
+        ]
+      },
+      "upright": "低头看着倒下的三只杯，却忘了身后还有两只。此牌允许悲伤，也邀请你逐步看见尚存的东西。",
+      "reversed": "哀伤开始转向接受，或你开始能回望失去之外的部分。疗愈需要时间，不必催。",
+      "symbolism": "黑披风者低头看着倒下的三杯，身后两杯尚存。",
+      "themes": [
+        "relation",
+        "risk",
+        "change"
+      ],
+      "advice": "为失去写一段不急着积极的文字，然后数一数还在的东西。",
+      "glyph": "五",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 41,
+      "name": "圣杯六",
+      "nameEn": "Six of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 6,
+      "rankLabel": "六",
+      "number": 6,
+      "roman": "Ⅵ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "怀旧",
+          "童真",
+          "重逢"
+        ],
+        "reversed": [
+          "困在过去",
+          "理想化",
+          "无法长大"
+        ]
+      },
+      "upright": "孩童递花，旧日的甜意被重新唤起。此牌关于怀旧、纯真与重逢，适合温柔地回看，而不是住进过去。",
+      "reversed": "记忆被理想化，或你害怕长大与离开。把怀旧变成资源，而不是退路。",
+      "symbolism": "孩童递花给另一个孩子，六只杯盛满白花。",
+      "themes": [
+        "relation",
+        "action",
+        "clarity"
+      ],
+      "advice": "翻看一张旧照片，写下它今天仍能给你的一个力量。",
+      "glyph": "六",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 42,
+      "name": "圣杯七",
+      "nameEn": "Seven of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 7,
+      "rankLabel": "七",
+      "number": 7,
+      "roman": "Ⅶ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "选择",
+          "想象",
+          "诱惑"
+        ],
+        "reversed": [
+          "看清",
+          "聚焦",
+          "幻灭"
+        ]
+      },
+      "upright": "云中浮现七只杯，每只都盛着不同的幻象。此牌描述选择与想象，提醒你看清哪些愿望经得起现实检验。",
+      "reversed": "迷雾开始散去，你愿意聚焦。先排除一个不切实际的选项。",
+      "symbolism": "云雾中浮现七只杯，杯中各有不同幻象。",
+      "themes": [
+        "relation",
+        "inner",
+        "rest"
+      ],
+      "advice": "把三个选项写成‘代价’而不是‘好处’，再做决定。",
+      "glyph": "七",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 43,
+      "name": "圣杯八",
+      "nameEn": "Eight of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 8,
+      "rankLabel": "八",
+      "number": 8,
+      "roman": "Ⅷ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "离开",
+          "寻找意义",
+          "转身"
+        ],
+        "reversed": [
+          "犹豫",
+          "回头",
+          "逃离"
+        ]
+      },
+      "upright": "在月光下离开八只杯，走向更深的自我。此牌不是失败，而是对‘已经不够’的诚实承认。",
+      "reversed": "你想离开却又回头，或迟迟无法告别。先确认你真正寻找的是什么。",
+      "symbolism": "月光下人物离开八只杯，走向远山与未知。",
+      "themes": [
+        "relation",
+        "action",
+        "change"
+      ],
+      "advice": "写下一个你想离开的处境，以及离开后要寻找的具体东西。",
+      "glyph": "八",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 44,
+      "name": "圣杯九",
+      "nameEn": "Nine of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 9,
+      "rankLabel": "九",
+      "number": 9,
+      "roman": "Ⅸ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "满足",
+          "愿望实现",
+          "享受"
+        ],
+        "reversed": [
+          "表面满足",
+          "贪求",
+          "自满"
+        ]
+      },
+      "upright": "圆桌上九只杯排列，人物抱臂而坐。此牌关于愿望实现与满足，也问：这真的是我想要的吗？",
+      "reversed": "表面的满足掩盖了更深的空。不要用拥有来替代感受。",
+      "symbolism": "圆桌上九杯排列，人物抱臂而坐，神情满足。",
+      "themes": [
+        "relation",
+        "abundance",
+        "inner"
+      ],
+      "advice": "享受一件已经拥有的东西，不急着追求下一件。",
+      "glyph": "九",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 45,
+      "name": "圣杯十",
+      "nameEn": "Ten of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 10,
+      "rankLabel": "十",
+      "number": 10,
+      "roman": "Ⅹ",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "幸福",
+          "家庭和谐",
+          "归属"
+        ],
+        "reversed": [
+          "家庭裂痕",
+          "理想破灭",
+          "失衡"
+        ]
+      },
+      "upright": "彩虹下十只杯成拱，家人相拥。此牌象征情感归属与共同幸福，提醒幸福需要被维护，而不是只被想象。",
+      "reversed": "家庭或理想关系出现裂痕。把完美画面放下，先谈真实需求。",
+      "symbolism": "彩虹下十杯成拱，家人相拥，远方屋舍。",
+      "themes": [
+        "relation",
+        "release",
+        "structure"
+      ],
+      "advice": "对家人或伙伴说出一件你真正需要的事。",
+      "glyph": "十",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 46,
+      "name": "圣杯侍从",
+      "nameEn": "Page of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 11,
+      "rankLabel": "侍从",
+      "number": 11,
+      "roman": "侍",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "情感开放",
+          "创意消息",
+          "直觉初现"
+        ],
+        "reversed": [
+          "情绪不稳",
+          "逃避",
+          "幼稚"
+        ]
+      },
+      "upright": "年轻的杯元素带来情感开放与创意消息。此牌鼓励感受，也提醒你给情绪一个安全的容器。",
+      "reversed": "情绪可能过于敏感或逃避现实。先命名感受，再决定行动。",
+      "symbolism": "手持圣杯，杯中跃出一条鱼，海边微风。",
+      "themes": [
+        "relation",
+        "beginning",
+        "clarity"
+      ],
+      "advice": "把此刻最强烈的情绪命名，再问它需要什么。",
+      "glyph": "侍",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 47,
+      "name": "圣杯骑士",
+      "nameEn": "Knight of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 12,
+      "rankLabel": "骑士",
+      "number": 12,
+      "roman": "骑",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "浪漫",
+          "邀请",
+          "跟随内心"
+        ],
+        "reversed": [
+          "情绪化",
+          "空头承诺",
+          "逃避现实"
+        ]
+      },
+      "upright": "骑士托杯缓行，带来浪漫、邀请与跟随内心的冲动。此牌关于真诚的表达，而不是完美的话术。",
+      "reversed": "承诺可能多于行动，或情绪把判断带走。看行动，不只听话。",
+      "symbolism": "骑白马缓行，手托圣杯，姿态优雅。",
+      "themes": [
+        "relation",
+        "action",
+        "risk"
+      ],
+      "advice": "把一个感受转成一个具体、可兑现的邀请。",
+      "glyph": "骑",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 48,
+      "name": "圣杯王后",
+      "nameEn": "Queen of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 13,
+      "rankLabel": "王后",
+      "number": 13,
+      "roman": "后",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "共情",
+          "情感深度",
+          "直觉"
+        ],
+        "reversed": [
+          "情绪淹没",
+          "过度付出",
+          "操控"
+        ]
+      },
+      "upright": "王后坐在水边，能容纳情绪而不被淹没。此牌象征共情、直觉与疗愈，也提醒共情需要边界。",
+      "reversed": "过度付出、情绪淹没或通过照顾控制。先回到自己的感受。",
+      "symbolism": "水边王座，手持华丽圣杯，脚边水波。",
+      "themes": [
+        "relation",
+        "inner",
+        "trust"
+      ],
+      "advice": "在照顾别人之前，先问自己‘我现在的容量是多少’。",
+      "glyph": "后",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 49,
+      "name": "圣杯国王",
+      "nameEn": "King of Cups",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "cups",
+      "suitName": "圣杯",
+      "suitEn": "Cups",
+      "rank": 14,
+      "rankLabel": "国王",
+      "number": 14,
+      "roman": "王",
+      "element": "水",
+      "keywords": {
+        "upright": [
+          "情绪成熟",
+          "外交",
+          "平衡"
+        ],
+        "reversed": [
+          "情感压抑",
+          "冷漠",
+          "操控"
+        ]
+      },
+      "upright": "国王坐在海上，情绪成熟而稳定。此牌关于在感受与责任之间保持平衡，以柔和的方式行使权威。",
+      "reversed": "情绪被压抑，或以冷静掩盖冷漠。允许真实感受进入对话。",
+      "symbolism": "海上王座，手持圣杯与权杖，水面平静。",
+      "themes": [
+        "relation",
+        "structure",
+        "action"
+      ],
+      "advice": "在一次重要对话中，同时说出事实与感受。",
+      "glyph": "王",
+      "tone": "tide",
+      "correspondence": "水元素 · 圣杯"
+    },
+    {
+      "id": 50,
+      "name": "宝剑王牌",
+      "nameEn": "Ace of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 1,
+      "rankLabel": "王牌",
+      "number": 1,
+      "roman": "Ⅰ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "清晰",
+          "突破",
+          "真相"
+        ],
+        "reversed": [
+          "混乱",
+          "误判",
+          "表达受阻"
+        ]
+      },
+      "upright": "云中手握宝剑，剑尖挑开迷雾。此牌象征清晰的突破与真相，但也提醒真相需要被妥善表达。",
+      "reversed": "信息混乱、判断失误或表达受阻。先回到事实，别急着下结论。",
+      "symbolism": "云中手握宝剑，剑尖王冠，橄榄与棕榈。",
+      "themes": [
+        "clarity",
+        "beginning"
+      ],
+      "advice": "把一件事的事实与猜测分成两栏写下来。",
+      "glyph": "一",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 51,
+      "name": "宝剑二",
+      "nameEn": "Two of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 2,
+      "rankLabel": "二",
+      "number": 2,
+      "roman": "Ⅱ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "僵局",
+          "艰难选择",
+          "回避"
+        ],
+        "reversed": [
+          "被迫决定",
+          "信息浮现",
+          "打破僵局"
+        ]
+      },
+      "upright": "蒙眼女子交叉双剑，维持着脆弱的平衡。此牌描述僵局与回避，真正的选择需要移除眼罩。",
+      "reversed": "信息浮现，僵局将被打破。即使决定艰难，也好过无限悬置。",
+      "symbolism": "蒙眼女子交叉双剑，背后海面与新月。",
+      "themes": [
+        "clarity",
+        "relation",
+        "change"
+      ],
+      "advice": "为拖延的选择设一个截止日期，哪怕只是试行。",
+      "glyph": "二",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 52,
+      "name": "宝剑三",
+      "nameEn": "Three of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 3,
+      "rankLabel": "三",
+      "number": 3,
+      "roman": "Ⅲ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "心碎",
+          "痛苦真相",
+          "悲伤"
+        ],
+        "reversed": [
+          "疗愈",
+          "释怀",
+          "走出伤痛"
+        ]
+      },
+      "upright": "三剑贯穿红心，痛苦清晰可见。此牌不粉饰伤害，却也让悲伤有被承认的位置。",
+      "reversed": "伤口开始愈合，或你终于愿意释放旧痛。允许自己慢慢恢复。",
+      "symbolism": "三剑贯穿红心，背景乌云与雨。",
+      "themes": [
+        "clarity",
+        "relation",
+        "abundance"
+      ],
+      "advice": "允许自己为一件真实失去的事难过，不急着振作。",
+      "glyph": "三",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 53,
+      "name": "宝剑四",
+      "nameEn": "Four of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 4,
+      "rankLabel": "四",
+      "number": 4,
+      "roman": "Ⅳ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "休息",
+          "恢复",
+          "静养"
+        ],
+        "reversed": [
+          "焦躁",
+          "过劳",
+          "无法停下"
+        ]
+      },
+      "upright": "石棺上的骑士休息，三剑悬在墙上。此牌主张主动暂停，让神经系统从战斗模式退出。",
+      "reversed": "休息被打断，或你在该停时仍逼迫自己。恢复不是懒惰。",
+      "symbolism": "石棺上的骑士，墙上三剑，身旁一剑。",
+      "themes": [
+        "clarity",
+        "structure",
+        "rest"
+      ],
+      "advice": "把休息写进日程，像会议一样不可取消。",
+      "glyph": "四",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 54,
+      "name": "宝剑五",
+      "nameEn": "Five of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 5,
+      "rankLabel": "五",
+      "number": 5,
+      "roman": "Ⅴ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "空洞胜利",
+          "冲突",
+          "代价"
+        ],
+        "reversed": [
+          "和解",
+          "放下争胜",
+          "止损"
+        ]
+      },
+      "upright": "胜者收剑，败者离开。此牌质疑‘赢’的代价：如果胜利让关系与信誉耗尽，还算胜利吗？",
+      "reversed": "有和解或止损的可能。放下争胜，保留更重要的东西。",
+      "symbolism": "获胜者收剑，败者低头离开，天空乱云。",
+      "themes": [
+        "clarity",
+        "risk",
+        "change"
+      ],
+      "advice": "问自己：这场胜利真正要保护的是什么？",
+      "glyph": "五",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 55,
+      "name": "宝剑六",
+      "nameEn": "Six of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 6,
+      "rankLabel": "六",
+      "number": 6,
+      "roman": "Ⅵ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "过渡",
+          "离开",
+          "平静"
+        ],
+        "reversed": [
+          "拖延",
+          "未完成告别",
+          "重返旧局"
+        ]
+      },
+      "upright": "船夫载人渡水，船头插着六剑。此牌象征带着伤痕过渡到更平静的水域，而不是假装伤口不存在。",
+      "reversed": "告别未完成，或你仍在旧局里打转。先完成一个真正的收尾。",
+      "symbolism": "船夫载人渡水，船头插六剑，前方平静。",
+      "themes": [
+        "clarity",
+        "action"
+      ],
+      "advice": "为一段过渡写下一个明确的告别动作。",
+      "glyph": "六",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 56,
+      "name": "宝剑七",
+      "nameEn": "Seven of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 7,
+      "rankLabel": "七",
+      "number": 7,
+      "roman": "Ⅶ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "策略",
+          "隐瞒",
+          "独行"
+        ],
+        "reversed": [
+          "坦白",
+          "被揭穿",
+          "良心不安"
+        ]
+      },
+      "upright": "有人抱走五剑，回头看向剩余两把。此牌关于策略与隐瞒，也提醒捷径往往留下更大的账。",
+      "reversed": "隐瞒可能被揭开，或良心开始不安。坦白比继续维护更省力。",
+      "symbolism": "偷走五剑的人回头看向营帐中剩余两剑。",
+      "themes": [
+        "clarity",
+        "inner",
+        "rest"
+      ],
+      "advice": "检查你正在隐瞒的一件事：它保护了谁，又消耗了谁？",
+      "glyph": "七",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 57,
+      "name": "宝剑八",
+      "nameEn": "Eight of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 8,
+      "rankLabel": "八",
+      "number": 8,
+      "roman": "Ⅷ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "受困",
+          "自我限制",
+          "无力"
+        ],
+        "reversed": [
+          "松绑",
+          "看见出口",
+          "重获主动"
+        ]
+      },
+      "upright": "蒙眼被缚者站在八剑之间，其实绳索有松动的空间。此牌描述自我限制，出口常从重新叙述处境开始。",
+      "reversed": "你开始看见束缚中的选择。先解开一个最小的结。",
+      "symbolism": "蒙眼被缚者立于八剑之间，远处城堡。",
+      "themes": [
+        "clarity",
+        "action",
+        "change"
+      ],
+      "advice": "写下‘我不能’背后真正的恐惧，再写一个反例。",
+      "glyph": "八",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 58,
+      "name": "宝剑九",
+      "nameEn": "Nine of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 9,
+      "rankLabel": "九",
+      "number": 9,
+      "roman": "Ⅸ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "焦虑",
+          "失眠",
+          "担忧"
+        ],
+        "reversed": [
+          "焦虑缓解",
+          "求助",
+          "面对恐惧"
+        ]
+      },
+      "upright": "深夜坐起，九剑悬在墙上。焦虑把可能性放大成灾难。此牌邀请你把恐惧写下来，而不是在脑中循环。",
+      "reversed": "焦虑开始缓解，或你愿意求助。睡眠与他人的陪伴是现实资源。",
+      "symbolism": "深夜坐起，掩面哭泣，九剑悬于黑墙。",
+      "themes": [
+        "clarity",
+        "abundance",
+        "inner"
+      ],
+      "advice": "在睡前把担忧写下来，并标出今天能处理的一件。",
+      "glyph": "九",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 59,
+      "name": "宝剑十",
+      "nameEn": "Ten of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 10,
+      "rankLabel": "十",
+      "number": 10,
+      "roman": "Ⅹ",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "结束",
+          "谷底",
+          "剧痛"
+        ],
+        "reversed": [
+          "存活",
+          "疗愈",
+          "重新站起"
+        ]
+      },
+      "upright": "十剑落地，黎明出现。此牌是痛苦的终点，也是不能再糟之后的转向；结束本身包含存活。",
+      "reversed": "你正在从谷底回升。别急着总结意义，先让身体恢复。",
+      "symbolism": "十剑插在倒地者背上，天空出现金色黎明。",
+      "themes": [
+        "clarity",
+        "release",
+        "structure"
+      ],
+      "advice": "先做一件照顾身体的事，不要求自己马上想通。",
+      "glyph": "十",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 60,
+      "name": "宝剑侍从",
+      "nameEn": "Page of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 11,
+      "rankLabel": "侍从",
+      "number": 11,
+      "roman": "侍",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "好奇",
+          "警惕",
+          "新想法"
+        ],
+        "reversed": [
+          "多疑",
+          "口舌",
+          "准备不足"
+        ]
+      },
+      "upright": "年轻的剑元素警觉而好奇，带来新想法与观察。此牌鼓励提问，也提醒不要让怀疑变成敌意。",
+      "reversed": "多疑、口舌或准备不足造成摩擦。先核实，再表达。",
+      "symbolism": "站在高地举剑观察，风吹云动。",
+      "themes": [
+        "clarity",
+        "beginning"
+      ],
+      "advice": "把一个问题问得更具体，而不是更尖锐。",
+      "glyph": "侍",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 61,
+      "name": "宝剑骑士",
+      "nameEn": "Knight of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 12,
+      "rankLabel": "骑士",
+      "number": 12,
+      "roman": "骑",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "果断",
+          "直接",
+          "冲锋"
+        ],
+        "reversed": [
+          "鲁莽",
+          "攻击性",
+          "欲速不达"
+        ]
+      },
+      "upright": "骑士举剑疾驰，行动果断而直接。此牌适合快速推进，但需要防止把速度误当成正确。",
+      "reversed": "鲁莽、攻击性或欲速不达。先减速，确认目标与后果。",
+      "symbolism": "骑马疾驰，举剑前冲，云层翻滚。",
+      "themes": [
+        "clarity",
+        "action",
+        "risk"
+      ],
+      "advice": "在发出那条消息前，先等十分钟。",
+      "glyph": "骑",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 62,
+      "name": "宝剑王后",
+      "nameEn": "Queen of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 13,
+      "rankLabel": "王后",
+      "number": 13,
+      "roman": "后",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "清醒",
+          "独立",
+          "边界"
+        ],
+        "reversed": [
+          "冷厉",
+          "偏见",
+          "孤立"
+        ]
+      },
+      "upright": "王后侧身举剑，眼神清醒，边界分明。此牌象征独立判断与诚实沟通，也提醒清醒不等于冷酷。",
+      "reversed": "冷厉、偏见或孤立可能让你失去连接。保持边界，但别关闭心。",
+      "symbolism": "侧面端坐，举剑，眼神清醒。",
+      "themes": [
+        "clarity",
+        "inner",
+        "trust"
+      ],
+      "advice": "说一句真话，同时保留一个倾听的位置。",
+      "glyph": "后",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 63,
+      "name": "宝剑国王",
+      "nameEn": "King of Swords",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "swords",
+      "suitName": "宝剑",
+      "suitEn": "Swords",
+      "rank": 14,
+      "rankLabel": "国王",
+      "number": 14,
+      "roman": "王",
+      "element": "风",
+      "keywords": {
+        "upright": [
+          "理性权威",
+          "公正",
+          "战略"
+        ],
+        "reversed": [
+          "专断",
+          "冷酷",
+          "滥用理性"
+        ]
+      },
+      "upright": "国王端坐，以理性与原则治理。此牌关于公正、战略与清晰的权威，要求你为判断负责。",
+      "reversed": "专断、冷酷或滥用理性。让事实完整，也让人有被听见的空间。",
+      "symbolism": "正面王座，手持宝剑，背后蝴蝶与云。",
+      "themes": [
+        "clarity",
+        "structure",
+        "action"
+      ],
+      "advice": "在做判断前，主动找一个反对意见。",
+      "glyph": "王",
+      "tone": "steel",
+      "correspondence": "风元素 · 宝剑"
+    },
+    {
+      "id": 64,
+      "name": "星币王牌",
+      "nameEn": "Ace of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 1,
+      "rankLabel": "王牌",
+      "number": 1,
+      "roman": "Ⅰ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "新机会",
+          "务实",
+          "种子"
+        ],
+        "reversed": [
+          "错失",
+          "根基不稳",
+          "计划延迟"
+        ]
+      },
+      "upright": "云中手托星币，花园之门通向远山。此牌象征现实的机会与种子，需要以行动和时间让它落地。",
+      "reversed": "机会延迟或根基不稳。先检查资源与计划，别急着播种。",
+      "symbolism": "云中手托星币，花园拱门通向远山。",
+      "themes": [
+        "structure",
+        "beginning"
+      ],
+      "advice": "把一个想法变成一个本周能开始的现实动作。",
+      "glyph": "一",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 65,
+      "name": "星币二",
+      "nameEn": "Two of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 2,
+      "rankLabel": "二",
+      "number": 2,
+      "roman": "Ⅱ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "兼顾",
+          "灵活",
+          "平衡"
+        ],
+        "reversed": [
+          "失衡",
+          "过载",
+          "掉球"
+        ]
+      },
+      "upright": "舞者以无限符号平衡两枚星币，身后波浪起伏。此牌关于兼顾与灵活，而不是完美地抓住一切。",
+      "reversed": "事务过载，某个球快要掉落。主动放下一个，而不是等它砸下来。",
+      "symbolism": "舞者以无限符号平衡两枚星币，海上波浪。",
+      "themes": [
+        "structure",
+        "relation",
+        "change"
+      ],
+      "advice": "列出正在兼顾的事，主动推迟其中一件。",
+      "glyph": "二",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 66,
+      "name": "星币三",
+      "nameEn": "Three of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 3,
+      "rankLabel": "三",
+      "number": 3,
+      "roman": "Ⅲ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "协作",
+          "工艺",
+          "被认可"
+        ],
+        "reversed": [
+          "配合不佳",
+          "标准不一",
+          "缺乏认可"
+        ]
+      },
+      "upright": "工匠、修士与图纸在教堂中协作。此牌象征技艺被看见、分工成形，好的作品需要不同角色。",
+      "reversed": "配合不佳、标准不一或贡献未被承认。先把分工与验收说清楚。",
+      "symbolism": "工匠与修士在教堂中协作，三枚星币悬于拱顶。",
+      "themes": [
+        "structure",
+        "relation",
+        "abundance"
+      ],
+      "advice": "把一次合作的分工与验收标准写下来。",
+      "glyph": "三",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 67,
+      "name": "星币四",
+      "nameEn": "Four of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 4,
+      "rankLabel": "四",
+      "number": 4,
+      "roman": "Ⅳ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "稳定",
+          "守成",
+          "掌控"
+        ],
+        "reversed": [
+          "吝啬",
+          "僵化",
+          "放手"
+        ]
+      },
+      "upright": "人物紧抱星币，脚下与头顶各有一枚。此牌关于安全感与守成，也提醒过度抓紧会让资源失去流动。",
+      "reversed": "你开始愿意松手，或需要检查控制与匮乏感。安全不等于占有。",
+      "symbolism": "坐者紧抱星币，脚下与头顶各有一枚。",
+      "themes": [
+        "structure",
+        "rest"
+      ],
+      "advice": "为一笔资源设定‘保留 / 流动’的比例。",
+      "glyph": "四",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 68,
+      "name": "星币五",
+      "nameEn": "Five of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 5,
+      "rankLabel": "五",
+      "number": 5,
+      "roman": "Ⅴ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "匮乏",
+          "艰难",
+          "被排除"
+        ],
+        "reversed": [
+          "转机",
+          "求助",
+          "走出困境"
+        ]
+      },
+      "upright": "雪夜中两位贫者经过教堂彩窗，温暖近在咫尺却难以进入。此牌描绘匮乏与被排除，也提醒求助是现实选项。",
+      "reversed": "困境出现转机，或你愿意接受帮助。先走进有光的地方。",
+      "symbolism": "雪夜中两位贫者经过教堂彩窗，五枚星币。",
+      "themes": [
+        "structure",
+        "risk",
+        "change"
+      ],
+      "advice": "把‘我需要帮助’具体成一句可发给某人的话。",
+      "glyph": "五",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 69,
+      "name": "星币六",
+      "nameEn": "Six of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 6,
+      "rankLabel": "六",
+      "number": 6,
+      "roman": "Ⅵ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "给予",
+          "公平",
+          "支持"
+        ],
+        "reversed": [
+          "施舍带条件",
+          "失衡",
+          "依赖"
+        ]
+      },
+      "upright": "商人持天平，向两位乞者给予。此牌关于公平的给予与接受，真正的支持需要尊重与边界。",
+      "reversed": "给予带有条件，或关系出现依赖。把交换讲清楚，避免隐性账本。",
+      "symbolism": "商人持天平施舍，两位乞者跪于两侧。",
+      "themes": [
+        "structure",
+        "action",
+        "clarity"
+      ],
+      "advice": "检查一段给予关系：双方真正同意的是什么？",
+      "glyph": "六",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 70,
+      "name": "星币七",
+      "nameEn": "Seven of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 7,
+      "rankLabel": "七",
+      "number": 7,
+      "roman": "Ⅶ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "耐心",
+          "评估",
+          "长期"
+        ],
+        "reversed": [
+          "急躁",
+          "投入错位",
+          "回报延迟"
+        ]
+      },
+      "upright": "农人倚锄，看着藤蔓上的星币。此牌关于耐心与评估：投入已经发生，接下来要尊重生长周期。",
+      "reversed": "回报延迟，或投入方向需要修正。不要用焦虑催促庄稼。",
+      "symbolism": "农人倚锄看着藤蔓上的七枚星币。",
+      "themes": [
+        "structure",
+        "inner",
+        "rest"
+      ],
+      "advice": "为一个长期目标设一个‘只观察不干预’的周期。",
+      "glyph": "七",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 71,
+      "name": "星币八",
+      "nameEn": "Eight of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 8,
+      "rankLabel": "八",
+      "number": 8,
+      "roman": "Ⅷ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "专注",
+          "精进",
+          "工匠精神"
+        ],
+        "reversed": [
+          "重复劳动",
+          "完美主义",
+          "方向错误"
+        ]
+      },
+      "upright": "工匠在长凳上专注雕刻，完成的星币挂在墙上。此牌赞美练习与精进，重复是掌握技艺的路径。",
+      "reversed": "重复变成机械，或完美主义拖慢交付。回到学习目标，而不是只追求无瑕。",
+      "symbolism": "工匠在长凳上雕刻星币，成品挂满墙。",
+      "themes": [
+        "structure",
+        "action",
+        "change"
+      ],
+      "advice": "把一个技能练习拆成今天可完成的一组重复。",
+      "glyph": "八",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 72,
+      "name": "星币九",
+      "nameEn": "Nine of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 9,
+      "rankLabel": "九",
+      "number": 9,
+      "roman": "Ⅸ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "自足",
+          "独立",
+          "成果"
+        ],
+        "reversed": [
+          "依赖",
+          "炫耀",
+          "自我价值外挂"
+        ]
+      },
+      "upright": "女子在葡萄园中，猎鹰停在手上。此牌象征自足、品味与独立，是长期耕耘后的从容。",
+      "reversed": "独立可能变成孤立，或自我价值被外在成果绑住。享受成果，但不被它定义。",
+      "symbolism": "女子在葡萄园中，手上停着猎鹰，九枚星币。",
+      "themes": [
+        "structure",
+        "abundance",
+        "inner"
+      ],
+      "advice": "享受一项自己挣来的成果，不附带任何证明。",
+      "glyph": "九",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 73,
+      "name": "星币十",
+      "nameEn": "Ten of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 10,
+      "rankLabel": "十",
+      "number": 10,
+      "roman": "Ⅹ",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "传承",
+          "家业",
+          "长期财富"
+        ],
+        "reversed": [
+          "家庭资源纷争",
+          "短视",
+          "根基松动"
+        ]
+      },
+      "upright": "老人与家人、狗在拱门下，十枚星币组成族徽。此牌关于传承与长期安全，也提醒财富需要被共同维护。",
+      "reversed": "家庭资源或价值观出现分歧。把长期安排摊开谈，而不是拖到不得不谈。",
+      "symbolism": "老人与家人、狗在拱门下，十枚星币组成族徽。",
+      "themes": [
+        "structure",
+        "release"
+      ],
+      "advice": "和一个家人谈一次长期安排，而非只谈眼前分配。",
+      "glyph": "十",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 74,
+      "name": "星币侍从",
+      "nameEn": "Page of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 11,
+      "rankLabel": "侍从",
+      "number": 11,
+      "roman": "侍",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "学习",
+          "务实起步",
+          "机会"
+        ],
+        "reversed": [
+          "拖延",
+          "缺乏专注",
+          "眼高手低"
+        ]
+      },
+      "upright": "年轻的土元素专注凝视手中的星币，愿意从基础学起。此牌是关于学习与务实起步的好兆头。",
+      "reversed": "拖延、分心或眼高手低。把目标拆成今天能完成的一步。",
+      "symbolism": "站在绿地，专注凝视手中星币。",
+      "themes": [
+        "structure",
+        "beginning",
+        "clarity"
+      ],
+      "advice": "报名一个课程，或开始一次最小可行的练习。",
+      "glyph": "侍",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 75,
+      "name": "星币骑士",
+      "nameEn": "Knight of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 12,
+      "rankLabel": "骑士",
+      "number": 12,
+      "roman": "骑",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "可靠",
+          "稳步",
+          "耐心"
+        ],
+        "reversed": [
+          "停滞",
+          "固执",
+          "无趣"
+        ]
+      },
+      "upright": "骑士骑黑马缓行，星币稳稳在手。此牌象征可靠、耐心与方法，进展慢但地基牢。",
+      "reversed": "停滞、固执或过度保守。稳定不等于拒绝改变。",
+      "symbolism": "骑黑马缓行，手持星币，田野静止。",
+      "themes": [
+        "structure",
+        "action",
+        "risk"
+      ],
+      "advice": "把一件重要的事按周推进，而不是追求一次完成。",
+      "glyph": "骑",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 76,
+      "name": "星币王后",
+      "nameEn": "Queen of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 13,
+      "rankLabel": "王后",
+      "number": 13,
+      "roman": "后",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "务实滋养",
+          "资源管理",
+          "温暖"
+        ],
+        "reversed": [
+          "过度操劳",
+          "控制",
+          "忽视自己"
+        ]
+      },
+      "upright": "王后在花园中怀抱星币，兔子与藤蔓围绕。此牌象征务实的滋养与资源管理，也提醒照顾者需要被照顾。",
+      "reversed": "过度操劳、控制或忽视自己。先把一部分照顾还给自己。",
+      "symbolism": "花园王座，怀抱星币，兔子与藤蔓。",
+      "themes": [
+        "structure",
+        "inner",
+        "trust"
+      ],
+      "advice": "为自己安排一次不服务任何人的休息。",
+      "glyph": "后",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    },
+    {
+      "id": 77,
+      "name": "星币国王",
+      "nameEn": "King of Pentacles",
+      "arcana": "minor",
+      "arcanaLabel": "小阿尔卡那",
+      "suit": "pentacles",
+      "suitName": "星币",
+      "suitEn": "Pentacles",
+      "rank": 14,
+      "rankLabel": "国王",
+      "number": 14,
+      "roman": "王",
+      "element": "土",
+      "keywords": {
+        "upright": [
+          "稳健领导",
+          "丰盛",
+          "商业"
+        ],
+        "reversed": [
+          "贪恋",
+          "物质主义",
+          "僵化"
+        ]
+      },
+      "upright": "国王坐在葡萄藤王座，手持权杖与星币。此牌关于稳健领导、物质掌握与长期建设，也提醒富足需要意义。",
+      "reversed": "贪恋、物质主义或僵化。检查你守护的究竟是价值，还是控制。",
+      "symbolism": "葡萄藤王座，手持权杖与星币，城堡在侧。",
+      "themes": [
+        "structure",
+        "action"
+      ],
+      "advice": "为一个长期项目写下‘成功之后要守护什么’。",
+      "glyph": "王",
+      "tone": "jade",
+      "correspondence": "土元素 · 星币"
+    }
+  ]
+}

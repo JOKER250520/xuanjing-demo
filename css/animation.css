@@ -1,0 +1,190 @@
+/* ==========================================================================
+   玄境 25 · Motion system
+   All effects degrade gracefully under prefers-reduced-motion.
+   ========================================================================== */
+
+@keyframes pageIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px) translateX(8px); }
+  to { opacity: 1; transform: translateY(0) translateX(0); }
+}
+
+@keyframes toastOut {
+  to { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes starDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-1.3%, 0.8%, 0) scale(1.015); }
+  100% { transform: translate3d(0.8%, -0.6%, 0) scale(1); }
+}
+
+@keyframes haloPulse {
+  0%, 100% { opacity: 0.7; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes coinFlip {
+  0% { transform: rotateY(0deg) translateY(0); }
+  35% { transform: rotateY(160deg) translateY(-12px); }
+  70% { transform: rotateY(320deg) translateY(-3px); }
+  100% { transform: rotateY(360deg) translateY(0); }
+}
+
+@keyframes dealIn {
+  from { opacity: 0; transform: translateY(36px) rotateY(-60deg) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) rotateY(0) scale(1); }
+}
+
+@keyframes stepLoad {
+  0% { transform: translateX(-100%); }
+  55% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -220% 0; }
+  100% { background-position: 220% 0; }
+}
+
+@keyframes subtleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes sigilPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(215, 188, 137, 0.1); }
+  50% { box-shadow: 0 0 0 9px rgba(215, 188, 137, 0); }
+}
+
+@keyframes lineDraw {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(22px) rotate(-2deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+/* Page-level reveal polish */
+.view > .page-head { animation-name: riseIn; }
+.hero__copy > * { animation: riseIn 0.8s var(--ease-out) both; }
+.hero__copy > *:nth-child(2) { animation-delay: 0.07s; }
+.hero__copy > *:nth-child(3) { animation-delay: 0.14s; }
+.hero__copy > *:nth-child(4) { animation-delay: 0.21s; }
+.hero__copy > *:nth-child(5) { animation-delay: 0.28s; }
+.hero__visual { animation: fadeIn 1.2s 0.15s ease both; }
+.hero-daily { animation: subtleFloat 7s 1.8s ease-in-out infinite; }
+
+.portal { will-change: transform; }
+.portal:hover .portal__icon { animation: sigilPulse 1.8s ease-in-out infinite; }
+.portal:hover .mini-tarot { transform: translateY(-4px) rotate(2deg); }
+.mini-tarot { transition: transform 0.4s var(--ease-out); }
+.hero__orbit { animation: spinSlow 90s linear infinite; }
+.hero__orbit::before { animation: spinSlow 55s linear infinite reverse; }
+
+/* Tarot interactions */
+.tarot-tile .tcard-art,
+.draw-card .tcard-art { transform-origin: center; }
+.tarot-tile:hover .tcard-halo,
+.draw-card:hover .tcard-halo { animation: sigilPulse 2.4s ease-in-out infinite; }
+.tarot-tile:hover .tcard-glyph { text-shadow: 0 0 34px color-mix(in srgb, var(--card-accent) 65%, transparent); }
+.tcard-glyph { transition: text-shadow 0.4s ease; }
+
+.draw-card.is-dealt .draw-card__caption { animation: fadeIn 0.5s var(--ease-out) both; animation-delay: calc(var(--delay, 0s) + 0.4s); }
+.draw-stage.is-shuffling .draw-stage__back-stack { animation: shuffleStack 0.48s ease-in-out infinite; }
+.draw-stage.is-shuffling .draw-stage__back-stack .card-back:nth-child(2) { animation: shuffleCardTwo 0.6s ease-in-out infinite; }
+.draw-stage.is-shuffling .draw-stage__back-stack .card-back:nth-child(3) { animation: shuffleCardThree 0.6s ease-in-out infinite; }
+
+@keyframes shuffleStack {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes shuffleCardTwo {
+  0%, 100% { transform: translate(10px, -7px) rotate(3deg); }
+  50% { transform: translate(22px, -16px) rotate(9deg); }
+}
+@keyframes shuffleCardThree {
+  0%, 100% { transform: translate(-8px, 5px) rotate(-4deg); }
+  50% { transform: translate(-22px, 12px) rotate(-10deg); }
+}
+
+/* Cast animation */
+.cast-panel.is-casting .cast-lines { opacity: 0.6; }
+.cast-panel.is-casting .cast-line { opacity: 0.16; }
+.cast-line.is-on .cast-line__bar i { animation: lineDraw 0.36s var(--ease-out) both; }
+.cast-line.is-on .cast-line__bar i:nth-child(2) { animation-delay: 0.06s; }
+
+/* Skeleton / loading shimmer for future data */
+.shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(215,188,137,0.08) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 220% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+/* Accordion details transition */
+.method-details__body { animation: fadeIn 0.25s ease; }
+
+/* Newly generated badges */
+.result-alert { animation: fadeIn 0.5s 0.2s ease both; }
+.pillar { animation: riseIn 0.55s var(--ease-out) both; }
+.pillar:nth-child(2) { animation-delay: 0.06s; }
+.pillar:nth-child(3) { animation-delay: 0.12s; }
+.pillar:nth-child(4) { animation-delay: 0.18s; }
+
+/* Focus ring on card-like buttons */
+.tarot-tile:focus-visible,
+.hex-card:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 5px; }
+
+/* Small ornamental shimmer for primary buttons */
+.btn--primary { background-size: 180% 180%; animation: goldBreath 6s ease-in-out infinite; }
+@keyframes goldBreath {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* When reduced motion is requested, keep layout but remove continuous movement. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hero__orbit,
+  .oracle-empty__rings span,
+  .compose-orbit__ring,
+  .generating-sigil::before,
+  .generating-sigil::after,
+  .ambient__stars,
+  .hero-daily,
+  .btn--primary { animation: none !important; }
+}
