@@ -65,6 +65,15 @@
     }
   };
 
+  const RELATION_LABELS = {
+    self: '我自己',
+    crush: 'Crush（心动对象）',
+    lover: '恋人 / 伴侣',
+    friend: '朋友 / 闺蜜',
+    family: '家人 / 亲友',
+    colleague: '同事 / 搭档'
+  };
+
   function sanitizeQuestion(q) {
     return String(q || '')
       .replace(/[\r\n\t]+/g, ' ')
@@ -108,6 +117,10 @@
       payload.m = s.mbti.id;
     }
 
+    if (s.dice && s.dice.ok && s.dice.planet && s.dice.sign && s.dice.house) {
+      payload.s = [Number(s.dice.planet.id), Number(s.dice.sign.id), Number(s.dice.house.id)];
+    }
+
     return payload;
   }
 
@@ -123,6 +136,7 @@
     }
     if (payload.b && Number.isInteger(payload.b.d)) parts.push(`b${payload.b.d}`);
     if (Number.isInteger(payload.m) && payload.m >= 0 && payload.m <= 15) parts.push(`m${payload.m}`);
+    if (Array.isArray(payload.s) && payload.s.length === 3) parts.push(`s${payload.s[0]}-${payload.s[1]}-${payload.s[2]}`);
     if (payload.at) parts.push(`d${Number(payload.at).toString(36)}`);
     return parts.join('_');
   }
@@ -159,19 +173,25 @@
         const m = Number(body);
         if (!Number.isInteger(m) || m < 0 || m > 15) return null;
         payload.m = m;
+      } else if (head === 's') {
+        const parts = body.split('-').map(Number);
+        if (parts.length !== 3 || parts.some((n) => !Number.isInteger(n))) return null;
+        if (parts[0] < 0 || parts[0] > 11 || parts[1] < 0 || parts[1] > 11 || parts[2] < 1 || parts[2] > 12) return null;
+        payload.s = parts;
       } else if (head === 'd') {
         const at = parseInt(body, 36);
         if (Number.isFinite(at) && at > 0) payload.at = at;
       }
     }
 
-    if (!payload.t && !payload.y && !payload.b && payload.m === undefined) return null;
+    if (!payload.t && !payload.y && !payload.b && payload.m === undefined && !payload.s) return null;
     return payload;
   }
 
   /**
    * 构造分享链接。
-   * options.includeQuestion === true 时才会附带问题参数 q，默认隐藏。
+   * options.includeQuestion === true 时附带提问参数 q，默认隐藏；
+   * options.includeRelation === true 时附带关系参数 r（如 crush/friend），默认隐藏。
    */
   function buildUrl(payload, baseHref, options = {}) {
     const base = String(baseHref || '').split('#')[0];
@@ -180,18 +200,25 @@
       const q = sanitizeQuestion(options.question);
       if (q) url += `&q=${encodeURIComponent(q)}`;
     }
+    if (options.includeRelation && options.relationKey && RELATION_LABELS[options.relationKey] && options.relationKey !== 'self') {
+      url += `&r=${encodeURIComponent(options.relationKey)}`;
+    }
     return url;
   }
 
-  /** 从 location.hash 解析出 { code, question } */
+  /** 从 location.hash 解析出 { code, question, relationKey, relationLabel } */
   function parseHash(hash) {
     const queryStr = String(hash || '').split('?')[1] || '';
     const params = new URLSearchParams(queryStr);
-    const code = params.get('d') || '';
-    const rawQ = params.get('q') || '';
+    const code = (params.get('d') || '').trim();
+    const question = sanitizeQuestion(params.get('q') || '');
+    const rawR = (params.get('r') || '').trim();
+    const relationKey = RELATION_LABELS[rawR] && rawR !== 'self' ? rawR : '';
     return {
-      code: code.trim(),
-      question: sanitizeQuestion(rawQ)
+      code,
+      question,
+      relationKey,
+      relationLabel: relationKey ? RELATION_LABELS[relationKey] : ''
     };
   }
 
@@ -227,13 +254,15 @@
    */
   function buildModel(payload, deps, options = {}) {
     if (!payload || !deps) return null;
-    const { Tarot, Yijing, Bazi, MBTI } = deps;
+    const { Tarot, Yijing, Bazi, MBTI, AstroDice } = deps;
     const code = encode(payload);
     const model = {
       code,
       payload,
       at: payload.at ? new Date(payload.at * 1000) : new Date(),
-      question: sanitizeQuestion(options.question || '')
+      question: sanitizeQuestion(options.question || ''),
+      relationKey: options.relationKey || '',
+      relationLabel: options.relationLabel || (options.relationKey && RELATION_LABELS[options.relationKey]) || ''
     };
 
     if (payload.t && Tarot) {
@@ -282,6 +311,21 @@
       if (mbti) model.mbti = mbti;
     }
 
+    if (Array.isArray(payload.s) && payload.s.length === 3 && AstroDice) {
+      const planet = AstroDice.PLANETS[payload.s[0]];
+      const sign = AstroDice.SIGNS[payload.s[1]];
+      const house = AstroDice.HOUSES.find((h) => h.id === payload.s[2]);
+      if (planet && sign && house) {
+        model.dice = {
+          planet,
+          sign,
+          house,
+          comboTitle: `${planet.name} · ${sign.name} · ${house.name}`,
+          advice: `把注意力放回「${house.area}」，顺着${sign.name}的节奏回应${planet.keyword}。`
+        };
+      }
+    }
+
     model.rarity = computeRarity(model);
     model.serial = String(hashCode(code) % 10000).padStart(4, '0');
 
@@ -298,6 +342,10 @@
       model.title = `${model.mbti.code} · ${model.mbti.name}`;
       model.subtitleEn = `${model.mbti.groupName} / ${model.mbti.groupLabel}`;
       model.oracle = model.mbti.advice;
+    } else if (model.dice) {
+      model.title = model.dice.comboTitle;
+      model.subtitleEn = `${model.dice.planet.en} · HOUSE ${model.dice.house.id}`;
+      model.oracle = model.dice.advice;
     } else if (model.bazi) {
       model.title = `${model.bazi.stem}${model.bazi.element}日主`;
       model.subtitleEn = 'FOUR PILLARS MIRROR';
@@ -326,6 +374,7 @@
     VERSION,
     RARITY,
     STEMS,
+    RELATION_LABELS,
     sanitizeQuestion,
     fromSession,
     encode,

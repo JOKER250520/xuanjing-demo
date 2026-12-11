@@ -47,6 +47,8 @@
     <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="8" rx="5" ry="2.5"/><path d="M4 8v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V8"/><ellipse cx="15" cy="15" rx="5" ry="2.5"/><path d="M10 15v3c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-3"/></symbol>
     <symbol id="i-mbti" viewBox="0 0 24 24"><polygon points="12 3 21 12 12 21 3 12"/><circle cx="12" cy="12" r="2.6"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.3 10.8 7.4-4.1M8.3 13.2l7.4 4.1"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><polygon points="12 2.5 20.5 7.5 20.5 16.5 12 21.5 3.5 16.5 3.5 7.5"/><path d="M12 2.5v19M3.5 7.5 12 12l8.5-4.5"/></symbol>
+    <symbol id="i-vault" viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="16" rx="2"/><path d="M8 3.5h10a2 2 0 0 1 2 2V18"/><path d="M8 10h4M8 13.5h4"/></symbol>
   </svg>
 
   <div class="ambient" aria-hidden="true">
@@ -73,10 +75,12 @@
       <a class="nav__item" href="#/yijing" data-nav="yijing"><span class="nav__num">03</span><span class="nav__icon"><svg class="icon"><use href="#i-yijing"></use></svg></span><span class="nav__label">周易六十四卦</span><span class="nav__dot"></span></a>
       <a class="nav__item" href="#/tarot" data-nav="tarot"><span class="nav__num">04</span><span class="nav__icon"><svg class="icon"><use href="#i-tarot"></use></svg></span><span class="nav__label">塔罗七十八牌</span><span class="nav__dot"></span></a>
       <a class="nav__item" href="#/mbti" data-nav="mbti"><span class="nav__num">05</span><span class="nav__icon"><svg class="icon"><use href="#i-mbti"></use></svg></span><span class="nav__label">MBTI 十六人格</span><span class="nav__dot"></span></a>
-      <a class="nav__item" href="#/report" data-nav="report"><span class="nav__num">06</span><span class="nav__icon"><svg class="icon"><use href="#i-report"></use></svg></span><span class="nav__label">AI 融合报告</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/dice" data-nav="dice"><span class="nav__num">06</span><span class="nav__icon"><svg class="icon"><use href="#i-dice"></use></svg></span><span class="nav__label">星骰占星</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/report" data-nav="report"><span class="nav__num">07</span><span class="nav__icon"><svg class="icon"><use href="#i-report"></use></svg></span><span class="nav__label">AI 融合报告</span><span class="nav__dot"></span></a>
       <div class="nav__split"><span>记忆与档案</span></div>
-      <a class="nav__item" href="#/memory" data-nav="memory"><span class="nav__num">07</span><span class="nav__icon"><svg class="icon"><use href="#i-memory"></use></svg></span><span class="nav__label">个人记忆</span><span class="nav__dot"></span></a>
-      <a class="nav__item" href="#/history" data-nav="history"><span class="nav__num">08</span><span class="nav__icon"><svg class="icon"><use href="#i-history"></use></svg></span><span class="nav__label">历史报告</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/vault" data-nav="vault"><span class="nav__num">08</span><span class="nav__icon"><svg class="icon"><use href="#i-vault"></use></svg></span><span class="nav__label">卡牌仓库</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/memory" data-nav="memory"><span class="nav__num">09</span><span class="nav__icon"><svg class="icon"><use href="#i-memory"></use></svg></span><span class="nav__label">个人记忆</span><span class="nav__dot"></span></a>
+      <a class="nav__item" href="#/history" data-nav="history"><span class="nav__num">10</span><span class="nav__icon"><svg class="icon"><use href="#i-history"></use></svg></span><span class="nav__label">历史报告</span><span class="nav__dot"></span></a>
     </nav>
 
     <div class="sidebar__footer">
@@ -136,6 +140,7 @@
   <script src="js/tarot.js"></script>
   <script src="js/tarot-art.js"></script>
   <script src="js/mbti.js"></script>
+  <script src="js/astro-dice.js"></script>
   <script src="js/share.js"></script>
   <script src="js/holo.js"></script>
   <script src="js/memory.js"></script>

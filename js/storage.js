@@ -15,9 +15,11 @@
   const KEYS = {
     preferences: 'xj25.preferences.v1',
     history: 'xj25.history.v1',
+    vault: 'xj25.vault.v1',
     meta: 'xj25.meta.v1'
   };
   const MAX_HISTORY = 60;
+  const MAX_VAULT = 120;
   const DEFAULT_PREFERENCES = {
     version: 1,
     configured: false,
@@ -235,9 +237,61 @@
     return { ok, history: [] };
   }
 
+  /* ------------------------------------------------------------------
+     卡牌仓库（独立存放抽到的镭射卡牌，不包含具体生日等敏感私人信息）
+     ------------------------------------------------------------------ */
+  function normalizeVaultCard(item) {
+    if (!item || typeof item !== 'object' || !item.code) return null;
+    return {
+      id: String(item.id || `card-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`),
+      savedAt: item.savedAt || new Date().toISOString(),
+      code: String(item.code).slice(0, 120),
+      title: String(item.title || '玄境典藏卡').slice(0, 60),
+      rarityKey: String(item.rarityKey || 'blue'),
+      rarityTier: String(item.rarityTier || 'R'),
+      rarityLabel: String(item.rarityLabel || '苍穹微光'),
+      serial: String(item.serial || '0000'),
+      question: typeof item.question === 'string' ? item.question.slice(0, 80) : '',
+      relationLabel: typeof item.relationLabel === 'string' ? item.relationLabel.slice(0, 24) : '',
+      sourceType: String(item.sourceType || 'report'),
+      diceSummary: typeof item.diceSummary === 'string' ? item.diceSummary.slice(0, 120) : ''
+    };
+  }
+
+  function getVault() {
+    const raw = read(KEYS.vault, []);
+    if (!Array.isArray(raw)) return [];
+    return raw.map(normalizeVaultCard).filter(Boolean)
+      .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+  }
+
+  function saveToVault(cardRecord) {
+    const item = normalizeVaultCard(cardRecord);
+    if (!item) return { ok: false, error: 'invalid-card', vault: getVault() };
+    const vault = getVault().filter((entry) => entry.code !== item.code);
+    vault.unshift(item);
+    const trimmed = vault.slice(0, MAX_VAULT);
+    const ok = write(KEYS.vault, trimmed);
+    emit('xj25:vault-changed', { action: 'save', id: item.id });
+    return { ok, card: item, vault: trimmed };
+  }
+
+  function deleteFromVault(id) {
+    const vault = getVault().filter((item) => item.id !== String(id));
+    const ok = write(KEYS.vault, vault);
+    emit('xj25:vault-changed', { action: 'delete', id: String(id) });
+    return { ok, vault };
+  }
+
+  function clearVault() {
+    const ok = write(KEYS.vault, []);
+    emit('xj25:vault-changed', { action: 'clear' });
+    return { ok, vault: [] };
+  }
+
   function clearAll() {
     let ok = true;
-    [KEYS.preferences, KEYS.history].forEach((key) => {
+    [KEYS.preferences, KEYS.history, KEYS.vault].forEach((key) => {
       try { adapter.removeItem(key); } catch (err) { ok = false; }
     });
     emit('xj25:storage', { key: '*', ok, cleared: true });
@@ -246,7 +300,7 @@
 
   function getUsage() {
     let bytes = 0;
-    [KEYS.preferences, KEYS.history].forEach((key) => {
+    [KEYS.preferences, KEYS.history, KEYS.vault].forEach((key) => {
       try {
         const value = adapter.getItem(key) || '';
         bytes += new Blob([value]).size;
@@ -259,6 +313,7 @@
       bytes,
       kb: Math.round((bytes / 1024) * 10) / 10,
       historyCount: getHistory().length,
+      vaultCount: getVault().length,
       persistent,
       adapter: persistent ? 'localStorage' : 'memory'
     };
@@ -296,6 +351,10 @@
     saveReport,
     deleteReport,
     clearHistory,
+    getVault,
+    saveToVault,
+    deleteFromVault,
+    clearVault,
     clearAll,
     getUsage,
     getMeta,

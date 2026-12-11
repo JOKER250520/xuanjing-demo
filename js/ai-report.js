@@ -506,17 +506,56 @@
     return { used: true, text: `已读取你明确授权的阅读偏好：${parts.join(' · ')}。` };
   }
 
+  function buildMbtiSection(mbti, question, allowedParagraphs) {
+    if (!mbti) return null;
+    const paragraphs = [
+      `你的心理学人格镜像是「${mbti.code} · ${mbti.name}」（${mbti.groupName} · ${mbti.groupLabel}）。${mbti.summary}`,
+      `把当前议题放回你的惯性偏好里看，你自带「${(mbti.keywords || []).join('、')}」的优势，也容易在压力下过度放大同一种应对方式。${mbti.advice}`,
+      `MBTI 不是用来把人装进盒子的标签，而是帮助你辨认“哪些反应是习惯使然，哪些选择是此刻真正想要的”。`
+    ];
+    return {
+      id: 'mbti', index: '04', title: 'MBTI 人格视角', eyebrow: 'PSYCHOLOGICAL MIRROR',
+      kicker: `${mbti.code} · ${mbti.name} · ${mbti.groupName}`,
+      paragraphs: paragraphs.slice(0, allowedParagraphs),
+      chips: [mbti.code, mbti.name, ...(mbti.keywords || []).slice(0, 3)],
+      note: 'MBTI 用于观察日常信息获取与决策偏好，不代表能力高低，也不限定你的成长方向。',
+      source: '本地人格图谱 · 心理学镜像'
+    };
+  }
+
+  function buildDiceSection(dice, question, allowedParagraphs) {
+    if (!dice || !dice.planet || !dice.sign || !dice.house) return null;
+    const paragraphs = [
+      `本次星骰落定为「${dice.comboTitle}」：${dice.synthesis}`,
+      `拆开来看，【${dice.planet.name}】指向${dice.planet.keyword}（${dice.planet.meaning}）；【${dice.sign.name}】提示以「${dice.sign.style}」的方式展开；【${dice.house.name}】把焦点落在「${dice.house.area}」。`,
+      `星骰给你的即时行动提示：${dice.advice}`
+    ];
+    return {
+      id: 'dice', index: '05', title: '星骰占星视角', eyebrow: 'ASTRO DICE MIRROR',
+      kicker: `${dice.planet.symbol} ${dice.planet.name} · ${dice.sign.symbol} ${dice.sign.name} · ${dice.house.name}`,
+      paragraphs: paragraphs.slice(0, allowedParagraphs),
+      chips: [`${dice.planet.symbol} ${dice.planet.name}`, `${dice.sign.symbol} ${dice.sign.name}`, `${dice.house.name}·${dice.house.area}`],
+      note: dice.disclaimer || '星骰为现代占星符号文化体验与自我觉察工具，不构成确定性预测。',
+      source: '本地三颗十二面星骰 · 行星×星座×宫位'
+    };
+  }
+
   function build(context) {
-    const question = cleanText(context.question, 1000);
-    if (question.length < 4) {
-      return { ok: false, errors: ['请先写下至少 4 个字的问题，让三种视角有可回应的入口。'] };
-    }
+    const rawQ = cleanText(context.question, 1000);
     const bazi = normalizeBazi(context.bazi);
     const yijing = normalizeYijing(context.yijing);
     const tarot = normalizeTarot(context.tarot);
-    if (!bazi && !yijing && !tarot) {
-      return { ok: false, errors: ['至少需要一套已生成的八字、周易或塔罗结果，才能生成融合报告。'] };
+    const mbti = context.mbti && context.mbti.code ? context.mbti : null;
+    const dice = context.dice && context.dice.planet ? context.dice : null;
+    const relation = context.relation && context.relation.key && context.relation.key !== 'self' ? context.relation : null;
+
+    if (!bazi && !yijing && !tarot && !mbti && !dice) {
+      return { ok: false, errors: ['至少需要完成八字、周易、塔罗、MBTI 或星骰中的任意一项，才能生成报告。'] };
     }
+    const question = rawQ.length >= 4
+      ? rawQ
+      : (relation ? `关于与「${relation.label}」的相处，我当下最需要看清什么？` : '此时此刻，我最需要看清的自身状态与下一步是什么？');
+
     const prefs = context.preferences && context.preferences.authorized !== false ? context.preferences : null;
     const style = styleOf(context);
     const length = lengthOf(context);
@@ -528,25 +567,54 @@
     const id = makeId();
 
     const openingParagraphs = styleOpening(style, question, detected, prefNote.used, prefs);
+    if (relation) {
+      openingParagraphs.push(`本次阅读特别带有「${relation.label}」的关系视角：${relation.tip || '请把关注点放回真实互动与清晰边界上。'}`);
+    }
+
     const sections = [];
     if (bazi) sections.push(buildBaziSection(bazi, question, lengthConfig.paragraphs));
     if (yijing) sections.push(buildYijingSection(yijing, question, lengthConfig.paragraphs));
     if (tarot) sections.push(buildTarotSection(tarot, question, lengthConfig.paragraphs));
+    if (mbti) sections.push(buildMbtiSection(mbti, question, lengthConfig.paragraphs));
+    if (dice) sections.push(buildDiceSection(dice, question, lengthConfig.paragraphs));
+
+    // 按实际纳入的模块动态编号 01..05
+    sections.forEach((sec, idx) => { sec.index = String(idx + 1).padStart(2, '0'); });
 
     const compare = buildCompare(bazi, yijing, tarot, style, length);
+    if (mbti && compare && Array.isArray(compare.axes)) {
+      compare.axes.push({ label: 'MBTI 人格', focus: `${mbti.code} · ${mbti.name}`, prompt: mbti.advice });
+    }
+    if (dice && compare && Array.isArray(compare.axes)) {
+      compare.axes.push({ label: '星骰占星', focus: dice.comboTitle, prompt: dice.advice });
+    }
+
     const reflection = buildReflection(bazi, yijing, tarot, question, lengthConfig.questions, prefs);
+    if (relation && reflection.length < lengthConfig.questions + 1) {
+      reflection.unshift(`在与「${relation.label}」的互动里，你目前最在意的是对方的真实回应，还是你自己心里的那份期待？`);
+    }
+
     const actions = buildActions(bazi, yijing, tarot, lengthConfig.actions, length);
+    if (mbti && actions.length < lengthConfig.actions + 1) {
+      actions.push({ title: `顺应 ${mbti.code} 优势`, body: mbti.advice, timeframe: '本周', source: 'MBTI 人格视角' });
+    }
+    if (dice && actions.length < lengthConfig.actions + 2) {
+      actions.push({ title: '响应星骰提示', body: dice.advice, timeframe: '48 小时内', source: '星骰占星视角' });
+    }
+
     const closingPool = templates.closings || ['符号可以提供镜子，但走路的人仍然是你。'];
     const closing = closingPool[mod(question.length + sections.length + (style || '').length, closingPool.length)];
     const missing = [];
     if (!bazi) missing.push('八字');
     if (!yijing) missing.push('周易');
     if (!tarot) missing.push('塔罗');
+    if (!mbti) missing.push('MBTI');
+    if (!dice) missing.push('星骰');
 
     const sources = {
       bazi: bazi ? {
         label: '生辰八字',
-        summary: bazi.ganzhi || '四柱结构',
+        summary: `${bazi.ganzhi || '四柱结构'}${relation ? ` · ${relation.label}` : ''}`,
         snapshot: bazi.snapshot
       } : null,
       yijing: yijing ? {
@@ -558,6 +626,16 @@
         label: '塔罗',
         summary: tarot.summary,
         snapshot: tarot.snapshot || tarot
+      } : null,
+      mbti: mbti ? {
+        label: 'MBTI 人格',
+        summary: `${mbti.code} · ${mbti.name}（${mbti.groupName}）`,
+        snapshot: { code: mbti.code, name: mbti.name, groupName: mbti.groupName }
+      } : null,
+      dice: dice ? {
+        label: '星骰占星',
+        summary: dice.comboTitle,
+        snapshot: { comboTitle: dice.comboTitle, synthesis: dice.synthesis }
       } : null
     };
 
@@ -567,14 +645,18 @@
       direct: '选一个最刺痛你的问题，现在就写下两句。不要写给别人看，也不要写成一个漂亮的结论。'
     };
 
+    const mirrorNums = ['', '专属解读', '二重镜像', '三重镜像', '四重镜像', '五重全镜'];
+    const mirrorLabel = sections.length === 1
+      ? `${sections[0].title.replace('视角', '')} · 专属报告`
+      : `${detected.length ? detected[0].label : '此刻的阅读'} · ${mirrorNums[sections.length] || '多镜融合'}`;
+
     return {
       ok: true,
       id,
       createdAt,
-      title: detected.length
-        ? `${detected[0].label} · 三重镜像`
-        : '此刻的阅读 · 三重镜像',
+      title: relation ? `${mirrorLabel}（${relation.label}）` : mirrorLabel,
       question,
+      relation: relation ? { key: relation.key, label: relation.label, tag: relation.tag } : null,
       mode: 'simulation',
       engine: (templates.meta && templates.meta.engineVersion) || 'local-rules-1.0',
       engineLabel: (templates.meta && templates.meta.label) || '本地模拟 AI',
@@ -587,16 +669,16 @@
       detectedTopics: detected.map((t) => t.label),
       missing,
       opening: {
-        eyebrow: styleMeta.eyebrow || 'THREE MIRRORS',
+        eyebrow: styleMeta.eyebrow || (sections.length === 1 ? 'SINGLE MIRROR' : 'MULTI MIRRORS'),
         title: '你带来的问题',
         paragraphs: openingParagraphs,
-        chips: detected.map((t) => t.label)
+        chips: [...detected.map((t) => t.label), ...(relation ? [`关系·${relation.label}`] : [])]
       },
       sections,
       compare,
       reflectionIntro: reflectionIntros[style] || reflectionIntros.rational,
-      reflection,
-      actions,
+      reflection: reflection.slice(0, lengthConfig.questions + 1),
+      actions: actions.slice(0, Math.max(lengthConfig.actions, sections.length)),
       closing,
       disclaimer: (templates.meta && templates.meta.disclaimer) || '本报告为文化反思，不构成任何确定性预测或专业建议。',
       privacyNote: (templates.meta && templates.meta.privacy) || '',
@@ -606,7 +688,7 @@
         branches: sections.map((s) => s.title),
         questionLength: question.length
       },
-      version: 1
+      version: 2
     };
   }
 

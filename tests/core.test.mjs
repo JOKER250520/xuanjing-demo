@@ -320,8 +320,10 @@ ok('报告只携带派生八字快照', () => {
   assert.ok(!text.includes('09:30'));
   assert.ok(!('input' in report.sources.bazi.snapshot));
 });
-ok('空问题与无素材会被拒绝', () => {
-  assert.equal(AIReport.build({ question: '好', bazi, yijing, tarot }).ok, false);
+ok('无素材会被拒绝；空/短问题在有素材时走默认提问', () => {
+  const fallback = AIReport.build({ question: '好', bazi, yijing, tarot });
+  assert.equal(fallback.ok, true);
+  assert.ok(fallback.question.length >= 4);
   const r = AIReport.build({ question: '我该怎么做？', bazi: null, yijing: null, tarot: null });
   assert.equal(r.ok, false);
 });
@@ -329,7 +331,7 @@ ok('缺少体系时报告可生成并标记 missing', () => {
   const partial = AIReport.build({ question: '我该怎样看待现在的变化？', bazi, yijing: null, tarot: null });
   assert.equal(partial.ok, true);
   assert.equal(partial.sections.length, 1);
-  assert.deepEqual(partial.missing, ['周易', '塔罗']);
+  assert.deepEqual(partial.missing, ['周易', '塔罗', 'MBTI', '星骰']);
 });
 
 const noTimeReport = AIReport.build({

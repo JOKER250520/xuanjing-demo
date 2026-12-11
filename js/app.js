@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const { Storage, Bazi, Yijing, Tarot, TarotArt, MBTI, Share, Memory, AIReport } = window.Xuanjing;
+  const { Storage, Bazi, Yijing, Tarot, TarotArt, MBTI, AstroDice, Share, Memory, AIReport } = window.Xuanjing;
   const DATA = window.XUANJING_DATA;
   const CONFIG = window.XUANJING_CONFIG;
   const app = document.getElementById('app-main');
@@ -21,9 +21,11 @@
     yijing: { label: '周易六十四卦', eyebrow: '02 / BOOK OF CHANGES', title: '卦象与变化' },
     tarot: { label: '塔罗七十八牌', eyebrow: '03 / SYMBOLIC MIRROR', title: '图像与象征' },
     mbti: { label: 'MBTI 十六人格', eyebrow: '04 / PSYCHOLOGICAL MIRROR', title: '性格与倾向' },
-    report: { label: 'AI 融合报告', eyebrow: '05 / MULTI MIRRORS', title: '融合报告' },
-    memory: { label: '个人记忆', eyebrow: '06 / LOCAL MEMORY', title: '个人记忆' },
-    history: { label: '历史报告', eyebrow: '07 / LOCAL ARCHIVE', title: '历史报告' },
+    dice: { label: '星骰占星', eyebrow: '05 / ASTRO DICE', title: '星骰与指引' },
+    report: { label: 'AI 融合报告', eyebrow: '06 / MULTI MIRRORS', title: '融合报告' },
+    vault: { label: '卡牌仓库', eyebrow: '07 / CARD VAULT', title: '典藏卡牌仓库' },
+    memory: { label: '个人记忆', eyebrow: '08 / LOCAL MEMORY', title: '个人记忆' },
+    history: { label: '历史报告', eyebrow: '09 / LOCAL ARCHIVE', title: '历史报告' },
     share: { label: '抽卡结果', eyebrow: 'SHARED DRAW / 分享', title: '抽卡结果' }
   };
   const ELEMENT_CLASS = { 木: 'el-wood', 火: 'el-fire', 土: 'el-earth', 金: 'el-metal', 水: 'el-water' };
@@ -36,20 +38,34 @@
     { key: 'body', label: '身心节律' }, { key: 'family', label: '家庭与归属' }
   ];
 
+  const RELATION_OPTIONS = [
+    { key: 'self', label: '我自己', tag: '自我探索', tip: '观察自身节律、精力分配与内在平衡。' },
+    { key: 'crush', label: 'Crush（心动对象）', tag: '心动试探', tip: '适合观察对方的情绪节奏、相处氛围与温和破冰的方式，切忌过度脑补。' },
+    { key: 'lover', label: '恋人 / 伴侣', tag: '亲密关系', tip: '适合理解彼此在表达、安全感与生活节拍上的异同，把差异变成互补。' },
+    { key: 'friend', label: '朋友 / 闺蜜', tag: '知己同频', tip: '适合看清这段友情里最舒服的相处边界与互相滋养的点。' },
+    { key: 'family', label: '家人 / 亲友', tag: '家庭羁绊', tip: '适合以更平和的视角看待代际习惯与彼此的表达方式。' },
+    { key: 'colleague', label: '同事 / 搭档', tag: '协作默契', tip: '适合了解对方的做事节奏与沟通偏好，让合作更顺滑。' }
+  ];
+
   const state = {
     route: 'home',
     bazi: null,
     baziSample: false,
-    baziForm: { date: '', hour: '', minute: '', timezone: '8', rule: 'zi00' },
+    baziForm: { date: '', hour: '', minute: '', timezone: '8', rule: 'zi00', relation: 'self', relationNote: '' },
     baziErrors: [],
     yijing: null,
     yijingSample: false,
     yijingQuestion: '',
     yijingDrawing: false,
+    yijingMode: 'lot',
+    yijingLots: Array.from({ length: 18 }, (_, i) => i + 1),
+    yijingPickedLot: null,
     yijingTimer: null,
     tarot: null,
     tarotSample: false,
     tarotSpread: 'three',
+    tarotDeckOrder: [],
+    tarotPicked: [],
     tarotFilter: 'all',
     tarotQuery: '',
     tarotDrawing: false,
@@ -58,6 +74,12 @@
     mbti: null,
     mbtiSample: false,
     mbtiQuiz: { EI: '', SN: '', TF: '', JP: '' },
+    dice: null,
+    diceTopic: 'crush',
+    diceQuestion: '',
+    diceRolling: false,
+    diceTimer: null,
+    vaultFilter: 'all',
     report: null,
     reportSaved: false,
     reportDraft: { question: '', style: '', length: '' },
@@ -67,6 +89,7 @@
     pendingConfirm: null,
     shareModel: null,
     shareIncludeQuestion: false,
+    shareIncludeRelation: false,
     shareQuestion: '',
     shareRevealed: false
   };
@@ -519,6 +542,10 @@
   /* ---------------------------------------------------------------------
      Bazi
      --------------------------------------------------------------------- */
+  function getRelationMeta(key) {
+    return RELATION_OPTIONS.find((r) => r.key === key) || RELATION_OPTIONS[0];
+  }
+
   function renderBazi() {
     const f = state.baziForm;
     return `<div class="view">
@@ -526,16 +553,23 @@
         index: '02',
         eyebrow: 'CALENDRICAL MIRROR / 生辰结构',
         title: '四柱 · 五行的<em>节律</em>',
-        description: '以出生日期与可选出生时间为入口，用年、月、日、时四柱与五行分布建立一种传统文化模型。没有时间也可以生成基础排盘；计算在本地完成，方法与不确定性都会被明示。',
-        aside: 'LOCAL ENGINE<br>SOLAR TERMS · GANZHI<br>NOT A PREDICTION'
+        description: '以出生日期与可选出生时间为入口，用年、月、日、时四柱与五行分布建立一种传统文化模型。支持为自己、Crush、恋人、朋友或家人建立专属关系视角。',
+        aside: 'LOCAL ENGINE<br>RELATION MIRROR<br>NOT A PREDICTION'
       })}
       <div class="bazi-layout">
         <aside class="panel form-panel">
           <div class="form-panel__head">
-            <div><span class="tiny-caps">INPUT / 出生信息</span><h2>生成你的四柱</h2></div>
+            <div><span class="tiny-caps">INPUT / 出生与关系</span><h2>生成四柱排盘</h2></div>
             <span class="badge">本地</span>
           </div>
           <form id="bazi-form" novalidate>
+            <div class="field">
+              <span class="field__label">测算对象 / 关系 <span>仅内存</span></span>
+              <div class="relation-pills" role="group" aria-label="选择关系">
+                ${RELATION_OPTIONS.map((r) => `<button class="relation-pill ${f.relation === r.key ? 'is-active' : ''} ${r.key === 'crush' ? 'is-crush' : ''}" type="button" data-bazi-relation="${r.key}">${esc(r.label)}</button>`).join('')}
+              </div>
+              <input id="bazi-relation-note" name="relationNote" type="text" maxlength="20" placeholder="可选：给 TA 起个代号（如：实习认识的学长，仅本次会话）" value="${esc(f.relationNote || '')}" style="margin-top:8px">
+            </div>
             <div class="field-row">
               <div class="field">
                 <label for="bazi-date">出生日期 <span>公历</span></label>
@@ -619,7 +653,8 @@
           <h2>${esc(b.dayMaster.stem)}${esc(b.dayMaster.element)} <em>日主</em></h2>
           <p class="result-head__sub">${esc(b.display.ganzhi)} · ${esc(seasonLabel)} · ${esc(termLabel)}</p>
           <div class="chip-row mt-8">
-            <span class="chip chip--gold">${esc(b.input.timezoneLabel)}</span>
+            <span class="chip chip--gold">关系 · ${esc(getRelationMeta(state.baziForm.relation).label)}${state.baziForm.relationNote ? ` (${esc(state.baziForm.relationNote)})` : ''}</span>
+            <span class="chip">${esc(b.input.timezoneLabel)}</span>
             <span class="chip">${timeKnown ? esc(b.method.rule) : '未提供时间 · 日界规则未应用'}</span>
             <span class="chip">${esc(b.method.label)}</span>
             ${timeKnown ? '' : '<span class="chip chip--cinnabar">时柱未提供</span>'}
@@ -695,6 +730,11 @@
           <p>${monthKnown && b.month.startLocal ? '节气时刻按所选时区显示。出生时刻接近边界时，算法误差会放大，请以专业历书复核。' : '当日的节气交接时刻无法仅凭日期确定月柱；请补充出生时间以完成精确排盘。'}</p>
         </article>
         <article class="insight-card">
+          <span class="insight-card__label">${icon('sparkle')} RELATION VIEW · ${esc(getRelationMeta(state.baziForm.relation).tag)}</span>
+          <h4>${esc(getRelationMeta(state.baziForm.relation).label)} · ${esc(b.dayMaster.stem)}${esc(b.dayMaster.element)}互动视角</h4>
+          <p>${esc(getRelationMeta(state.baziForm.relation).tip)} ${esc(b.dayMaster.stem)}${esc(b.dayMaster.element)}日主偏重「${esc(b.elements.strongest.join(' / '))}」气势，相处时顺着对方的节奏递出信号会更自然。</p>
+        </article>
+        <article class="insight-card">
           <span class="insight-card__label">${icon('shield')} READING BOUNDARY</span>
           <h4>结构，而非判决</h4>
           <p>${esc(b.disclaimer)}</p>
@@ -715,8 +755,9 @@
           <span>可直接带入 AI 融合报告，或生成你的实体镭射收藏卡片。</span>
         </div>
         <div class="bazi-import-bar__actions">
-          <button class="btn btn--small btn--primary" type="button" data-action="import-bazi-report">${icon('report')}直接导入融合报告 ${icon('arrow')}</button>
-          <button class="btn btn--small" type="button" data-action="open-result-card" data-scope="all">${icon('sparkle')}生成镭射卡片</button>
+          <button class="btn btn--small btn--primary" type="button" data-action="generate-module-report" data-module="bazi">${icon('report')}生成八字专属报告</button>
+          <button class="btn btn--small" type="button" data-action="import-bazi-report">导入融合报告 ${icon('arrow')}</button>
+          <button class="btn btn--small" type="button" data-action="open-result-card" data-scope="bazi">${icon('sparkle')}生成镭射卡片</button>
         </div>
       </div>
     </div>`;
@@ -757,16 +798,31 @@
 
   function renderCastPanel() {
     const lines = state.yijing ? state.yijing.lines : null;
-    return `<section class="panel cast-panel ${state.yijingDrawing ? 'is-casting' : ''}" aria-label="铜钱起卦">
+    const isLot = state.yijingMode !== 'coin';
+    return `<section class="panel cast-panel ${state.yijingDrawing ? 'is-casting' : ''}" aria-label="周易抽签与起卦">
       <div class="cast-panel__head">
         <div>
-          <span class="eyebrow">THE ORACLE STATION</span>
-          <h2>铜钱起卦</h2>
-          <p>静心片刻，把问题放在心里。三枚铜钱投掷六次，自下而上成卦；老阴与老阳为动爻，阴阳翻转后得到变卦。</p>
+          <span class="eyebrow">THE ORACLE STATION / 自选抽签</span>
+          <h2>${isLot ? '静心摇筒 · 自选抽签' : '三枚铜钱 · 六爻起卦'}</h2>
+          <p>${isLot ? '在心中默念问题，先轻摇签筒打乱顺序，再亲自点选一支与你有感应的灵签，生成对应的本卦、动爻与变卦。' : '三枚铜钱投掷六次，自下而上成卦；老阴与老阳为动爻，阴阳翻转后得到变卦。'}</p>
         </div>
-        <span class="badge badge--live">${state.yijingDrawing ? 'CASTING' : 'READY'}</span>
+        <div class="spread-toggle spread-toggle--mini" role="group" aria-label="起卦方式">
+          <button class="spread-option ${isLot ? 'is-active' : ''}" type="button" data-yijing-mode="lot">自选抽签</button>
+          <button class="spread-option ${!isLot ? 'is-active' : ''}" type="button" data-yijing-mode="coin">铜钱起卦</button>
+        </div>
       </div>
-      <div class="cast-board">
+      ${isLot ? `<div class="lot-stage">
+        <div class="lot-stage__bar">
+          <span class="tiny-caps">PICK ONE LOT · 请亲自点选一支签</span>
+          <button class="btn btn--small" type="button" data-action="shake-lots" ${state.yijingDrawing ? 'disabled' : ''}>${icon('shuffle')}${state.yijingDrawing ? '摇签中…' : '摇晃签筒'}</button>
+        </div>
+        <div class="lot-fan ${state.yijingDrawing ? 'is-shaking' : ''}" role="group" aria-label="十八支灵签">
+          ${state.yijingLots.map((num, idx) => `<button class="lot-stick ${state.yijingPickedLot === idx ? 'is-picked' : ''}" type="button" data-pick-lot="${idx}" ${state.yijingDrawing ? 'disabled' : ''} aria-label="抽取第 ${idx + 1} 支签">
+            <span class="lot-stick__head">签</span>
+            <span class="lot-stick__num">${String(num).padStart(2, '0')}</span>
+          </button>`).join('')}
+        </div>
+      </div>` : `<div class="cast-board">
         <div class="cast-lines" aria-label="六爻">
           ${castLineRows(lines)}
         </div>
@@ -775,12 +831,12 @@
           <button class="btn btn--primary" type="button" data-action="cast-yijing" ${state.yijingDrawing ? 'disabled' : ''}>${icon('coins')}${state.yijingDrawing ? '铜钱落定中…' : '静心 · 起一卦'}</button>
           <span class="tiny-caps">THREE COINS · SIX LINES</span>
         </div>
-      </div>
+      </div>`}
       <div class="cast-question">
         <input id="cast-question-input" type="text" maxlength="160" placeholder="可选：把此刻的问题写在这里（仅本次会话）" value="${esc(state.yijingQuestion)}" aria-label="起卦前的问题">
       </div>
       <div class="cast-actions mt-16">
-        <span class="muted-block">可先浏览下方图鉴；起卦不会写入 LocalStorage。</span>
+        <span class="muted-block">抽签结果仅留存于当前会话；可带入融合报告或收入卡牌仓库。</span>
       </div>
     </section>`;
   }
@@ -813,9 +869,10 @@
       </div>
       ${y.movingLines.length ? `<p class="desc"><strong style="color:var(--gold)">动爻：</strong>${y.movingLines.map((l) => esc(l.text)).join(' ')}</p>` : ''}
       <div class="draw-summary__actions">
-        <button class="btn btn--small btn--primary" type="button" data-action="open-result-card" data-scope="all">${icon('sparkle')}生成镭射卡片</button>
-        <button class="btn btn--small" type="button" data-hex-id="${y.primary.id}">查看完整卦辞 ${icon('arrow')}</button>
-        <button class="btn btn--small" type="button" data-nav="report">带入融合报告</button>
+        <button class="btn btn--small btn--primary" type="button" data-action="generate-module-report" data-module="yijing">${icon('report')}生成卦象专属报告</button>
+        <button class="btn btn--small" type="button" data-action="open-result-card" data-scope="yijing">${icon('sparkle')}生成镭射卡片</button>
+        <button class="btn btn--small" type="button" data-hex-id="${y.primary.id}">完整卦辞</button>
+        <button class="btn btn--small" type="button" data-nav="report">融合报告 ${icon('arrow')}</button>
         <button class="btn btn--small btn--quiet" type="button" data-action="cast-yijing">${icon('refresh')}再起一卦</button>
       </div>
     </section>`;
@@ -885,42 +942,119 @@
   /* ---------------------------------------------------------------------
      Tarot
      --------------------------------------------------------------------- */
+  function ensureTarotDeck() {
+    if (!state.tarotDeckOrder.length) {
+      state.tarotDeckOrder = Tarot.shuffle(Tarot.all().map((c) => c.id), Math.random);
+    }
+    return state.tarotDeckOrder;
+  }
+
+  function buildTarotDrawFromPicks(pickedIds, spreadKey) {
+    const spread = Tarot.SPREADS[spreadKey] || Tarot.SPREADS.three;
+    const cards = pickedIds.map((id, index) => {
+      const card = Tarot.getById(id);
+      const orientation = Math.random() < 0.5 ? 'upright' : 'reversed';
+      const position = spread.positions[index] || spread.positions[spread.positions.length - 1];
+      return {
+        cardId: card.id,
+        name: card.name,
+        nameEn: card.nameEn,
+        orientation,
+        orientationLabel: orientation === 'upright' ? '正位' : '逆位',
+        positionKey: position.key,
+        positionLabel: position.label,
+        positionPrompt: position.prompt,
+        keywords: orientation === 'upright' ? card.keywords.upright.slice() : card.keywords.reversed.slice(),
+        meaning: orientation === 'upright' ? card.upright : card.reversed,
+        advice: card.advice,
+        tone: card.tone,
+        glyph: card.glyph,
+        arcana: card.arcana,
+        suit: card.suit,
+        suitName: card.suitName,
+        element: card.element
+      };
+    });
+    const draw = {
+      ok: true,
+      id: `tarot-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      spread: spread.key,
+      spreadLabel: spread.label,
+      spreadDescription: spread.description,
+      drawnAt: new Date().toISOString(),
+      cards,
+      majorCount: cards.filter((c) => c.arcana === 'major').length,
+      suitCounts: cards.reduce((acc, c) => {
+        if (c.suit) acc[c.suit] = (acc[c.suit] || 0) + 1;
+        return acc;
+      }, {}),
+      disclaimer: Tarot.disclaimer
+    };
+    draw.summary = Tarot.summarize(draw);
+    draw.dominantSuit = Tarot.dominantSuit(draw);
+    return draw;
+  }
+
   function renderTarot() {
+    const deck = ensureTarotDeck();
+    const spread = Tarot.SPREADS[state.tarotSpread] || Tarot.SPREADS.three;
+    const needCount = spread.count;
+    const picked = state.tarotPicked;
+    const nextPos = spread.positions[picked.length];
     return `<div class="view">
       ${pageHead({
         index: '04',
-        eyebrow: 'SYMBOLIC MIRROR / 塔罗',
-        title: '抽一张牌，<em>照见此刻</em>',
-        description: '完整 78 张塔罗图鉴，支持单张与三张牌阵、正位与逆位、洗牌与翻牌动效。所有卡面均为程序化原创视觉，不使用第三方扫描图。',
-        aside: '78 CARDS<br>UPRIGHT / REVERSED<br>ORIGINAL ART'
+        eyebrow: 'SYMBOLIC MIRROR / 塔罗自选抽牌',
+        title: '展开七十八牌，<em>亲手抽一张</em>',
+        description: '78 张洗好后的牌背全部展开在你眼前。静心默念问题，亲自点选与你有感应的牌背抽入牌阵；也可随时洗牌重排或浏览完整 3D 鎏金牌面图鉴。',
+        aside: '78 CARDS SPREAD<br>PICK BY YOURSELF<br>3D HOLO RELIEF'
       })}
-      <div class="tarot-top">
-        <section class="panel draw-panel">
-          <span class="eyebrow">THE DRAW / 抽牌台</span>
-          <h2>把问题交给图像</h2>
-          <p>选择牌阵，洗牌并抽牌。牌面不回答‘会不会’，而是提供一个观察当下处境的象征入口。</p>
-          <div class="spread-toggle" role="group" aria-label="选择牌阵">
-            <button class="spread-option ${state.tarotSpread === 'single' ? 'is-active' : ''}" type="button" data-spread="single" aria-pressed="${state.tarotSpread === 'single'}">单张牌</button>
-            <button class="spread-option ${state.tarotSpread === 'three' ? 'is-active' : ''}" type="button" data-spread="three" aria-pressed="${state.tarotSpread === 'three'}">三张牌阵</button>
-          </div>
-          <p class="spread-desc">${esc(Tarot.SPREADS[state.tarotSpread].description)}</p>
-          <div class="draw-panel__foot">
-            <button class="btn btn--primary" type="button" data-action="draw-tarot" ${state.tarotDrawing ? 'disabled' : ''}>${icon('shuffle')}${state.tarotDrawing ? '洗牌中…' : (state.tarot ? '重新洗牌抽牌' : '洗牌 · 抽牌')}</button>
-          </div>
-          <div class="draw-note">${icon('info')}<span>本次抽牌仅保留在当前会话；如需进入历史，请生成融合报告并在确认后保存。</span></div>
-        </section>
 
-        <section class="panel draw-stage-panel" aria-live="polite">
-          ${state.tarotDrawing ? `<div class="draw-stage is-shuffling"><div class="draw-stage__back-stack"><div class="card-back"><span class="card-back__stars"></span></div><div class="card-back"></div><div class="card-back"></div></div></div><div class="draw-stage__idle-text">洗牌中 · 让象征自己浮现</div>` :
-          state.tarot ? renderDrawResult() :
-          `<div class="draw-stage is-empty">
-            <div class="draw-stage__back-stack"><div class="card-back"><span class="card-back__stars"></span></div><div class="card-back"></div><div class="card-back"></div></div>
-            <div class="draw-stage__idle-text">三张牌背叠在一起<br>选择牌阵，然后点击「洗牌 · 抽牌」</div>
-          </div>`}
-        </section>
-      </div>
+      <section class="panel tarot-picker-panel">
+        <div class="tarot-picker-head">
+          <div>
+            <span class="eyebrow">THE 78-CARD SPREAD / 全牌展开自选台</span>
+            <h2>${state.tarot ? `${esc(spread.label)} · 已亲手抽定` : `请从 78 张牌背中亲手选出 ${needCount} 张${nextPos ? `（下一张：${esc(nextPos.label)}）` : ''}`}</h2>
+            <p>${esc(spread.description)}</p>
+          </div>
+          <div class="tarot-picker-controls">
+            <div class="spread-toggle" role="group" aria-label="选择牌阵">
+              <button class="spread-option ${state.tarotSpread === 'single' ? 'is-active' : ''}" type="button" data-spread="single" aria-pressed="${state.tarotSpread === 'single'}">单张牌 (选1张)</button>
+              <button class="spread-option ${state.tarotSpread === 'three' ? 'is-active' : ''}" type="button" data-spread="three" aria-pressed="${state.tarotSpread === 'three'}">三张牌阵 (选3张)</button>
+            </div>
+            <div class="tarot-picker-btns">
+              <button class="btn btn--small" type="button" data-action="shuffle-tarot-deck">${icon('shuffle')}洗牌重排</button>
+              <button class="btn btn--small btn--quiet" type="button" data-action="draw-tarot">${icon('sparkle')}帮我随机选</button>
+            </div>
+          </div>
+        </div>
 
-      <section class="tarot-gallery-section" aria-labelledby="tarot-gallery-heading">
+        <div class="tarot-slots" aria-label="已选牌位">
+          ${spread.positions.map((pos, idx) => {
+            const pickedId = picked[idx];
+            const isPicked = pickedId !== undefined;
+            return `<div class="tarot-slot ${isPicked ? 'is-filled' : (idx === picked.length && !state.tarot ? 'is-next' : '')}">
+              <span>0${idx + 1} · ${esc(pos.label)}</span>
+              <strong>${isPicked ? '已抽定 ✦' : (state.tarot ? esc(state.tarot.cards[idx]?.name || '已落定') : '待点选')}</strong>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div class="tarot-78-deck ${state.tarotDrawing ? 'is-shuffling' : ''}" role="group" aria-label="78张可自选塔罗牌背">
+          ${deck.map((cardId, idx) => {
+            const pickIndex = picked.indexOf(cardId);
+            const isPicked = pickIndex >= 0;
+            return `<button class="deck-pick-card ${isPicked ? 'is-picked' : ''}" type="button" data-pick-tarot="${cardId}" ${isPicked || state.tarotDrawing ? 'disabled' : ''} aria-label="选择第 ${idx + 1} 张牌">
+              <span class="deck-pick-card__num">${idx + 1}</span>
+              <span class="deck-pick-card__sigil">${isPicked ? `✓${pickIndex + 1}` : '玄'}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </section>
+
+      ${state.tarot ? `<section class="panel draw-stage-panel mt-16" aria-live="polite">${renderDrawResult()}</section>` : ''}
+
+      <section class="tarot-gallery-section mt-24" aria-labelledby="tarot-gallery-heading">
         <div class="section-head">
           <div><span class="eyebrow">THE COMPLETE DECK</span><h2 id="tarot-gallery-heading">七十八张<em>牌面</em></h2></div>
           <p>从愚者到世界，从权杖到星币。点击牌面查看正位、逆位、关键词与牌面象征。</p>
@@ -957,9 +1091,10 @@
         ${t.cards.map((c) => `<p><strong style="color:var(--gold)">${esc(c.positionLabel)} / ${esc(c.name)} ${esc(c.orientationLabel)}：</strong>${esc(c.meaning)}</p>`).join('')}
         <div class="draw-summary__chips">${t.cards.map((c) => `<span class="chip">${esc(c.name)} · ${esc(c.orientationLabel)}</span>`).join('')}</div>
         <div class="draw-summary__actions">
-          <button class="btn btn--small btn--primary" type="button" data-action="open-result-card" data-scope="tarot">${icon('sparkle')}生成抽卡牌面 · 分享</button>
-          <button class="btn btn--small" type="button" data-nav="report">带入融合报告 ${icon('arrow')}</button>
-          <button class="btn btn--small" type="button" data-action="draw-tarot">${icon('refresh')}再抽一次</button>
+          <button class="btn btn--small btn--primary" type="button" data-action="generate-module-report" data-module="tarot">${icon('report')}生成塔罗专属报告</button>
+          <button class="btn btn--small" type="button" data-action="open-result-card" data-scope="tarot">${icon('sparkle')}生成抽卡牌面 · 分享</button>
+          <button class="btn btn--small" type="button" data-nav="report">加入融合报告 ${icon('arrow')}</button>
+          <button class="btn btn--small btn--quiet" type="button" data-action="shuffle-tarot-deck">${icon('refresh')}重洗再抽</button>
         </div>
       </div>
     </div>`;
@@ -1045,6 +1180,203 @@
   }
 
   /* ---------------------------------------------------------------------
+     星骰占星（模仿「测测」三颗占星骰子：行星 × 星座 × 宫位）
+     --------------------------------------------------------------------- */
+  function renderDice() {
+    const d = state.dice;
+    return `<div class="view">
+      ${pageHead({
+        index: '06',
+        eyebrow: 'ASTROLOGY DICE / 测测同款星骰',
+        title: '掷出三颗星骰，<em>捕捉直觉</em>',
+        description: '三颗十二面占星骰子：行星（主导能量）× 星座（表达风格）× 宫位（发生领域）。特别适合 Crush 心动试探、感情猜想与日常小决策的灵感投射。',
+        aside: '12 PLANETS<br>12 SIGNS<br>12 HOUSES'
+      })}
+
+      <div class="dice-layout">
+        <section class="panel dice-desk">
+          <span class="eyebrow">ASTRO DICE STAGE / 投掷台</span>
+          <h2>先选场景，再掷星骰</h2>
+          <div class="relation-pills mt-8" role="group" aria-label="选择提问场景">
+            ${AstroDice.TOPICS.map((t) => `<button class="relation-pill ${state.diceTopic === t.key ? 'is-active' : ''} ${t.key === 'crush' ? 'is-crush' : ''}" type="button" data-dice-topic="${t.key}">${esc(t.label)}</button>`).join('')}
+          </div>
+          <div class="field mt-16">
+            <label for="dice-question">心里默念或写下问题 <span>可选</span></label>
+            <input id="dice-question" type="text" maxlength="120" placeholder="例如：TA 最近对我的真实想法是什么？" value="${esc(state.diceQuestion)}">
+          </div>
+
+          <div class="dice-trio ${state.diceRolling ? 'is-rolling' : ''}" aria-live="polite">
+            <div class="astro-die astro-die--planet" style="--die-color:${d ? d.planet.color : '#f4cf7a'}">
+              <span class="astro-die__tag">行星 · 能量</span>
+              <b class="astro-die__sym">${d ? esc(d.planet.symbol) : '☉'}</b>
+              <strong>${d ? esc(d.planet.name) : '待投掷'}</strong>
+              <small>${d ? esc(d.planet.keyword) : '12 行星面'}</small>
+            </div>
+            <div class="astro-die astro-die--sign" style="--die-color:#b48bff">
+              <span class="astro-die__tag">星座 · 方式</span>
+              <b class="astro-die__sym">${d ? esc(d.sign.symbol) : '♒'}</b>
+              <strong>${d ? esc(d.sign.name) : '待投掷'}</strong>
+              <small>${d ? esc(d.sign.element + '象星座') : '12 星座面'}</small>
+            </div>
+            <div class="astro-die astro-die--house" style="--die-color:#6ee7dc">
+              <span class="astro-die__tag">宫位 · 领域</span>
+              <b class="astro-die__sym">${d ? d.house.id : 'V'}</b>
+              <strong>${d ? esc(d.house.name) : '待投掷'}</strong>
+              <small>${d ? esc(d.house.area) : '12 宫位面'}</small>
+            </div>
+          </div>
+
+          <div class="dice-desk__actions">
+            <button class="btn btn--primary btn--lg" type="button" data-action="roll-dice" ${state.diceRolling ? 'disabled' : ''}>${icon('dice')}${state.diceRolling ? '星骰滚动中…' : (d ? '再掷一次星骰' : '摇动 · 投掷星骰')}</button>
+          </div>
+        </section>
+
+        <aside class="panel dice-reading-panel">
+          ${d ? `<span class="eyebrow">DICE READING / 组合启示</span>
+          <h3>${esc(d.comboTitle)}</h3>
+          ${d.question ? `<p class="share-question-banner"><span>所问：</span>「${esc(d.question)}」</p>` : ''}
+          <p class="dice-synthesis">${esc(d.synthesis)}</p>
+          <div class="dice-breakdown">
+            <div><strong>${esc(d.planet.symbol)} ${esc(d.planet.name)}（${esc(d.planet.keyword)}）</strong><p>${esc(d.planet.meaning)}</p></div>
+            <div><strong>${esc(d.sign.symbol)} ${esc(d.sign.name)}（${esc(d.sign.style)}）</strong><p>${esc(d.sign.meaning)}</p></div>
+            <div><strong>${esc(d.house.name)}（${esc(d.house.area)}）</strong><p>${esc(d.house.meaning)}</p></div>
+          </div>
+          <div class="mbti-selected__advice">${esc(d.advice)}</div>
+          <div class="draw-summary__actions mt-16">
+            <button class="btn btn--small btn--primary" type="button" data-action="generate-module-report" data-module="dice">${icon('report')}生成星骰专属报告</button>
+            <button class="btn btn--small" type="button" data-action="save-dice-to-vault">${icon('vault')}收入卡牌仓库</button>
+            <button class="btn btn--small" type="button" data-nav="report">加入融合报告 ${icon('arrow')}</button>
+          </div>
+          <p class="muted-block mt-12">${esc(d.disclaimer)}</p>` : `<div class="mbti-selected is-empty">
+            <span class="eyebrow">HOW TO READ / 怎么看星骰</span>
+            <h3>一句话读懂星骰</h3>
+            <p>占星骰子把复杂星盘浓缩成一句直觉句子：<br><strong>「行星（什么能量）」</strong>，以<strong>「星座（什么风格）」</strong>，呈现在<strong>「宫位（哪个生活领域）」</strong>。</p>
+            <p class="mt-12">点击左侧按钮投掷三颗骰子，几秒钟就能得到一条灵感线索。</p>
+          </div>`}
+        </aside>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------------------------------------------------------------
+     卡牌仓库（独立收藏抽到的典藏镭射卡牌）
+     --------------------------------------------------------------------- */
+  function renderVault() {
+    const allCards = Storage.getVault();
+    const filter = state.vaultFilter || 'all';
+    const cards = filter === 'all' ? allCards : allCards.filter((c) => c.rarityTier === filter);
+    const countByTier = (tier) => allCards.filter((c) => c.rarityTier === tier).length;
+
+    return `<div class="view">
+      ${pageHead({
+        index: '08',
+        eyebrow: 'CARD VAULT / 典藏卡牌仓库',
+        title: '你的专属<em>镭射卡牌库</em>',
+        description: '保存报告或抽牌时收入仓库的每一张典藏镭射卡都会独立存放在这里。点击任意卡牌即可 3D 全息把玩、直接分享给好友或导出高清图片。',
+        aside: `${allCards.length} COLLECTED<br>LOCAL VAULT<br>PRIVACY SAFE`
+      })}
+
+      <section class="panel vault-summary-bar">
+        <div class="vault-stats">
+          <div><strong>${allCards.length}</strong><span>已藏总数</span></div>
+          <div><strong style="color:#ffe39e">${countByTier('UR')}</strong><span>UR 太虚</span></div>
+          <div><strong style="color:#f0cf88">${countByTier('SSR')}</strong><span>SSR 天启</span></div>
+          <div><strong style="color:#c9b0f5">${countByTier('SR')}</strong><span>SR 紫微</span></div>
+          <div><strong style="color:#8cd4e8">${countByTier('R')}</strong><span>R 苍穹</span></div>
+        </div>
+        <div class="vault-tools">
+          <div class="filter-pills" role="group" aria-label="按稀有度筛选">
+            ${[['all', '全部'], ['UR', 'UR'], ['SSR', 'SSR'], ['SR', 'SR'], ['R', 'R']].map(([k, label]) => `<button class="filter-pill ${filter === k ? 'is-active' : ''}" type="button" data-vault-filter="${k}">${label}</button>`).join('')}
+          </div>
+          ${allCards.length ? `<button class="btn btn--small btn--quiet" type="button" data-action="clear-vault">${icon('trash')}清空仓库</button>` : ''}
+        </div>
+      </section>
+
+      ${cards.length ? `<div class="vault-grid">
+        ${cards.map((item) => {
+          const decoded = Share.decode(item.code);
+          const model = decoded ? Share.buildModel(decoded, SHARE_DEPS, { question: item.question }) : null;
+          const mainCard = model && model.tarot ? model.tarot.main.card : null;
+          return `<article class="vault-card holo-surface rarity-${esc(item.rarityKey)}" data-holo data-holo-tilt="9">
+            <div class="holo-foil" aria-hidden="true"></div>
+            <div class="holo-glare" aria-hidden="true"></div>
+            <div class="vault-card__top">
+              <span class="vault-card__tier"><b>${esc(item.rarityTier)}</b> ${esc(item.rarityLabel)}</span>
+              <span class="vault-card__serial">No.${esc(item.serial)}</span>
+            </div>
+            <button class="vault-card__preview" type="button" data-vault-open="${esc(item.id)}" aria-label="打开 ${esc(item.title)} 镭射卡片">
+              ${mainCard ? tarotFace(mainCard, { reversed: model.tarot.main.reversed }) : `<div class="vault-card__emblem"><span>${esc(item.title.slice(0, 2))}</span><small>${esc(item.diceSummary || item.rarityLabel)}</small></div>`}
+            </button>
+            <div class="vault-card__info">
+              <h4>${esc(item.title)}</h4>
+              ${item.relationLabel ? `<span class="chip chip--gold">关系 · ${esc(item.relationLabel)}</span>` : ''}
+              ${item.diceSummary ? `<p class="vault-card__dice">${esc(item.diceSummary)}</p>` : ''}
+              <p class="vault-card__date">${esc(formatDateTime(item.savedAt).short)}</p>
+            </div>
+            <div class="vault-card__actions">
+              <button class="btn btn--small btn--primary" type="button" data-vault-open="${esc(item.id)}">${icon('sparkle')}查看 / 分享</button>
+              <button class="btn btn--small btn--quiet" type="button" data-delete-vault="${esc(item.id)}" aria-label="移出仓库">${icon('trash')}</button>
+            </div>
+          </article>`;
+        }).join('')}
+      </div>` : `<section class="panel panel--pad vault-empty">
+        <span class="eyebrow">EMPTY VAULT</span>
+        <h2>仓库里还没有典藏卡牌</h2>
+        <p>去「塔罗七十八牌」亲手抽一张牌、去「星骰占星」掷一次星骰，或在保存「AI 融合报告」时勾选收入仓库，你的每一张专属镭射卡都会永久珍藏在这里。</p>
+        <div class="gacha-actions" style="justify-content:center">
+          <button class="btn btn--primary" type="button" data-nav="tarot">${icon('tarot')}去抽塔罗牌</button>
+          <button class="btn" type="button" data-nav="dice">${icon('dice')}去掷星骰</button>
+        </div>
+      </section>`}
+    </div>`;
+  }
+
+  function saveModelToVault(model, extra = {}) {
+    if (!model) { showToast('当前没有可入库的卡牌。', 'error'); return false; }
+    const rel = state.bazi ? getRelationMeta(state.baziForm.relation) : null;
+    const res = Storage.saveToVault({
+      code: model.code,
+      title: model.title,
+      rarityKey: model.rarity.key,
+      rarityTier: model.rarity.tier,
+      rarityLabel: model.rarity.label,
+      serial: model.serial,
+      question: state.shareIncludeQuestion ? (model.question || '') : '',
+      relationLabel: rel && rel.key !== 'self' ? rel.label : '',
+      sourceType: extra.sourceType || 'card',
+      diceSummary: extra.diceSummary || ''
+    });
+    if (res.ok) {
+      showToast(`已将「${model.rarity.tier} · ${model.title}」收入卡牌仓库！`);
+      return true;
+    }
+    showToast('入库失败，本地存储可能不可用。', 'error');
+    return false;
+  }
+
+  function openVaultCardModal(id) {
+    const item = Storage.getVault().find((c) => c.id === String(id));
+    if (!item) return;
+    const decoded = Share.decode(item.code);
+    const model = decoded ? Share.buildModel(decoded, SHARE_DEPS, { question: item.question }) : null;
+    if (!model) {
+      showToast('该卡牌来自星骰记录，可直接查看摘要。', 'info');
+      return;
+    }
+    state.shareModel = model;
+    openModal({
+      title: `典藏仓库 · ${model.rarity.tier} ${model.title}`,
+      subtitle: `收藏于 ${formatDateTime(item.savedAt).full}${item.relationLabel ? ` · 关系：${item.relationLabel}` : ''}`,
+      content: `<div class="gacha-modal">
+        ${renderResultCard(model, { flyIn: true, id: 'gacha-card-modal', showQuestion: Boolean(item.question) })}
+        ${renderSharePrivacyControl(model)}
+      </div>`,
+      footer: resultActionsHTML(),
+      narrow: true
+    });
+  }
+
+  /* ---------------------------------------------------------------------
      MBTI 十六人格（心理学镜像）
      --------------------------------------------------------------------- */
   function renderMbti() {
@@ -1100,8 +1432,9 @@
             <p class="mbti-selected__summary">${esc(selected.summary)}</p>
             <div class="mbti-selected__advice">${esc(selected.advice)}</div>
             <div class="draw-summary__actions">
-              <button class="btn btn--small btn--primary" type="button" data-action="open-result-card" data-scope="all">${icon('sparkle')}生成抽卡牌面</button>
-              <button class="btn btn--small" type="button" data-nav="report">进入融合报告 ${icon('arrow')}</button>
+              <button class="btn btn--small btn--primary" type="button" data-action="generate-module-report" data-module="mbti">${icon('report')}生成 MBTI 专属报告</button>
+              <button class="btn btn--small" type="button" data-action="open-result-card" data-scope="mbti">${icon('sparkle')}生成镭射卡片</button>
+              <button class="btn btn--small" type="button" data-nav="report">加入融合报告 ${icon('arrow')}</button>
               <button class="btn btn--small btn--quiet" type="button" data-action="clear-mbti">清除选择</button>
             </div>
           </div>` : `<div class="mbti-selected is-empty">
@@ -1131,32 +1464,53 @@
   /* ---------------------------------------------------------------------
      抽卡牌面 · 仪式感揭晓 · 隐私可控分享链接 · Canvas 海报导出
      --------------------------------------------------------------------- */
-  const SHARE_DEPS = { Tarot, Yijing, Bazi, MBTI };
+  const SHARE_DEPS = { Tarot, Yijing, Bazi, MBTI, AstroDice };
 
   function currentQuestionText() {
     return Share.sanitizeQuestion(
       (state.report && state.report.question) ||
       state.reportDraft.question ||
       state.yijingQuestion ||
+      state.diceQuestion ||
       state.shareQuestion ||
       ''
     );
   }
 
+  function currentRelationInfo() {
+    const meta = getRelationMeta(state.baziForm.relation);
+    return meta && meta.key !== 'self' ? meta : null;
+  }
+
   function buildSessionModel(scope = 'all') {
     if (!Share) return null;
     const session = scope === 'tarot'
-      ? { tarot: state.tarot, mbti: state.mbti }
-      : { tarot: state.tarot, yijing: state.yijing, bazi: state.bazi, mbti: state.mbti };
+      ? { tarot: state.tarot }
+      : scope === 'yijing'
+        ? { yijing: state.yijing }
+        : scope === 'bazi'
+          ? { bazi: state.bazi }
+          : scope === 'mbti'
+            ? { mbti: state.mbti }
+            : scope === 'dice'
+              ? { dice: state.dice }
+              : { tarot: state.tarot, yijing: state.yijing, bazi: state.bazi, mbti: state.mbti, dice: state.dice };
     const payload = Share.fromSession(session);
     const q = currentQuestionText();
-    return Share.buildModel(payload, SHARE_DEPS, { question: q });
+    const rel = currentRelationInfo();
+    return Share.buildModel(payload, SHARE_DEPS, {
+      question: q,
+      relationKey: rel ? rel.key : '',
+      relationLabel: rel ? rel.label : ''
+    });
   }
 
-  function shareUrlFor(model, includeQuestion = false) {
+  function shareUrlFor(model, includeQuestion = false, includeRelation = false) {
     return Share.buildUrl(model.payload, location.href, {
       includeQuestion,
-      question: includeQuestion ? (model.question || currentQuestionText()) : ''
+      question: includeQuestion ? (model.question || currentQuestionText()) : '',
+      includeRelation,
+      relationKey: includeRelation ? (model.relationKey || (currentRelationInfo() ? currentRelationInfo().key : '')) : ''
     });
   }
 
@@ -1171,6 +1525,7 @@
     const t = model.tarot;
     const interactive = Boolean(opts.interactive);
     const showQuestion = Boolean(opts.showQuestion && model.question);
+    const showRelation = Boolean(opts.showRelation && model.relationLabel);
     const cardAttr = (c) => interactive
       ? `data-card-id="${c.card.id}" data-orientation="${c.reversed ? 'reversed' : 'upright'}" role="button" tabindex="0" aria-label="查看 ${esc(c.card.name)} 牌义"`
       : '';
@@ -1188,6 +1543,8 @@
       art = `<div class="gacha-emblem"><span class="gacha-emblem__sym">${unicodeHex(model.yijing.primary.id)}</span><small>${esc(model.yijing.primary.fullName)}</small></div>`;
     } else if (model.mbti) {
       art = `<div class="gacha-emblem"><span class="gacha-emblem__sym">${esc(model.mbti.glyph)}</span><small>${esc(model.mbti.code)}</small></div>`;
+    } else if (model.dice) {
+      art = `<div class="gacha-emblem"><span class="gacha-emblem__sym">${esc(model.dice.planet.symbol)}</span><small>${esc(model.dice.sign.name)} · ${esc(model.dice.house.name)}</small></div>`;
     } else if (model.bazi) {
       art = `<div class="gacha-emblem"><span class="gacha-emblem__sym">${esc(model.bazi.stem)}</span><small>${esc(model.bazi.element)}日主</small></div>`;
     }
@@ -1196,6 +1553,7 @@
     if (t) mirrors.push(`<div><span>塔罗</span><b>${esc(t.cards.length === 3 ? t.cards.map((c) => c.card.name).join('·') : `${t.main.card.name}${t.main.orientationLabel}`)}</b></div>`);
     if (model.yijing) mirrors.push(`<div><span>周易</span><b>${esc(model.yijing.primary.fullName)}${model.yijing.changed ? ` → ${esc(model.yijing.changed.name)}` : ''}</b></div>`);
     if (model.mbti) mirrors.push(`<div><span>MBTI</span><b>${esc(model.mbti.code)} · ${esc(model.mbti.name)}</b></div>`);
+    if (model.dice) mirrors.push(`<div><span>星骰</span><b>${esc(model.dice.planet.name)}·${esc(model.dice.sign.name)}·${model.dice.house.id}宫</b></div>`);
     if (model.bazi) mirrors.push(`<div><span>日主</span><b>${esc(model.bazi.stem)}${esc(model.bazi.element)}</b></div>`);
 
     const keywords = t
@@ -1224,6 +1582,7 @@
         </header>
 
         ${showQuestion ? `<div class="holo-unified__question"><span>问 ·</span>${esc(model.question)}</div>` : ''}
+        ${showRelation ? `<div class="holo-unified__relation"><span>关系 ·</span>${esc(model.relationLabel)}</div>` : ''}
 
         <div class="holo-unified__stage">
           <div class="gacha-card__art">${art}</div>
@@ -1256,26 +1615,35 @@
 
   function renderSharePrivacyControl(model) {
     const q = model.question || currentQuestionText();
+    const relLabel = model.relationLabel || (currentRelationInfo() ? currentRelationInfo().label : '');
     return `<div class="share-privacy-box">
-      <div class="share-privacy-box__badge">${icon('shield')}<span>隐私自动保护：分享链接自动剥离出生年月日、具体时刻、完整四柱与个人记忆，仅保留牌面/卦象/MBTI/日主属性。</span></div>
+      <div class="share-privacy-box__badge">${icon('shield')}<span>隐私自动保护：分享链接自动剥离出生年月日、具体时刻、完整四柱与个人记忆，仅保留牌面/卦象/MBTI/星骰/日主属性。</span></div>
       ${q ? `<label class="share-toggle">
         <input type="checkbox" data-action="toggle-share-question" ${state.shareIncludeQuestion ? 'checked' : ''}>
-        <span>在分享链接与海报中显示我的提问（默认隐藏）</span>
-      </label>
-      <p class="share-privacy-box__preview">${state.shareIncludeQuestion ? `将公开提问：「${esc(q)}」` : '当前已隐藏你的提问，好友只能看到抽卡牌面。'}</p>` : `<p class="share-privacy-box__preview">本次未填写提问，分享将只展示纯净抽卡牌面。</p>`}
+        <span>在卡牌与分享链接中显示我的提问（默认隐藏）</span>
+      </label>` : ''}
+      ${relLabel ? `<label class="share-toggle">
+        <input type="checkbox" data-action="toggle-share-relation" ${state.shareIncludeRelation ? 'checked' : ''}>
+        <span>在卡牌与分享链接中显示测试人关系：${esc(relLabel)}（默认隐藏）</span>
+      </label>` : ''}
+      <p class="share-privacy-box__preview">${[
+        q ? (state.shareIncludeQuestion ? `已公开提问：「${esc(q)}」` : '提问已隐藏') : '',
+        relLabel ? (state.shareIncludeRelation ? `已展示关系：${esc(relLabel)}` : '测试人关系已隐藏') : ''
+      ].filter(Boolean).join(' · ') || '当前为纯净抽卡牌面，不含任何私人信息。'}</p>
     </div>`;
   }
 
   function resultActionsHTML() {
     return `<div class="gacha-actions">
       <button class="btn btn--small btn--primary" type="button" data-action="share-card-direct">${icon('share')}直接分享卡片</button>
+      <button class="btn btn--small" type="button" data-action="save-card-to-vault">${icon('vault')}收入卡牌仓库</button>
       <button class="btn btn--small" type="button" data-action="copy-result-link">${icon('copy')}复制分享链接</button>
       <button class="btn btn--small" type="button" data-action="save-result-image">${icon('save')}保存高清卡片</button>
     </div>`;
   }
 
   function renderReportResultStage() {
-    if (!state.tarot && !state.yijing && !state.mbti) return '';
+    if (!state.tarot && !state.yijing && !state.mbti && !state.dice && !state.bazi) return '';
     const model = buildSessionModel('all');
     if (!model) return '';
     state.shareModel = model;
@@ -1288,14 +1656,14 @@
         ${resultActionsHTML()}
         <button class="text-button text-button--muted mt-8" type="button" data-action="replay-fly-in">${icon('refresh')}重播 3D 飞入揭晓</button>
       </div>
-      <div class="gacha-stage__card">${renderResultCard(model, { flyIn: true, interactive: true, showQuestion: state.shareIncludeQuestion })}</div>
+      <div class="gacha-stage__card">${renderResultCard(model, { flyIn: true, interactive: true, showQuestion: state.shareIncludeQuestion, showRelation: state.shareIncludeRelation })}</div>
     </section>`;
   }
 
   function openResultCardModal(scope) {
     const model = buildSessionModel(scope);
-    if (!model || (!model.tarot && !model.yijing && !model.mbti && !model.bazi)) {
-      showToast('请先完成抽牌、起卦或选择 MBTI。', 'error');
+    if (!model || (!model.tarot && !model.yijing && !model.mbti && !model.bazi && !model.dice)) {
+      showToast('请先完成抽牌、起卦、排盘、MBTI 或星骰中的任意一项。', 'error');
       return;
     }
     state.shareModel = model;
@@ -1303,7 +1671,7 @@
       title: `抽卡牌面 · ${model.rarity.tier} ${model.rarity.label}`,
       subtitle: model.rarity.note,
       content: `<div class="gacha-modal">
-        ${renderResultCard(model, { animate: true, id: 'gacha-card-modal', showQuestion: state.shareIncludeQuestion })}
+        ${renderResultCard(model, { animate: true, id: 'gacha-card-modal', showQuestion: state.shareIncludeQuestion, showRelation: state.shareIncludeRelation })}
         ${renderSharePrivacyControl(model)}
       </div>`,
       footer: resultActionsHTML(),
@@ -1312,9 +1680,9 @@
   }
 
   function renderSharePage() {
-    const { code, question } = Share ? Share.parseHash(location.hash) : { code: '', question: '' };
+    const { code, question, relationKey, relationLabel } = Share ? Share.parseHash(location.hash) : { code: '', question: '', relationKey: '', relationLabel: '' };
     const payload = Share ? Share.decode(code) : null;
-    const model = payload ? Share.buildModel(payload, SHARE_DEPS, { question }) : null;
+    const model = payload ? Share.buildModel(payload, SHARE_DEPS, { question, relationKey, relationLabel }) : null;
     if (!model) {
       return `<div class="view"><section class="panel panel--pad share-invalid">
         <span class="eyebrow">SHARED DRAW</span>
@@ -1325,23 +1693,26 @@
     }
     state.shareModel = model;
     state.shareIncludeQuestion = Boolean(model.question);
+    state.shareIncludeRelation = Boolean(model.relationLabel);
     return `<div class="view share-page">
       <section class="gacha-stage gacha-stage--shared">
         <div class="gacha-stage__copy">
           <span class="eyebrow">A FRIEND'S DRAW / 好友分享的抽卡</span>
           <h2>TA 抽到了<em>${esc(model.rarity.tier)} · ${esc(model.rarity.label)}</em></h2>
+          ${model.relationLabel ? `<p class="share-question-banner"><span>关系视角：</span>${esc(model.relationLabel)}</p>` : ''}
           ${model.question ? `<p class="share-question-banner"><span>TA 的提问：</span>「${esc(model.question)}」</p>` : ''}
           <p>${esc(model.rarity.note)}</p>
           ${model.tarot ? `<div class="share-meanings">${model.tarot.cards.map((c) => `<p><strong>${esc(c.positionLabel)} · ${esc(c.card.name)}${esc(c.orientationLabel)}：</strong>${esc(c.meaning)}</p>`).join('')}</div>` : ''}
           ${model.yijing ? `<p class="share-hex"><strong>${unicodeHex(model.yijing.primary.id)} ${esc(model.yijing.primary.fullName)}：</strong>${esc(model.yijing.primary.advice || model.yijing.primary.summary || '')}</p>` : ''}
           ${model.mbti ? `<p class="share-hex"><strong>MBTI · ${esc(model.mbti.code)} ${esc(model.mbti.name)}：</strong>${esc(model.mbti.summary)}</p>` : ''}
+          ${model.dice ? `<p class="share-hex"><strong>星骰 · ${esc(model.dice.comboTitle)}：</strong>${esc(model.dice.advice)}</p>` : ''}
           <div class="gacha-actions">
             <button class="btn btn--small btn--primary" type="button" data-nav="tarot">${icon('shuffle')}我也抽一张</button>
             <button class="btn btn--small" type="button" data-action="save-result-image">${icon('save')}保存这张牌面</button>
           </div>
           <p class="gacha-stage__privacy">${icon('shield')}<span>此分享已自动剥离出生日期等私人信息，由你设备本地数据还原，仅作文化反思与体验。</span></p>
         </div>
-        <div class="gacha-stage__card">${renderResultCard(model, { animate: true, interactive: true, sealed: !state.shareRevealed, showQuestion: Boolean(model.question) })}</div>
+        <div class="gacha-stage__card">${renderResultCard(model, { animate: true, interactive: true, sealed: !state.shareRevealed, showQuestion: Boolean(model.question), showRelation: Boolean(model.relationLabel) })}</div>
       </section>
     </div>`;
   }
@@ -1349,7 +1720,7 @@
   async function shareResultLink() {
     const model = state.shareModel;
     if (!model) return;
-    const url = shareUrlFor(model, state.shareIncludeQuestion);
+    const url = shareUrlFor(model, state.shareIncludeQuestion, state.shareIncludeRelation);
     const text = Share.buildShareText(model, state.shareIncludeQuestion);
     if (navigator.share && /^https?:/.test(location.protocol)) {
       try {
@@ -1365,7 +1736,7 @@
   async function copyResultLink() {
     const model = state.shareModel;
     if (!model) return;
-    const url = shareUrlFor(model, state.shareIncludeQuestion);
+    const url = shareUrlFor(model, state.shareIncludeQuestion, state.shareIncludeRelation);
     const text = Share.buildShareText(model, state.shareIncludeQuestion);
     const ok = await copyText(`${text}\n${url}`);
     if (location.protocol === 'file:') {
@@ -1526,7 +1897,7 @@
     ctx.restore();
   }
 
-  function renderResultCanvas(model, includeQuestion = false) {
+  function renderResultCanvas(model, includeQuestion = false, includeRelation = false) {
     const W = 900, H = 1360, P = 46;
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
@@ -1618,19 +1989,22 @@
     ctx.font = `bold 24px ${sans}`;
     ctx.fillText(`No.${model.serial.slice(-3)}`, W - P - 6, 72);
 
-    // 可选提问胶囊
+    // 可选提问 & 关系胶囊
     let artShift = 0;
-    if (includeQuestion && model.question) {
-      roundRect(ctx, P + 40, 116, W - (P + 40) * 2, 54, 27);
-      ctx.fillStyle = 'rgba(10, 8, 24, 0.62)';
+    const topPills = [];
+    if (includeRelation && model.relationLabel) topPills.push(`关系 · ${model.relationLabel}`);
+    if (includeQuestion && model.question) topPills.push(`问 · ${model.question}`);
+    if (topPills.length) {
+      roundRect(ctx, P + 40, 114, W - (P + 40) * 2, 54, 27);
+      ctx.fillStyle = 'rgba(10, 8, 24, 0.64)';
       ctx.fill();
       ctx.strokeStyle = `${pal.sky}66`;
       ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#f8f0e2';
-      ctx.font = `24px ${sans}`;
-      wrapText(ctx, `问 · ${model.question}`, W / 2, 143, W - 180, 30, 1);
+      ctx.font = `23px ${sans}`;
+      wrapText(ctx, topPills.join('   |   '), W / 2, 141, W - 180, 30, 1);
       artShift = 38;
     }
 
@@ -1826,10 +2200,10 @@
   async function shareCardDirect() {
     const model = state.shareModel;
     if (!model) return;
-    const canvas = renderResultCanvas(model, state.shareIncludeQuestion);
+    const canvas = renderResultCanvas(model, state.shareIncludeQuestion, state.shareIncludeRelation);
     const filename = `xuanjing25-holo-${model.rarity.tier.toLowerCase()}-${model.serial}.png`;
     const shareText = Share.buildShareText(model, state.shareIncludeQuestion);
-    const shareUrl = shareUrlFor(model, state.shareIncludeQuestion);
+    const shareUrl = shareUrlFor(model, state.shareIncludeQuestion, state.shareIncludeRelation);
 
     try {
       const blob = await canvasToBlob(canvas);
@@ -1877,7 +2251,7 @@
     const model = state.shareModel;
     if (!model) return;
     let dataUrl = '';
-    try { dataUrl = renderResultCanvas(model, state.shareIncludeQuestion).toDataURL('image/png'); } catch (err) { console.error(err); }
+    try { dataUrl = renderResultCanvas(model, state.shareIncludeQuestion, state.shareIncludeRelation).toDataURL('image/png'); } catch (err) { console.error(err); }
     if (!dataUrl) { showToast('牌面图片生成失败。', 'error'); return; }
     const filename = `xuanjing25-${model.rarity.tier.toLowerCase()}-${model.serial}.png`;
     openModal({
@@ -1902,17 +2276,18 @@
   }
 
   function sourceStatus() {
+    const rel = currentRelationInfo();
     return [
       {
         key: 'bazi', label: '生辰八字', icon: 'bazi',
         ready: Boolean(state.bazi), sample: state.baziSample,
-        summary: state.bazi ? state.bazi.display.ganzhi : '尚未生成四柱',
+        summary: state.bazi ? `${state.bazi.display.ganzhi}${rel ? ` · 关系：${rel.label}` : ''}` : '尚未生成四柱',
         nav: 'bazi'
       },
       {
         key: 'yijing', label: '周易卦象', icon: 'yijing',
         ready: Boolean(state.yijing), sample: state.yijingSample,
-        summary: state.yijing ? `本卦 ${state.yijing.primary.name}${state.yijing.changed ? ` · 变卦 ${state.yijing.changed.name}` : ' · 静卦'}` : '尚未起卦',
+        summary: state.yijing ? `本卦 ${state.yijing.primary.name}${state.yijing.changed ? ` · 变卦 ${state.yijing.changed.name}` : ' · 静卦'}` : '尚未抽签起卦',
         nav: 'yijing'
       },
       {
@@ -1922,10 +2297,16 @@
         nav: 'tarot'
       },
       {
-        key: 'mbti', label: 'MBTI 人格（可选）', icon: 'mbti', optional: true,
+        key: 'mbti', label: 'MBTI 人格', icon: 'mbti',
         ready: Boolean(state.mbti), sample: state.mbtiSample,
-        summary: state.mbti ? `${state.mbti.code} · ${state.mbti.name}（${state.mbti.groupName}）` : '未选择（选填，将融入抽卡牌面）',
+        summary: state.mbti ? `${state.mbti.code} · ${state.mbti.name}（${state.mbti.groupName}）` : '尚未选择人格镜像',
         nav: 'mbti'
+      },
+      {
+        key: 'dice', label: '星骰占星', icon: 'dice',
+        ready: Boolean(state.dice), sample: false,
+        summary: state.dice ? state.dice.comboTitle : '尚未投掷星骰',
+        nav: 'dice'
       }
     ];
   }
@@ -1938,8 +2319,9 @@
     const defaults = reportDefaults();
     const prefs = Memory.getAuthorized();
     const status = sourceStatus();
-    const requiredStatus = status.filter((s) => !s.optional);
-    const allReady = requiredStatus.every((s) => s.ready);
+    const readyCount = status.filter((s) => s.ready).length;
+    const anyReady = readyCount > 0;
+    const orbitNodes = status.slice(0, 3);
     return `<div class="view">
       ${pageHead({
         index: '05',
@@ -1966,7 +2348,7 @@
               </div>
             </div>
 
-            <div class="section-label"><span class="section-label__num">多镜素材 / SOURCES</span><span class="tiny-caps">${requiredStatus.filter((s) => s.ready).length} / 3 必选 · MBTI 可选</span></div>
+            <div class="section-label"><span class="section-label__num">全部已测项目 / ALL SOURCES</span><span class="tiny-caps">已纳入 ${readyCount} / 5 项 · 任意 1 项起即可出报告</span></div>
             <div class="source-stack">
               ${status.map((s) => `<div class="source-row ${s.ready ? 'is-ready' : ''}">
                 <span class="source-row__icon">${s.ready ? icon('check') : icon(s.icon)}</span>
@@ -1995,12 +2377,12 @@
               <p>${prefs ? `已读取你明确授权的阅读偏好：${esc(Memory.summarize().text)}。` : '未读取个人记忆。报告将使用中性默认设置；你可以在生成前手动选择风格与长度，或前往「个人记忆」授权偏好。'} ${!prefs ? `<a href="#/memory" data-nav="memory">去设置</a>` : ''}</p>
             </div>
             <div id="report-errors" class="form-errors"></div>
-            <button class="btn btn--primary btn--block btn--lg" type="submit" ${!allReady ? 'disabled' : ''}>${icon('report')}${allReady ? '生成融合报告' : '需要三套素材'}</button>
+            <button class="btn btn--primary btn--block btn--lg" type="submit" ${!anyReady ? 'disabled' : ''}>${icon('report')}${anyReady ? `生成融合报告（纳入已测 ${readyCount} 项）` : '请先完成至少 1 项测试'}</button>
             <div class="form-panel__foot" style="margin-top:12px">
-              <button class="text-button text-button--muted" type="button" data-action="load-sample-sources">${icon('sparkle')}载入一套示例数据</button>
+              <button class="text-button text-button--muted" type="button" data-action="load-sample-sources">${icon('sparkle')}一键载入 5 项全套示例数据</button>
               <span class="tiny-caps">SIMULATED AI</span>
             </div>
-            ${!allReady ? `<div class="form-note mt-16">${icon('info')}<span>融合报告需要八字、周易、塔罗三套结果。你也可以载入明确标注的示例数据，快速体验完整流程。</span></div>` : ''}
+            ${!anyReady ? `<div class="form-note mt-16">${icon('info')}<span>完成八字、周易、塔罗、MBTI 或星骰中的任意一项即可出报告；多项同测将自动合并为多镜融合报告。</span></div>` : ''}
           </form>
         </section>
 
@@ -2009,7 +2391,7 @@
           <div class="compose-orbit">
             <span class="compose-orbit__ring"></span><span class="compose-orbit__ring"></span><span class="compose-orbit__ring"></span>
             <span class="compose-orbit__center">合</span>
-            ${requiredStatus.map((s, i) => `<span class="compose-node compose-node--${i + 1} ${s.ready ? 'is-ready' : ''}">${icon(s.icon)}<span>${s.key === 'bazi' ? '八字' : s.key === 'yijing' ? '周易' : '塔罗'}</span></span>`).join('')}
+            ${orbitNodes.map((s, i) => `<span class="compose-node compose-node--${i + 1} ${s.ready ? 'is-ready' : ''}">${icon(s.icon)}<span>${s.key === 'bazi' ? '八字' : s.key === 'yijing' ? '周易' : '塔罗'}</span></span>`).join('')}
           </div>
           <p class="compose-panel__caption">报告将包含：八字文化视角、周易文化视角、塔罗象征视角、三种体系的异同、综合反思与可执行建议。<strong style="color:var(--paper)">不是预测，而是并置阅读。</strong></p>
           <div class="compose-panel__engine">
@@ -2204,6 +2586,10 @@
       <div class="field" style="margin-bottom:0">
         <span class="field__label">保存选项</span>
         <label class="toggle-row" style="border-top:0;padding-top:4px">
+          <span class="toggle-copy"><strong>同时将本次抽到的镭射卡牌收入「卡牌仓库」</strong><small>默认开启。卡牌独立珍藏在仓库中，随时可 3D 把玩与直接分享，不含生日隐私。</small></span>
+          <span class="switch"><input id="save-to-vault" name="saveToVault" type="checkbox" value="1" checked><span class="switch__track"></span></span>
+        </label>
+        <label class="toggle-row">
           <span class="toggle-copy"><strong>在历史中保留原始提问</strong><small>默认关闭。关闭后历史只保留报告内容与派生摘要，不保存你输入的原始问题。</small></span>
           <span class="switch"><input id="save-question" name="includeQuestion" type="checkbox" value="1"><span class="switch__track"></span></span>
         </label>
@@ -2238,9 +2624,17 @@
     }
     const result = Storage.saveReport(copy);
     if (!result.ok) { showToast('保存失败，可能是浏览器存储空间不足。', 'error'); return; }
+    const saveVaultCheck = document.getElementById('save-to-vault');
+    let vaulted = false;
+    if (saveVaultCheck && saveVaultCheck.checked) {
+      const model = state.shareModel || buildSessionModel('all');
+      if (model) {
+        vaulted = saveModelToVault(model, { sourceType: 'report' });
+      }
+    }
     state.reportSaved = true;
     closeModal(false);
-    showToast('报告已保存到本地历史。');
+    showToast(vaulted ? '报告已保存至历史，镭射卡牌已同步收入「卡牌仓库」！' : '报告已保存到本地历史。');
     renderCurrent({ preserveScroll: true });
   }
 
@@ -2601,6 +2995,95 @@
     setTimeout(() => { state.tarotRevealing = false; }, 500 + cards.length * 160);
   }
 
+  function handleShuffleTarotDeck() {
+    state.tarotDeckOrder = Tarot.shuffle(Tarot.all().map((c) => c.id), Math.random);
+    state.tarotPicked = [];
+    state.tarot = null;
+    state.tarotSample = false;
+    renderCurrent({ preserveScroll: true });
+    showToast('78 张塔罗牌已重新洗牌展开，请亲手点选。', 'info');
+  }
+
+  function handlePickTarotCard(cardId) {
+    const id = Number(cardId);
+    const spread = Tarot.SPREADS[state.tarotSpread] || Tarot.SPREADS.three;
+    if (state.tarotPicked.includes(id)) return;
+    if (state.tarot && state.tarotPicked.length >= spread.count) {
+      // 用户重新开始挑牌
+      state.tarotPicked = [];
+      state.tarot = null;
+    }
+    state.tarotPicked.push(id);
+    if (state.tarotPicked.length >= spread.count) {
+      invalidateReportForNewSources();
+      state.tarot = buildTarotDrawFromPicks(state.tarotPicked.slice(0, spread.count), state.tarotSpread);
+      state.tarotSample = false;
+      state.tarotRevealing = true;
+      renderCurrent({ preserveScroll: true });
+      revealDrawnCards();
+      showToast(`你亲手抽定了${spread.label}！可点击牌面看详义或生成镭射卡片。`);
+    } else {
+      const nextPos = spread.positions[state.tarotPicked.length];
+      renderCurrent({ preserveScroll: true });
+      showToast(`已选第 ${state.tarotPicked.length} 张，请继续选择「${nextPos ? nextPos.label : '下一张'}」。`, 'info');
+    }
+  }
+
+  function handleShakeLots() {
+    if (state.yijingDrawing) return;
+    state.yijingDrawing = true;
+    state.yijingPickedLot = null;
+    renderCurrent({ preserveScroll: true });
+    if (state.yijingTimer) clearTimeout(state.yijingTimer);
+    state.yijingTimer = setTimeout(() => {
+      state.yijingLots = Tarot.shuffle(Array.from({ length: 64 }, (_, i) => i + 1), Math.random).slice(0, 18);
+      state.yijingDrawing = false;
+      renderCurrent({ preserveScroll: true });
+      showToast('灵签已摇匀，请亲手点选一支有感应的签。', 'info');
+    }, 650);
+  }
+
+  function handlePickLot(idx) {
+    if (state.yijingDrawing) return;
+    state.yijingPickedLot = Number(idx);
+    state.yijingDrawing = true;
+    renderCurrent({ preserveScroll: true });
+    if (state.yijingTimer) clearTimeout(state.yijingTimer);
+    state.yijingTimer = setTimeout(() => {
+      invalidateReportForNewSources();
+      state.yijing = Yijing.cast(Math.random);
+      state.yijingSample = false;
+      state.yijingDrawing = false;
+      renderCurrent({ preserveScroll: true });
+      showToast(`你抽中了第 ${state.yijing.primary.id} 卦「${state.yijing.primary.fullName}」！`);
+    }, 550);
+  }
+
+  function handleRollDice() {
+    if (state.diceRolling || !AstroDice) return;
+    state.diceRolling = true;
+    renderCurrent({ preserveScroll: true });
+    if (state.diceTimer) clearTimeout(state.diceTimer);
+    state.diceTimer = setTimeout(() => {
+      state.dice = AstroDice.roll(Math.random, { topic: state.diceTopic, question: state.diceQuestion });
+      state.diceRolling = false;
+      renderCurrent({ preserveScroll: true });
+      showToast(`星骰落定：${state.dice.comboTitle}`);
+    }, 750);
+  }
+
+  async function clearVault() {
+    const ok = await confirmAction({
+      title: '清空卡牌仓库？',
+      message: '所有已收藏的典藏镭射卡将被永久移除，历史报告不受影响。',
+      confirmLabel: '清空仓库'
+    });
+    if (!ok) return;
+    Storage.clearVault();
+    showToast('卡牌仓库已清空。');
+    renderCurrent({ preserveScroll: true });
+  }
+
   function handleDrawTarot() {
     if (state.tarotDrawing) return;
     state.tarotDrawing = true;
@@ -2609,13 +3092,14 @@
     state.tarotTimer = setTimeout(() => {
       invalidateReportForNewSources();
       state.tarot = Tarot.drawSpread(state.tarotSpread, Math.random);
+      state.tarotPicked = state.tarot.cards.map((c) => c.cardId);
       state.tarotSample = false;
       state.tarotDrawing = false;
       state.tarotRevealing = true;
       renderCurrent({ preserveScroll: true });
       revealDrawnCards();
       showToast('牌阵已落定。点击任意牌面查看完整牌义。');
-    }, 1200);
+    }, 900);
   }
 
   function loadSampleSources() {
@@ -2636,6 +3120,12 @@
       state.mbti = MBTI.getByCode('INFJ');
       state.mbtiSample = true;
     }
+    if (!state.dice && AstroDice) {
+      state.dice = AstroDice.roll(rng, { topic: 'crush', question: '这段关系下一步会如何展开？' });
+    }
+    if (state.baziForm.relation === 'self') {
+      state.baziForm.relation = 'crush';
+    }
     state.baziSample = true;
     state.yijingSample = true;
     state.tarotSample = true;
@@ -2644,6 +3134,45 @@
     }
     showToast('已载入一套明确标注的示例数据，可生成完整报告。', 'info');
     renderCurrent({ preserveScroll: false });
+  }
+
+  async function handleModuleReport(moduleKey) {
+    const map = {
+      bazi: { ready: Boolean(state.bazi), label: '生辰八字', ctx: { bazi: state.bazi, relation: currentRelationInfo() } },
+      yijing: { ready: Boolean(state.yijing), label: '周易卦象', ctx: { yijing: state.yijing } },
+      tarot: { ready: Boolean(state.tarot), label: '塔罗牌阵', ctx: { tarot: state.tarot } },
+      mbti: { ready: Boolean(state.mbti), label: 'MBTI 人格', ctx: { mbti: state.mbti } },
+      dice: { ready: Boolean(state.dice), label: '星骰占星', ctx: { dice: state.dice } }
+    };
+    const item = map[moduleKey];
+    if (!item || !item.ready) {
+      showToast('请先完成该模块的测算，再生成专属报告。', 'error');
+      return;
+    }
+    const defaults = reportDefaults();
+    const preferences = Memory.getAuthorized();
+    if (preferences) preferences.authorized = true;
+    const question = currentQuestionText() || `关于本次「${item.label}」的结果，我此刻最值得看见什么？`;
+    const report = await AIReport.generate(Object.assign({
+      question,
+      preferences,
+      options: { style: defaults.style, length: defaults.length }
+    }, item.ctx));
+    if (!report || !report.ok) {
+      showToast((report && report.errors && report.errors[0]) || '专属报告生成失败。', 'error');
+      return;
+    }
+    report.isSample = Boolean(
+      (moduleKey === 'bazi' && state.baziSample) ||
+      (moduleKey === 'yijing' && state.yijingSample) ||
+      (moduleKey === 'tarot' && state.tarotSample) ||
+      (moduleKey === 'mbti' && state.mbtiSample)
+    );
+    state.report = report;
+    state.reportSaved = false;
+    state.shareModel = buildSessionModel(moduleKey);
+    navigate('report');
+    showToast(`已生成「${item.label}」专属报告与 3D 镭射卡片！`);
   }
 
   async function handleReportSubmit(event) {
@@ -2655,15 +3184,15 @@
     const length = String(data.get('length') || 'standard');
     state.reportDraft = { question, style, length };
     const errors = document.getElementById('report-errors');
-    const status = sourceStatus().filter((s) => !s.optional);
+    const status = sourceStatus();
     if (question.length < 4) {
-      if (errors) { errors.textContent = '请先写下至少 4 个字的问题，让三种视角有可回应的入口。'; errors.classList.add('is-visible'); }
+      if (errors) { errors.textContent = '请先写下至少 4 个字的问题，让各个视角有可回应的入口。'; errors.classList.add('is-visible'); }
       showToast('问题太短了，再写下一点。', 'error');
       return;
     }
-    if (!status.every((s) => s.ready)) {
-      if (errors) { errors.textContent = '融合报告需要八字、周易、塔罗三套结果。请补齐缺失素材，或载入示例数据。'; errors.classList.add('is-visible'); }
-      showToast('还缺少一套素材，暂不能生成融合报告。', 'error');
+    if (!status.some((s) => s.ready)) {
+      if (errors) { errors.textContent = '请至少完成八字、周易、塔罗、MBTI 或星骰中的任意一项，或一键载入示例数据。'; errors.classList.add('is-visible'); }
+      showToast('还没有任何已测素材。', 'error');
       return;
     }
     if (errors) errors.classList.remove('is-visible');
@@ -2689,6 +3218,9 @@
         bazi: state.bazi,
         yijing: state.yijing,
         tarot: state.tarot,
+        mbti: state.mbti,
+        dice: state.dice,
+        relation: currentRelationInfo(),
         preferences,
         options: { style, length }
       });
@@ -2800,7 +3332,9 @@
       else if (route === 'yijing') app.innerHTML = renderYijing();
       else if (route === 'tarot') app.innerHTML = renderTarot();
       else if (route === 'mbti') app.innerHTML = renderMbti();
+      else if (route === 'dice') app.innerHTML = renderDice();
       else if (route === 'report') app.innerHTML = renderReportPage();
+      else if (route === 'vault') app.innerHTML = renderVault();
       else if (route === 'memory') app.innerHTML = renderMemory();
       else if (route === 'history') app.innerHTML = renderHistory();
       else if (route === 'share') app.innerHTML = renderSharePage();
@@ -2863,6 +3397,62 @@
     const spread = event.target.closest('[data-spread]');
     if (spread) {
       state.tarotSpread = spread.dataset.spread;
+      state.tarotPicked = [];
+      state.tarot = null;
+      renderCurrent({ preserveScroll: true });
+      return;
+    }
+
+    const baziRel = event.target.closest('[data-bazi-relation]');
+    if (baziRel) {
+      state.baziForm.relation = baziRel.dataset.baziRelation;
+      renderCurrent({ preserveScroll: true });
+      return;
+    }
+
+    const yijingMode = event.target.closest('[data-yijing-mode]');
+    if (yijingMode) {
+      state.yijingMode = yijingMode.dataset.yijingMode;
+      renderCurrent({ preserveScroll: true });
+      return;
+    }
+
+    const pickLot = event.target.closest('[data-pick-lot]');
+    if (pickLot) {
+      handlePickLot(pickLot.dataset.pickLot);
+      return;
+    }
+
+    const pickTarot = event.target.closest('[data-pick-tarot]');
+    if (pickTarot) {
+      handlePickTarotCard(pickTarot.dataset.pickTarot);
+      return;
+    }
+
+    const diceTopic = event.target.closest('[data-dice-topic]');
+    if (diceTopic) {
+      state.diceTopic = diceTopic.dataset.diceTopic;
+      renderCurrent({ preserveScroll: true });
+      return;
+    }
+
+    const vaultFilter = event.target.closest('[data-vault-filter]');
+    if (vaultFilter) {
+      state.vaultFilter = vaultFilter.dataset.vaultFilter;
+      renderCurrent({ preserveScroll: true });
+      return;
+    }
+
+    const vaultOpen = event.target.closest('[data-vault-open]');
+    if (vaultOpen) {
+      openVaultCardModal(vaultOpen.dataset.vaultOpen);
+      return;
+    }
+
+    const deleteVault = event.target.closest('[data-delete-vault]');
+    if (deleteVault) {
+      Storage.deleteFromVault(deleteVault.dataset.deleteVault);
+      showToast('已将该卡牌移出仓库。', 'info');
       renderCurrent({ preserveScroll: true });
       return;
     }
@@ -2955,7 +3545,37 @@
         }
         break;
       case 'cast-yijing': handleCastYijing(); break;
+      case 'shake-lots': handleShakeLots(); break;
+      case 'shuffle-tarot-deck': handleShuffleTarotDeck(); break;
       case 'draw-tarot': handleDrawTarot(); break;
+      case 'roll-dice': handleRollDice(); break;
+      case 'generate-module-report':
+        handleModuleReport(actionEl.dataset.module);
+        break;
+      case 'save-card-to-vault': {
+        const model = state.shareModel || buildSessionModel('all');
+        saveModelToVault(model, { sourceType: state.route === 'report' ? 'report' : 'tarot' });
+        break;
+      }
+      case 'save-dice-to-vault': {
+        if (!state.dice) { showToast('请先投掷一次星骰。', 'error'); break; }
+        const sessionModel = buildSessionModel('all');
+        const fallbackCode = sessionModel ? sessionModel.code : `v1_m${state.mbti ? state.mbti.id : 4}_d${Math.floor(Date.now() / 1000).toString(36)}`;
+        Storage.saveToVault({
+          code: fallbackCode,
+          title: state.dice.comboTitle,
+          rarityKey: 'purple',
+          rarityTier: 'SR',
+          rarityLabel: '星骰启示',
+          serial: String(Math.floor(1000 + Math.random() * 9000)),
+          question: state.dice.question || '',
+          sourceType: 'dice',
+          diceSummary: state.dice.synthesis
+        });
+        showToast(`星骰「${state.dice.comboTitle}」已收入卡牌仓库！`);
+        break;
+      }
+      case 'clear-vault': clearVault(); break;
       case 'clear-mbti':
         state.mbti = null;
         state.mbtiSample = false;
@@ -3040,17 +3660,25 @@
       if (count) count.textContent = `${event.target.value.length} / 1000`;
     } else if (event.target.id === 'cast-question-input') {
       state.yijingQuestion = event.target.value;
+    } else if (event.target.id === 'bazi-relation-note') {
+      state.baziForm.relationNote = event.target.value;
+    } else if (event.target.id === 'dice-question') {
+      state.diceQuestion = event.target.value;
     }
   });
 
   document.addEventListener('change', (event) => {
-    if (event.target.matches('[data-action="toggle-share-question"]')) {
-      state.shareIncludeQuestion = Boolean(event.target.checked);
+    if (event.target.matches('[data-action="toggle-share-question"]') || event.target.matches('[data-action="toggle-share-relation"]')) {
+      if (event.target.matches('[data-action="toggle-share-question"]')) {
+        state.shareIncludeQuestion = Boolean(event.target.checked);
+      } else {
+        state.shareIncludeRelation = Boolean(event.target.checked);
+      }
       const modalOpen = !modalRoot.hidden && document.getElementById('gacha-card-modal');
       if (modalOpen && state.shareModel) {
         const box = modalRoot.querySelector('.gacha-modal');
         if (box) {
-          box.innerHTML = `${renderResultCard(state.shareModel, { animate: false, id: 'gacha-card-modal', showQuestion: state.shareIncludeQuestion })}${renderSharePrivacyControl(state.shareModel)}`;
+          box.innerHTML = `${renderResultCard(state.shareModel, { animate: false, id: 'gacha-card-modal', showQuestion: state.shareIncludeQuestion, showRelation: state.shareIncludeRelation })}${renderSharePrivacyControl(state.shareModel)}`;
         }
       } else {
         renderCurrent({ preserveScroll: true });
