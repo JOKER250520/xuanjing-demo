@@ -16,16 +16,16 @@
   const menuButton = document.querySelector('.menu-toggle');
 
   const ROUTES = {
-    home: { label: '玄境总览', eyebrow: 'ORIENTAL COSMOLOGY · TAROT · AI', title: '玄境总览' },
-    bazi: { label: '生辰八字', eyebrow: '01 / CALENDRICAL MIRROR', title: '四柱与五行' },
-    yijing: { label: '周易六十四卦', eyebrow: '02 / BOOK OF CHANGES', title: '卦象与变化' },
-    tarot: { label: '塔罗七十八牌', eyebrow: '03 / SYMBOLIC MIRROR', title: '图像与象征' },
-    mbti: { label: 'MBTI 十六人格', eyebrow: '04 / PSYCHOLOGICAL MIRROR', title: '性格与倾向' },
-    dice: { label: '星骰占星', eyebrow: '05 / ASTRO DICE', title: '星骰与指引' },
-    report: { label: 'AI 融合报告', eyebrow: '06 / MULTI MIRRORS', title: '融合报告' },
-    vault: { label: '卡牌仓库', eyebrow: '07 / CARD VAULT', title: '典藏卡牌仓库' },
-    memory: { label: '个人记忆', eyebrow: '08 / LOCAL MEMORY', title: '个人记忆' },
-    history: { label: '历史报告', eyebrow: '09 / LOCAL ARCHIVE', title: '历史报告' },
+    home: { label: '玄境总览', eyebrow: '01 / OVERVIEW', title: '玄境总览' },
+    bazi: { label: '生辰八字', eyebrow: '02 / BAZI', title: '四柱与五行' },
+    yijing: { label: '周易六十四卦', eyebrow: '03 / YIJING', title: '卦象与变化' },
+    tarot: { label: '塔罗七十八牌', eyebrow: '04 / TAROT', title: '图像与象征' },
+    mbti: { label: 'MBTI 十六人格', eyebrow: '05 / MBTI', title: '性格与倾向' },
+    dice: { label: '星骰占星', eyebrow: '06 / ASTRO DICE', title: '星骰与指引' },
+    report: { label: 'AI 融合报告', eyebrow: '07 / REPORT', title: '融合报告' },
+    vault: { label: '卡牌仓库', eyebrow: '08 / CARD VAULT', title: '典藏卡牌仓库' },
+    memory: { label: '个人记忆', eyebrow: '09 / LOCAL MEMORY', title: '个人记忆' },
+    history: { label: '历史报告', eyebrow: '10 / ARCHIVE', title: '历史报告' },
     share: { label: '抽卡结果', eyebrow: 'SHARED DRAW / 分享', title: '抽卡结果' }
   };
   const ELEMENT_CLASS = { 木: 'el-wood', 火: 'el-fire', 土: 'el-earth', 金: 'el-metal', 水: 'el-water' };
@@ -58,12 +58,14 @@
     yijingQuestion: '',
     yijingDrawing: false,
     yijingMode: 'lot',
+    yijingTab: 'cast',
     yijingLots: Array.from({ length: 18 }, (_, i) => i + 1),
     yijingPickedLot: null,
     yijingTimer: null,
     tarot: null,
     tarotSample: false,
     tarotSpread: 'three',
+    tarotTab: 'draw',
     tarotDeckOrder: [],
     tarotPicked: [],
     tarotFilter: 'all',
@@ -75,6 +77,7 @@
     mbtiSample: false,
     mbtiQuiz: { EI: '', SN: '', TF: '', JP: '' },
     dice: null,
+    diceSample: false,
     diceTopic: 'crush',
     diceQuestion: '',
     diceRolling: false,
@@ -181,17 +184,22 @@
   function chipHTML(items, type = '') {
     return (items || []).map((item) => `<span class="chip ${type}">${esc(item)}</span>`).join('');
   }
-  function pageHead({ index, eyebrow, title, description, aside }) {
-    return `<header class="page-head">
+  function shuffleList(items) {
+    const arr = items.slice();
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  function pageHead({ eyebrow, title, description, badge }) {
+    return `<header class="page-head page-head--compact">
       <div class="page-head__main">
-        <span class="eyebrow">${esc(eyebrow)}</span>
+        ${eyebrow ? `<span class="eyebrow">${esc(eyebrow)}</span>` : ''}
         <h1>${title}</h1>
-        <p>${description}</p>
+        ${description ? `<p>${description}</p>` : ''}
       </div>
-      <div class="page-head__aside">
-        <span class="page-head__index">${esc(index)}</span>
-        <span class="page-head__meta">${aside}</span>
-      </div>
+      ${badge ? `<div class="page-head__badge"><span class="badge">${esc(badge)}</span></div>` : ''}
     </header>`;
   }
   function trendLabel(value) {
@@ -381,26 +389,27 @@
     const todayHex = Yijing.daily(now);
     const todayCard = Tarot.daily(now);
     const history = Storage.getHistory();
-    const recent = history.slice(0, 2);
+    const vaultCount = Storage.getVault().length;
+    const recent = history.slice(0, 3);
     const memory = Memory.summarize();
     const memoryData = Memory.getAll();
-    const week = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()];
+    const readyCount = sourceStatus().filter((s) => s.ready).length;
 
     return `<div class="view home-view">
       <section class="hero">
         <div class="hero__copy">
-          <div class="hero__kicker">东方智慧 · 西方象征 · AI PERSONAL REFLECTION</div>
+          <div class="hero__kicker">东方智慧 · 西方象征 · 心理镜像</div>
           <h1 class="hero__title"><span>在符号之间</span><em>看见自己</em></h1>
-          <p class="hero__lead">玄境 25 把<strong>生辰八字</strong>、<strong>周易卦象</strong>与<strong>塔罗象征</strong>并置，不替你预言结果，而是提供三种文化语言，帮助你把一个问题看得更深。</p>
+          <p class="hero__lead">汇集<strong>八字</strong>、<strong>周易</strong>、<strong>塔罗</strong>、<strong>MBTI</strong> 与<strong>星骰</strong>五面镜子。任意单测或自由组合，全部在浏览器本地完成。</p>
           <div class="hero__actions">
-            <button class="btn btn--primary btn--lg" type="button" data-nav="bazi">${icon('sparkle')}开始一次探索</button>
-            <button class="btn btn--ghost btn--lg" type="button" data-nav="report">${icon('report')}直接生成融合报告</button>
+            <button class="btn btn--primary btn--lg" type="button" data-nav="tarot">${icon('sparkle')}先抽一张塔罗</button>
+            <button class="btn btn--ghost btn--lg" type="button" data-nav="report">${icon('report')}${readyCount ? `融合报告（已就绪 ${readyCount} 项）` : '进入融合报告'}</button>
           </div>
           <div class="hero__meta">
-            <div class="hero__meta-item"><b>08</b><span>四柱 / 五行</span></div>
-            <div class="hero__meta-item"><b>64</b><span>卦象 / 爻辞</span></div>
-            <div class="hero__meta-item"><b>78</b><span>塔罗 / 正逆位</span></div>
-            <div class="hero__meta-item"><b>100%</b><span>本地 / 无需联网</span></div>
+            <div class="hero__meta-item"><b>05</b><span>探索视角</span></div>
+            <div class="hero__meta-item"><b>64</b><span>周易卦象</span></div>
+            <div class="hero__meta-item"><b>78</b><span>塔罗牌面</span></div>
+            <div class="hero__meta-item"><b>100%</b><span>纯本地运行</span></div>
           </div>
         </div>
         <div class="hero__visual" aria-label="玄境 25 主视觉，Joker 25 塔罗牌">
@@ -411,32 +420,26 @@
             <figcaption><span><strong>JOKER 25</strong>ORIGINAL TAROT MOTIF</span><span>XXII / 25</span></figcaption>
           </figure>
           <div class="hero__stamp">玄境<br>XXV</div>
-          <div class="hero-daily">
-            <div class="hero-daily__head"><span>TODAY'S MIRROR</span><span>${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}</span></div>
-            <h3>${esc(todayHex.name)}卦 · ${esc(todayHex.summary)}</h3>
-            <p>${esc(todayHex.advice)}</p>
-            <div class="hero-daily__footer">${icon('sparkle')}今日文化探索 · 非预测</div>
-          </div>
         </div>
       </section>
 
       <section class="daily-strip" aria-label="今日文化探索">
         <div class="daily-intro">
-          <span class="eyebrow">DAILY CULTURAL EXPLORATION</span>
-          <h2>今日文化探索</h2>
-          <p>每日从六十四卦与七十八张塔罗中取一组文化切片。它不预测今日吉凶，只提供一个可以带回生活的观察角度。</p>
-          <div class="daily-intro__meta"><span>${esc(formatDateCN(now))}</span><span>第 ${now.getDate()} 日</span><span>星期${week}</span></div>
+          <span class="eyebrow">TODAY'S MIRROR</span>
+          <h2>今日切片</h2>
+          <p>不预测吉凶，只提供一个可带回日常的观察角度。</p>
+          <div class="daily-intro__meta"><span>${esc(formatDateCN(now))}</span></div>
         </div>
         <button class="daily-item" type="button" data-hex-id="${todayHex.id}">
-          <div class="daily-item__label"><span>今日一卦 / HEXAGRAM</span><span>NO. ${String(todayHex.id).padStart(2, '0')}</span></div>
+          <div class="daily-item__label"><span>今日一卦</span><span>NO. ${String(todayHex.id).padStart(2, '0')}</span></div>
           <div class="daily-item__main">
             <span class="daily-item__glyph">${esc(todayHex.name)}</span>
-            <div><h3>${esc(todayHex.fullName)}</h3><p>${esc(todayHex.reading)}</p></div>
+            <div><h3>${esc(todayHex.fullName)}</h3><p>${esc(todayHex.advice)}</p></div>
           </div>
           <span class="link-arrow">查看卦象 ${icon('arrow')}</span>
         </button>
         <button class="daily-item" type="button" data-card-id="${todayCard.card.id}" data-orientation="${todayCard.orientation}">
-          <div class="daily-item__label"><span>今日一牌 / TAROT</span><span>${esc(todayCard.orientationLabel)}</span></div>
+          <div class="daily-item__label"><span>今日一牌</span><span>${esc(todayCard.orientationLabel)}</span></div>
           <div class="daily-item__main">
             <span class="daily-item__glyph">${esc(todayCard.card.glyph)}</span>
             <div><h3>${esc(todayCard.card.name)}</h3><p>${esc(todayCard.meaning)}</p></div>
@@ -448,54 +451,58 @@
       <section aria-labelledby="portal-heading">
         <div class="section-head">
           <div>
-            <span class="eyebrow">THREE LANGUAGES, ONE QUESTION</span>
-            <h2 id="portal-heading">从哪里开始？</h2>
+            <span class="eyebrow">FIVE MIRRORS</span>
+            <h2 id="portal-heading">选择一个入口</h2>
           </div>
-          <p>三条路径各自独立，又可以在最后汇入一份融合报告。你可以从任意一个入口开始，数据只保留在当前会话。</p>
+          <p>每个模块均可独立出专属报告，也可任意组合汇入融合报告。</p>
         </div>
-        <div class="portal-grid">
+        <div class="portal-grid portal-grid--compact">
           <button class="portal portal--bazi" type="button" data-nav="bazi">
             <div class="portal__top"><span class="portal__num">01 / BAZI</span><span class="portal__icon">${icon('bazi')}</span></div>
             <div class="portal__body">
-              <span class="portal__eyebrow">CALENDRICAL MIRROR</span>
               <h3>生辰八字</h3>
-              <p>输入出生日期，时间可选。生成四柱干支、五行分布与节令结构；没有时间也能生成基础三柱。</p>
+              <p>四柱干支、五行节律与关系互动视角，出生时间选填。</p>
             </div>
-            <div class="portal__foot">
-              <span class="link-arrow">生成排盘 ${icon('arrow')}</span>
-              <span class="portal__motif"><span class="mini-pillars"><span class="mini-pillar"><b>甲</b><span>子</span></span><span class="mini-pillar"><b>丙</b><span>寅</span></span><span class="mini-pillar"><b>戊</b><span>辰</span></span><span class="mini-pillar"><b>庚</b><span>午</span></span></span></span>
-            </div>
+            <div class="portal__foot"><span class="link-arrow">生成排盘 ${icon('arrow')}</span></div>
           </button>
           <button class="portal portal--yijing" type="button" data-nav="yijing">
             <div class="portal__top"><span class="portal__num">02 / YIJING</span><span class="portal__icon">${icon('yijing')}</span></div>
             <div class="portal__body">
-              <span class="portal__eyebrow">BOOK OF CHANGES</span>
               <h3>周易六十四卦</h3>
-              <p>浏览八卦与六十四卦，读卦辞、爻辞，或通过三枚铜钱起一卦，查看动爻与变卦。</p>
+              <p>静心自选灵签或铜钱起卦，观本卦、动爻与变卦。</p>
             </div>
-            <div class="portal__foot">
-              <span class="link-arrow">进入卦境 ${icon('arrow')}</span>
-              <span class="portal__motif">${hexMini(todayHex.binary, 'home-hex-mini')}</span>
-            </div>
+            <div class="portal__foot"><span class="link-arrow">进入卦境 ${icon('arrow')}</span></div>
           </button>
           <button class="portal portal--tarot" type="button" data-nav="tarot">
             <div class="portal__top"><span class="portal__num">03 / TAROT</span><span class="portal__icon">${icon('tarot')}</span></div>
             <div class="portal__body">
-              <span class="portal__eyebrow">SYMBOLIC MIRROR</span>
               <h3>塔罗七十八牌</h3>
-              <p>完整 78 张塔罗图鉴，支持单张与三张牌阵、正逆位、翻牌动画与原创程序化卡面。</p>
+              <p>78 张牌背展开亲手抽选，支持正逆位与 3D 镭射卡面。</p>
             </div>
-            <div class="portal__foot">
-              <span class="link-arrow">抽取一张 ${icon('arrow')}</span>
-              <span class="portal__motif"><span class="mini-tarot"></span></span>
+            <div class="portal__foot"><span class="link-arrow">亲手抽牌 ${icon('arrow')}</span></div>
+          </button>
+          <button class="portal portal--mbti portal--half" type="button" data-nav="mbti">
+            <div class="portal__top"><span class="portal__num">04 / MBTI</span><span class="portal__icon">${icon('mbti')}</span></div>
+            <div class="portal__body">
+              <h3>MBTI 十六人格</h3>
+              <p>30 秒四维直觉快测或直接选型，照见决策惯性。</p>
             </div>
+            <div class="portal__foot"><span class="link-arrow">选定镜像 ${icon('arrow')}</span></div>
+          </button>
+          <button class="portal portal--dice portal--half" type="button" data-nav="dice">
+            <div class="portal__top"><span class="portal__num">05 / ASTRO DICE</span><span class="portal__icon">${icon('dice')}</span></div>
+            <div class="portal__body">
+              <h3>星骰占星</h3>
+              <p>行星 × 星座 × 宫位三骰即掷，轻量捕捉当下线索。</p>
+            </div>
+            <div class="portal__foot"><span class="link-arrow">投掷星骰 ${icon('arrow')}</span></div>
           </button>
           <button class="portal portal--wide" type="button" data-nav="report">
             <div class="portal__body">
-              <span class="portal__eyebrow">THE FUSION REPORT / LOCAL SIMULATION</span>
-              <h3>把三条线，编成一份报告</h3>
-              <p>将本次的八字、卦象与塔罗并置，生成一份包含文化视角、异同比较、综合反思与行动建议的杂志式报告。当前版本为本地模拟 AI，明确标注，不伪装真实模型。</p>
-              <div class="portal__wide-cta"><span class="btn btn--primary">生成 AI 融合报告 ${icon('arrow')}</span><span class="badge badge--live">模拟引擎</span></div>
+              <span class="portal__eyebrow">THE FUSION REPORT</span>
+              <h3>将已测视角，编成一份融合报告</h3>
+              <p>任意 1 项起即可生成，多项自动并置异同，给出综合反思与可执行建议。</p>
+              <div class="portal__wide-cta"><span class="btn btn--primary">进入报告工作台 ${icon('arrow')}</span><span class="badge badge--live">${readyCount ? `已就绪 ${readyCount} / 5` : '本地模拟'}</span></div>
             </div>
             <div class="portal__bigmark">25</div>
           </button>
@@ -505,36 +512,29 @@
       <section class="home-lower">
         <div class="panel recent-panel">
           <div class="section-head" style="margin-bottom:12px">
-            <div><span class="eyebrow">RECENT ARCHIVE</span><h2 style="font-size:24px">最近报告</h2></div>
+            <div><span class="eyebrow">ARCHIVE</span><h2 style="font-size:22px">最近报告</h2></div>
             <button class="text-button" type="button" data-nav="history">全部历史 ${icon('arrow')}</button>
           </div>
           ${recent.length ? `<div class="recent-list">${recent.map((item) => {
             const dt = formatDateTime(item.createdAt);
             return `<button class="recent-item" type="button" data-history-id="${esc(item.id)}">
               <span class="recent-item__date">${dt.date}<br>${dt.time}</span>
-              <span class="recent-item__main"><strong>${esc(item.title)}</strong><span>${item.questionRedacted ? '原始提问已隐藏' : '包含完整报告'} · ${reportStyleLabel(item.style)}</span></span>
+              <span class="recent-item__main"><strong>${esc(item.title)}</strong><span>${item.questionRedacted ? '提问已隐藏' : '含提问'} · ${reportStyleLabel(item.style)}</span></span>
               ${icon('chevron')}
             </button>`;
-          }).join('')}</div>` : `<div class="recent-empty">还没有保存过报告。完成一次三体系探索后，报告可以在你确认后保存到本地历史。<br><button class="text-button mt-8" type="button" data-nav="report">去生成第一份 ${icon('arrow')}</button></div>`}
+          }).join('')}</div>` : `<div class="recent-empty">暂无保存的报告。完成任意一项测算后即可生成并保存。<br><button class="text-button mt-8" type="button" data-nav="report">去生成第一份 ${icon('arrow')}</button></div>`}
         </div>
         <div class="panel memory-teaser">
           <div>
-            <span class="memory-teaser__orb">${icon('memory')}</span>
-            <span class="eyebrow">PERSONAL MEMORY</span>
-            <h3>你的阅读镜像</h3>
-            <p>只保存你主动确认的解读风格、报告长度与主题偏好。出生信息与原始问题默认不进入本地记忆。</p>
+            <span class="eyebrow">VAULT & MEMORY</span>
+            <h3>卡牌与偏好</h3>
+            <p>已珍藏 <strong>${vaultCount}</strong> 张典藏镭射卡 · ${esc(memory.text)}</p>
           </div>
-          <div>
-            <div class="memory-teaser__status"><span class="status-dot"></span>${esc(memory.text)}</div>
-            <button class="btn btn--ghost btn--block mt-16" type="button" data-nav="memory">${memoryData.configured ? '编辑阅读记忆' : '建立阅读记忆'} ${icon('arrow')}</button>
+          <div class="home-quick-btns">
+            <button class="btn btn--ghost btn--block" type="button" data-nav="vault">${icon('vault')}打开卡牌仓库 (${vaultCount})</button>
+            <button class="btn btn--quiet btn--block" type="button" data-nav="memory">${icon('memory')}${memoryData.configured ? '管理阅读记忆' : '设置阅读偏好'}</button>
           </div>
         </div>
-      </section>
-
-      <section class="manifesto">
-        <div class="manifesto__seal">玄</div>
-        <p>不是把三种体系混成一种答案，而是让它们并置、互相照亮，最后把决定权交还给你。</p>
-        <span>XUANJING / MANIFESTO<br>LOCAL · CULTURAL · REFLECTIVE</span>
       </section>
     </div>`;
   }
@@ -550,11 +550,10 @@
     const f = state.baziForm;
     return `<div class="view">
       ${pageHead({
-        index: '02',
-        eyebrow: 'CALENDRICAL MIRROR / 生辰结构',
+        eyebrow: 'BAZI / 生辰结构',
         title: '四柱 · 五行的<em>节律</em>',
-        description: '以出生日期与可选出生时间为入口，用年、月、日、时四柱与五行分布建立一种传统文化模型。支持为自己、Crush、恋人、朋友或家人建立专属关系视角。',
-        aside: 'LOCAL ENGINE<br>RELATION MIRROR<br>NOT A PREDICTION'
+        description: '输入公历出生日期（时间选填），可为自己或在意的人生成四柱与五行分布。',
+        badge: '仅内存 · 不写入本地'
       })}
       <div class="bazi-layout">
         <aside class="panel form-panel">
@@ -609,7 +608,6 @@
             </div>
             <div id="bazi-errors" class="form-errors ${state.baziErrors.length ? 'is-visible' : ''}">${state.baziErrors.map(esc).join('<br>')}</div>
             <button class="btn btn--primary btn--block" type="submit">${icon('bazi')}生成排盘</button>
-            ${state.bazi ? `<button class="btn btn--holo btn--block mt-8" type="button" data-action="import-bazi-report">${icon('report')}直接导入融合报告 ${icon('arrow')}</button>` : ''}
             <div class="form-panel__foot">
               <button class="text-button text-button--muted" type="button" data-action="bazi-sample">载入示例</button>
               <span class="tiny-caps">LOCAL ONLY</span>
@@ -661,9 +659,7 @@
           </div>
         </div>
         <div class="result-head__actions">
-          <button class="btn btn--small btn--primary" type="button" data-action="import-bazi-report">${icon('report')}直接导入融合报告 ${icon('arrow')}</button>
-          <button class="btn btn--small" type="button" data-action="open-result-card" data-scope="all">${icon('sparkle')}生成镭射卡片</button>
-          <button class="btn btn--small btn--quiet" type="button" data-action="bazi-sample">${icon('refresh')}示例</button>
+          <button class="btn btn--small btn--quiet" type="button" data-action="bazi-sample">${icon('refresh')}换示例</button>
         </div>
       </div>
       ${!timeKnown ? `<div class="result-alert result-alert--info">${icon('info')}<span><strong>出生时间未提供。</strong>时柱显示为「未提供」，不参与五行、十神或命局统计；以下结果只基于${monthKnown ? '年、月、日三柱' : '出生日期可确定的柱'}。${b.uncertainty && (b.uncertainty.year || b.uncertainty.month) ? ' 该日期恰逢节气交接，年柱或月柱无法唯一确定。' : ''}</span></div>` : ''}
@@ -725,27 +721,18 @@
           <p>不会默认使用 00:00、12:00 或其他时间，也不推断依赖时辰的十神、子女或晚年信息。补充出生时间后可重新排盘。</p>
         </article>`}
         <article class="insight-card">
-          <span class="insight-card__label">${icon('sun')} SEASONAL WINDOW</span>
-          <h4>${monthKnown && b.month.startLocal ? `${esc(b.month.startLocal)} — ${esc(b.month.endLocal)}` : '节气交接日 · 需出生时间'}</h4>
-          <p>${monthKnown && b.month.startLocal ? '节气时刻按所选时区显示。出生时刻接近边界时，算法误差会放大，请以专业历书复核。' : '当日的节气交接时刻无法仅凭日期确定月柱；请补充出生时间以完成精确排盘。'}</p>
-        </article>
-        <article class="insight-card">
           <span class="insight-card__label">${icon('sparkle')} RELATION VIEW · ${esc(getRelationMeta(state.baziForm.relation).tag)}</span>
           <h4>${esc(getRelationMeta(state.baziForm.relation).label)} · ${esc(b.dayMaster.stem)}${esc(b.dayMaster.element)}互动视角</h4>
           <p>${esc(getRelationMeta(state.baziForm.relation).tip)} ${esc(b.dayMaster.stem)}${esc(b.dayMaster.element)}日主偏重「${esc(b.elements.strongest.join(' / '))}」气势，相处时顺着对方的节奏递出信号会更自然。</p>
         </article>
-        <article class="insight-card">
-          <span class="insight-card__label">${icon('shield')} READING BOUNDARY</span>
-          <h4>结构，而非判决</h4>
-          <p>${esc(b.disclaimer)}</p>
-        </article>
       </div>
 
       <details class="method-details">
-        <summary>计算规则与不确定性 <span>${icon('chevron')}</span></summary>
+        <summary>计算规则、节气窗口与阅读边界 <span>${icon('chevron')}</span></summary>
         <div class="method-details__body">
-          <ul>${b.method.notes.map((note) => `<li>${esc(note)}</li>`).join('')}</ul>
-          <p class="mt-8">引擎：${esc(b.method.id)} · 生成于本次会话 · 不写入出生信息。</p>
+          <p><strong>节气窗口：</strong>${monthKnown && b.month.startLocal ? `${esc(b.month.startLocal)} — ${esc(b.month.endLocal)}` : '节气交接日（需出生时间确定月柱）'}</p>
+          <p class="mt-8"><strong>阅读边界：</strong>${esc(b.disclaimer)}</p>
+          <ul class="mt-8">${b.method.notes.map((note) => `<li>${esc(note)}</li>`).join('')}</ul>
         </div>
       </details>
 
@@ -767,32 +754,31 @@
      Yijing
      --------------------------------------------------------------------- */
   function renderYijing() {
+    const isGallery = state.yijingTab === 'gallery';
     return `<div class="view">
       ${pageHead({
-        index: '03',
-        eyebrow: 'BOOK OF CHANGES / 周易',
+        eyebrow: 'YIJING / 周易',
         title: '观变 · 在<em>卦象</em>中定位',
-        description: '六十四卦不是六十四条命令，而是六十四种处境与变化的结构。浏览经典卦爻辞，或用三枚铜钱起一卦，观察本卦、动爻与变卦之间的关系。',
-        aside: '64 HEXAGRAMS<br>THREE-COIN METHOD<br>CLASSICAL TEXT'
+        description: '自选灵签或铜钱起卦，观本卦、动爻与变卦；也可切换至图鉴查阅全部六十四卦。',
+        badge: '64 卦 · 本地参考本'
       })}
-      <div class="yijing-top">
+      <div class="view-tabs" role="tablist" aria-label="周易功能切换">
+        <button class="view-tab ${!isGallery ? 'is-active' : ''}" type="button" role="tab" aria-selected="${!isGallery}" data-yijing-tab="cast">${icon('coins')}起卦与抽签</button>
+        <button class="view-tab ${isGallery ? 'is-active' : ''}" type="button" role="tab" aria-selected="${isGallery}" data-yijing-tab="gallery">${icon('yijing')}六十四卦图鉴 (64)</button>
+      </div>
+      ${!isGallery ? `<div class="yijing-top">
         ${renderCastPanel()}
         ${renderCastResult()}
-      </div>
-      <div class="trigram-strip" aria-label="八卦">
+      </div>` : `<div class="trigram-strip" aria-label="八卦">
         ${Yijing.trigrams().map((t) => `<div class="trigram" title="${esc(t.meaning)}"><span class="trigram__symbol">${esc(t.symbol)}</span><span class="trigram__name">${esc(t.name)}</span><span class="trigram__nature">${esc(t.nature)} · ${esc(t.pinyin)}</span></div>`).join('')}
       </div>
       <section aria-labelledby="hex-gallery-heading">
-        <div class="section-head">
-          <div><span class="eyebrow">THE SIXTY-FOUR</span><h2 id="hex-gallery-heading">六十四卦<em>图鉴</em></h2></div>
-          <p>点击任一卦象查看卦辞、象辞、六爻爻辞与现代文化阐释。经典文本为公开电子整理参考本，未经逐字校勘；现代释义为项目编辑。</p>
-        </div>
         <div class="gallery-toolbar">
           <div class="search-box">${icon('search')}<input id="hex-search" type="search" placeholder="搜索卦名、卦象或关键词…" value="${esc(state.hexQuery)}" aria-label="搜索六十四卦"></div>
           <span class="tarot-gallery-count" id="hex-count">${filterHexagrams(state.hexQuery).length} / 64</span>
         </div>
         <div class="hex-grid" id="hex-grid">${renderHexCards(state.hexQuery)}</div>
-      </section>
+      </section>`}
     </div>`;
   }
 
@@ -1001,26 +987,31 @@
     const needCount = spread.count;
     const picked = state.tarotPicked;
     const nextPos = spread.positions[picked.length];
+    const isGallery = state.tarotTab === 'gallery';
     return `<div class="view">
       ${pageHead({
-        index: '04',
-        eyebrow: 'SYMBOLIC MIRROR / 塔罗自选抽牌',
-        title: '展开七十八牌，<em>亲手抽一张</em>',
-        description: '78 张洗好后的牌背全部展开在你眼前。静心默念问题，亲自点选与你有感应的牌背抽入牌阵；也可随时洗牌重排或浏览完整 3D 鎏金牌面图鉴。',
-        aside: '78 CARDS SPREAD<br>PICK BY YOURSELF<br>3D HOLO RELIEF'
+        eyebrow: 'TAROT / 塔罗七十八牌',
+        title: '展开牌阵，<em>亲手抽一张</em>',
+        description: '从 78 张牌背中亲手抽选，也可切换至完整图鉴查看每张牌的正逆位象征。',
+        badge: '78 牌 · 3D 全息'
       })}
 
-      <section class="panel tarot-picker-panel">
+      <div class="view-tabs" role="tablist" aria-label="塔罗功能切换">
+        <button class="view-tab ${!isGallery ? 'is-active' : ''}" type="button" role="tab" aria-selected="${!isGallery}" data-tarot-tab="draw">${icon('shuffle')}亲手抽牌</button>
+        <button class="view-tab ${isGallery ? 'is-active' : ''}" type="button" role="tab" aria-selected="${isGallery}" data-tarot-tab="gallery">${icon('tarot')}78 张牌面图鉴</button>
+      </div>
+
+      ${!isGallery ? `<section class="panel tarot-picker-panel">
         <div class="tarot-picker-head">
           <div>
-            <span class="eyebrow">THE 78-CARD SPREAD / 全牌展开自选台</span>
-            <h2>${state.tarot ? `${esc(spread.label)} · 已亲手抽定` : `请从 78 张牌背中亲手选出 ${needCount} 张${nextPos ? `（下一张：${esc(nextPos.label)}）` : ''}`}</h2>
+            <span class="eyebrow">THE 78-CARD SPREAD / 自选抽牌台</span>
+            <h2>${state.tarot ? `${esc(spread.label)} · 已亲手抽定` : `请选出 ${needCount} 张${nextPos ? `（下一张：${esc(nextPos.label)}）` : ''}`}</h2>
             <p>${esc(spread.description)}</p>
           </div>
           <div class="tarot-picker-controls">
             <div class="spread-toggle" role="group" aria-label="选择牌阵">
-              <button class="spread-option ${state.tarotSpread === 'single' ? 'is-active' : ''}" type="button" data-spread="single" aria-pressed="${state.tarotSpread === 'single'}">单张牌 (选1张)</button>
-              <button class="spread-option ${state.tarotSpread === 'three' ? 'is-active' : ''}" type="button" data-spread="three" aria-pressed="${state.tarotSpread === 'three'}">三张牌阵 (选3张)</button>
+              <button class="spread-option ${state.tarotSpread === 'single' ? 'is-active' : ''}" type="button" data-spread="single" aria-pressed="${state.tarotSpread === 'single'}">单张牌 (1张)</button>
+              <button class="spread-option ${state.tarotSpread === 'three' ? 'is-active' : ''}" type="button" data-spread="three" aria-pressed="${state.tarotSpread === 'three'}">三张牌阵 (3张)</button>
             </div>
             <div class="tarot-picker-btns">
               <button class="btn btn--small" type="button" data-action="shuffle-tarot-deck">${icon('shuffle')}洗牌重排</button>
@@ -1052,13 +1043,7 @@
         </div>
       </section>
 
-      ${state.tarot ? `<section class="panel draw-stage-panel mt-16" aria-live="polite">${renderDrawResult()}</section>` : ''}
-
-      <section class="tarot-gallery-section mt-24" aria-labelledby="tarot-gallery-heading">
-        <div class="section-head">
-          <div><span class="eyebrow">THE COMPLETE DECK</span><h2 id="tarot-gallery-heading">七十八张<em>牌面</em></h2></div>
-          <p>从愚者到世界，从权杖到星币。点击牌面查看正位、逆位、关键词与牌面象征。</p>
-        </div>
+      ${state.tarot ? `<section class="panel draw-stage-panel mt-16" aria-live="polite">${renderDrawResult()}</section>` : ''}` : `<section class="tarot-gallery-section" aria-labelledby="tarot-gallery-heading">
         <div class="tarot-filters">
           <div class="filter-pills" role="group" aria-label="筛选塔罗牌">
             ${[['all', '全部'], ['major', '大阿尔卡那'], ['wands', '权杖'], ['cups', '圣杯'], ['swords', '宝剑'], ['pentacles', '星币']].map(([key, label]) => `<button class="filter-pill ${state.tarotFilter === key ? 'is-active' : ''}" type="button" data-tarot-filter="${key}">${label}</button>`).join('')}
@@ -1067,7 +1052,7 @@
         </div>
         <div class="tarot-gallery-count mb-8" id="tarot-count">${filterTarot().length} / 78</div>
         <div class="tarot-gallery-grid" id="tarot-gallery-grid">${renderTarotTiles()}</div>
-      </section>
+      </section>`}
     </div>`;
   }
 
@@ -1186,11 +1171,10 @@
     const d = state.dice;
     return `<div class="view">
       ${pageHead({
-        index: '06',
-        eyebrow: 'ASTROLOGY DICE / 测测同款星骰',
+        eyebrow: 'ASTRO DICE / 星骰占星',
         title: '掷出三颗星骰，<em>捕捉直觉</em>',
-        description: '三颗十二面占星骰子：行星（主导能量）× 星座（表达风格）× 宫位（发生领域）。特别适合 Crush 心动试探、感情猜想与日常小决策的灵感投射。',
-        aside: '12 PLANETS<br>12 SIGNS<br>12 HOUSES'
+        description: '行星（能量）× 星座（风格）× 宫位（领域），适合轻量灵感投射与日常决策。',
+        badge: '12 × 12 × 12'
       })}
 
       <div class="dice-layout">
@@ -1269,11 +1253,10 @@
 
     return `<div class="view">
       ${pageHead({
-        index: '08',
-        eyebrow: 'CARD VAULT / 典藏卡牌仓库',
+        eyebrow: 'CARD VAULT / 卡牌仓库',
         title: '你的专属<em>镭射卡牌库</em>',
-        description: '保存报告或抽牌时收入仓库的每一张典藏镭射卡都会独立存放在这里。点击任意卡牌即可 3D 全息把玩、直接分享给好友或导出高清图片。',
-        aside: `${allCards.length} COLLECTED<br>LOCAL VAULT<br>PRIVACY SAFE`
+        description: '珍藏抽到的典藏镭射卡，支持 3D 全息查看、分享与 JSON 备份恢复。',
+        badge: `已收藏 ${allCards.length} 张`
       })}
 
       <section class="panel vault-summary-bar">
@@ -1288,9 +1271,13 @@
           <div class="filter-pills" role="group" aria-label="按稀有度筛选">
             ${[['all', '全部'], ['UR', 'UR'], ['SSR', 'SSR'], ['SR', 'SR'], ['R', 'R']].map(([k, label]) => `<button class="filter-pill ${filter === k ? 'is-active' : ''}" type="button" data-vault-filter="${k}">${label}</button>`).join('')}
           </div>
-          ${allCards.length ? `<button class="btn btn--small btn--quiet" type="button" data-action="clear-vault">${icon('trash')}清空仓库</button>` : ''}
+          <button class="btn btn--small" type="button" data-action="export-vault" ${!allCards.length ? 'disabled' : ''}>${icon('save')}导出备份</button>
+          <button class="btn btn--small" type="button" data-action="import-vault">${icon('plus')}导入恢复</button>
+          <input id="vault-import-input" type="file" accept=".json,application/json" hidden>
+          ${allCards.length ? `<button class="btn btn--small btn--quiet" type="button" data-action="clear-vault">${icon('trash')}清空</button>` : ''}
         </div>
       </section>
+      ${!safeStorage() ? `<div class="result-alert mb-16">${icon('info')}<span>当前浏览器处于隐私/内存模式，关闭页面后收藏会清空；请点击「导出备份」保存 JSON 文件。迁移微信小程序后将直接绑定微信云数据库永久同步。</span></div>` : ''}
 
       ${cards.length ? `<div class="vault-grid">
         ${cards.map((item) => {
@@ -1311,7 +1298,7 @@
               <h4>${esc(item.title)}</h4>
               ${item.relationLabel ? `<span class="chip chip--gold">关系 · ${esc(item.relationLabel)}</span>` : ''}
               ${item.diceSummary ? `<p class="vault-card__dice">${esc(item.diceSummary)}</p>` : ''}
-              <p class="vault-card__date">${esc(formatDateTime(item.savedAt).short)}</p>
+              <p class="vault-card__date">${esc(formatDateTime(item.savedAt).date)}</p>
             </div>
             <div class="vault-card__actions">
               <button class="btn btn--small btn--primary" type="button" data-vault-open="${esc(item.id)}">${icon('sparkle')}查看 / 分享</button>
@@ -1333,7 +1320,9 @@
 
   function saveModelToVault(model, extra = {}) {
     if (!model) { showToast('当前没有可入库的卡牌。', 'error'); return false; }
-    const rel = state.bazi ? getRelationMeta(state.baziForm.relation) : null;
+    const rel = model.relationKey
+      ? { key: model.relationKey, label: model.relationLabel || getRelationMeta(model.relationKey).label }
+      : (state.bazi ? getRelationMeta(state.baziForm.relation) : null);
     const res = Storage.saveToVault({
       code: model.code,
       title: model.title,
@@ -1342,9 +1331,10 @@
       rarityLabel: model.rarity.label,
       serial: model.serial,
       question: state.shareIncludeQuestion ? (model.question || '') : '',
+      relationKey: rel && rel.key !== 'self' ? rel.key : '',
       relationLabel: rel && rel.key !== 'self' ? rel.label : '',
       sourceType: extra.sourceType || 'card',
-      diceSummary: extra.diceSummary || ''
+      diceSummary: extra.diceSummary || (model.dice ? model.dice.comboTitle : '')
     });
     if (res.ok) {
       showToast(`已将「${model.rarity.tier} · ${model.title}」收入卡牌仓库！`);
@@ -1358,9 +1348,13 @@
     const item = Storage.getVault().find((c) => c.id === String(id));
     if (!item) return;
     const decoded = Share.decode(item.code);
-    const model = decoded ? Share.buildModel(decoded, SHARE_DEPS, { question: item.question }) : null;
+    const model = decoded ? Share.buildModel(decoded, SHARE_DEPS, {
+      question: item.question,
+      relationKey: item.relationKey || '',
+      relationLabel: item.relationLabel || ''
+    }) : null;
     if (!model) {
-      showToast('该卡牌来自星骰记录，可直接查看摘要。', 'info');
+      showToast('该卡牌记录无法解析。', 'error');
       return;
     }
     state.shareModel = model;
@@ -1368,7 +1362,7 @@
       title: `典藏仓库 · ${model.rarity.tier} ${model.title}`,
       subtitle: `收藏于 ${formatDateTime(item.savedAt).full}${item.relationLabel ? ` · 关系：${item.relationLabel}` : ''}`,
       content: `<div class="gacha-modal">
-        ${renderResultCard(model, { flyIn: true, id: 'gacha-card-modal', showQuestion: Boolean(item.question) })}
+        ${renderResultCard(model, { flyIn: true, id: 'gacha-card-modal', showQuestion: Boolean(item.question), showRelation: Boolean(item.relationLabel) })}
         ${renderSharePrivacyControl(model)}
       </div>`,
       footer: resultActionsHTML(),
@@ -1386,11 +1380,10 @@
     const quizAnswered = Object.values(state.mbtiQuiz).filter(Boolean).length;
     return `<div class="view">
       ${pageHead({
-        index: '05',
-        eyebrow: 'PSYCHOLOGICAL MIRROR / 性格倾向',
+        eyebrow: 'MBTI / 心理学镜像',
         title: '选定你的 <em>MBTI</em>，照见惯性',
-        description: '作为现代心理学的第四面镜子，MBTI 不定义你“只能是谁”，而是帮你看清日常做决定时的能量来源与偏好惯性。选定后可自动融入抽卡牌面与分享结果。',
-        aside: '16 TYPES<br>4 DIMENSIONS<br>OPTIONAL MIRROR'
+        description: '直接选择或完成 4 题直觉快测，作为独立镜像或融入融合报告。',
+        badge: selected ? `已选 ${selected.code}` : '16 型人格'
       })}
 
       <div class="mbti-layout">
@@ -1642,9 +1635,10 @@
     </div>`;
   }
 
-  function renderReportResultStage() {
+  function renderReportResultStage(report) {
     if (!state.tarot && !state.yijing && !state.mbti && !state.dice && !state.bazi) return '';
-    const model = buildSessionModel('all');
+    const scope = (report && report.scope) || 'all';
+    const model = buildSessionModel(scope) || buildSessionModel('all');
     if (!model) return '';
     state.shareModel = model;
     return `<section class="gacha-stage no-print" aria-label="抽卡结果牌面">
@@ -1692,8 +1686,6 @@
       </section></div>`;
     }
     state.shareModel = model;
-    state.shareIncludeQuestion = Boolean(model.question);
-    state.shareIncludeRelation = Boolean(model.relationLabel);
     return `<div class="view share-page">
       <section class="gacha-stage gacha-stage--shared">
         <div class="gacha-stage__copy">
@@ -2026,6 +2018,11 @@
       ctx.fillText(model.mbti.glyph, W / 2, 390 + artShift);
       ctx.font = `bold 44px ${sans}`;
       ctx.fillText(model.mbti.code, W / 2, 530 + artShift);
+    } else if (model.dice) {
+      ctx.textAlign = 'center'; ctx.fillStyle = pal.glow; ctx.font = `200px ${serif}`;
+      ctx.fillText(model.dice.planet.symbol, W / 2, 390 + artShift);
+      ctx.font = `bold 36px ${sans}`;
+      ctx.fillText(`${model.dice.sign.name} · ${model.dice.house.name}`, W / 2, 530 + artShift);
     } else if (model.bazi) {
       ctx.textAlign = 'center'; ctx.fillStyle = pal.glow; ctx.font = `200px ${serif}`;
       ctx.fillText(model.bazi.stem, W / 2, 390 + artShift);
@@ -2106,6 +2103,7 @@
     if (t) mirrors.push(['塔罗', t.cards.length === 3 ? t.cards.map((c) => c.card.name).join('·') : t.main.card.name]);
     if (model.yijing) mirrors.push(['周易', `${model.yijing.primary.fullName}`]);
     if (model.mbti) mirrors.push(['MBTI', model.mbti.code]);
+    if (model.dice) mirrors.push(['星骰', `${model.dice.planet.name}·${model.dice.house.id}宫`]);
     if (model.bazi) mirrors.push(['日主', `${model.bazi.stem}${model.bazi.element}`]);
     if (mirrors.length) {
       const mY = plateY + plateH - 168;
@@ -2250,8 +2248,10 @@
   function saveResultImage() {
     const model = state.shareModel;
     if (!model) return;
+    const incQ = state.route === 'share' ? Boolean(model.question) : state.shareIncludeQuestion;
+    const incR = state.route === 'share' ? Boolean(model.relationLabel) : state.shareIncludeRelation;
     let dataUrl = '';
-    try { dataUrl = renderResultCanvas(model, state.shareIncludeQuestion, state.shareIncludeRelation).toDataURL('image/png'); } catch (err) { console.error(err); }
+    try { dataUrl = renderResultCanvas(model, incQ, incR).toDataURL('image/png'); } catch (err) { console.error(err); }
     if (!dataUrl) { showToast('牌面图片生成失败。', 'error'); return; }
     const filename = `xuanjing25-${model.rarity.tier.toLowerCase()}-${model.serial}.png`;
     openModal({
@@ -2304,7 +2304,7 @@
       },
       {
         key: 'dice', label: '星骰占星', icon: 'dice',
-        ready: Boolean(state.dice), sample: false,
+        ready: Boolean(state.dice), sample: state.diceSample,
         summary: state.dice ? state.dice.comboTitle : '尚未投掷星骰',
         nav: 'dice'
       }
@@ -2321,14 +2321,13 @@
     const status = sourceStatus();
     const readyCount = status.filter((s) => s.ready).length;
     const anyReady = readyCount > 0;
-    const orbitNodes = status.slice(0, 3);
+    const orbitLabels = { bazi: '八字', yijing: '周易', tarot: '塔罗', mbti: 'MBTI', dice: '星骰' };
     return `<div class="view">
       ${pageHead({
-        index: '05',
-        eyebrow: 'THE FUSION REPORT / 本地模拟 AI',
-        title: '把三种语言，<br><em>编成一份报告</em>',
-        description: '将本次的八字、周易与塔罗并置，生成一份杂志式文化反思报告。当前版本使用本地规则与模板，不连接外部 AI；每份报告都会明确标注模拟属性。',
-        aside: 'SIMULATION MODE<br>NO API KEY<br>LOCAL ONLY'
+        eyebrow: 'FUSION REPORT / 融合报告',
+        title: '把已测视角，<em>编成一份报告</em>',
+        description: '任意 1 项起即可生成专属解读，多项自动并置比较。全部由本地规则引擎生成。',
+        badge: `已就绪 ${readyCount} / 5 项`
       })}
       <div class="report-builder">
         <section class="panel report-form">
@@ -2336,7 +2335,7 @@
           <h2>你带来的问题</h2>
           <form id="report-form" novalidate>
             <div class="field question-box">
-              <label for="report-question">想把什么问题放进三种视角？ <span id="question-count">${defaults.question.length} / 1000</span></label>
+              <label for="report-question">想把什么问题放进视角中观察？ <span id="question-count">${defaults.question.length} / 1000</span></label>
               <textarea id="report-question" name="question" maxlength="1000" placeholder="例如：我是否应该离开熟悉的环境，去尝试一个更想做的方向？" required>${esc(defaults.question)}</textarea>
               <div class="sample-questions">
                 ${[
@@ -2348,18 +2347,18 @@
               </div>
             </div>
 
-            <div class="section-label"><span class="section-label__num">全部已测项目 / ALL SOURCES</span><span class="tiny-caps">已纳入 ${readyCount} / 5 项 · 任意 1 项起即可出报告</span></div>
+            <div class="section-label"><span class="section-label__num">已测视角 / SOURCES</span><span class="tiny-caps">已纳入 ${readyCount} / 5 项</span></div>
             <div class="source-stack">
               ${status.map((s) => `<div class="source-row ${s.ready ? 'is-ready' : ''}">
                 <span class="source-row__icon">${s.ready ? icon('check') : icon(s.icon)}</span>
                 <span class="source-row__main"><strong>${esc(s.label)} ${s.sample ? '<span class="badge badge--warn" style="margin-left:5px">示例</span>' : ''}</strong><span>${esc(s.summary)}</span></span>
-                <span class="source-row__action">${s.ready ? `<span class="badge badge--live">就绪</span>` : `<button class="text-button" type="button" data-nav="${s.nav}">去生成 ${icon('arrow')}</button>`}</span>
+                <span class="source-row__action">${s.ready ? `<span class="badge badge--live">就绪</span>` : `<button class="text-button" type="button" data-nav="${s.nav}">去测算 ${icon('arrow')}</button>`}</span>
               </div>`).join('')}
             </div>
 
             <div class="report-options">
               <div><h4>解读风格</h4><div class="option-grid">
-                ${[['rational', '理性分析', '结构 / 边界 / 验证'], ['gentle', '温柔陪伴', '承接 / 感受 / 留白'], ['direct', '直白行动', '重点 / 取舍 / 下一步']].map(([key, label, desc]) => `<label class="option-card">
+                ${[['rational', '理性分析', '结构 / 边界'], ['gentle', '温柔陪伴', '承接 / 感受'], ['direct', '直白行动', '重点 / 下一步']].map(([key, label, desc]) => `<label class="option-card">
                   <input type="radio" name="style" value="${key}" ${defaults.style === key ? 'checked' : ''}>
                   <span class="option-card__inner"><span class="option-card__title">${label}</span><span class="option-card__desc">${desc}</span></span>
                 </label>`).join('')}
@@ -2374,29 +2373,28 @@
 
             <div class="memory-context">
               ${icon(prefs ? 'memory' : 'info')}
-              <p>${prefs ? `已读取你明确授权的阅读偏好：${esc(Memory.summarize().text)}。` : '未读取个人记忆。报告将使用中性默认设置；你可以在生成前手动选择风格与长度，或前往「个人记忆」授权偏好。'} ${!prefs ? `<a href="#/memory" data-nav="memory">去设置</a>` : ''}</p>
+              <p>${prefs ? `已读取阅读偏好：${esc(Memory.summarize().text)}。` : '未读取个人记忆，使用当前所选风格与长度。'} ${!prefs ? `<a href="#/memory" data-nav="memory">去设置</a>` : ''}</p>
             </div>
             <div id="report-errors" class="form-errors"></div>
-            <button class="btn btn--primary btn--block btn--lg" type="submit" ${!anyReady ? 'disabled' : ''}>${icon('report')}${anyReady ? `生成融合报告（纳入已测 ${readyCount} 项）` : '请先完成至少 1 项测试'}</button>
+            <button class="btn btn--primary btn--block btn--lg" type="submit" ${!anyReady ? 'disabled' : ''}>${icon('report')}${anyReady ? `生成报告（纳入 ${readyCount} 项视角）` : '请先完成至少 1 项测算'}</button>
             <div class="form-panel__foot" style="margin-top:12px">
               <button class="text-button text-button--muted" type="button" data-action="load-sample-sources">${icon('sparkle')}一键载入 5 项全套示例数据</button>
               <span class="tiny-caps">SIMULATED AI</span>
             </div>
-            ${!anyReady ? `<div class="form-note mt-16">${icon('info')}<span>完成八字、周易、塔罗、MBTI 或星骰中的任意一项即可出报告；多项同测将自动合并为多镜融合报告。</span></div>` : ''}
           </form>
         </section>
 
         <aside class="panel compose-panel">
-          <div class="compose-panel__head"><div><span class="eyebrow">REPORT STRUCTURE</span><h3>三重镜像 · 编成</h3></div><span class="badge">25</span></div>
-          <div class="compose-orbit">
+          <div class="compose-panel__head"><div><span class="eyebrow">FIVE MIRRORS</span><h3>五重镜像 · 合参</h3></div><span class="badge">${readyCount} / 5</span></div>
+          <div class="compose-orbit compose-orbit--five">
             <span class="compose-orbit__ring"></span><span class="compose-orbit__ring"></span><span class="compose-orbit__ring"></span>
             <span class="compose-orbit__center">合</span>
-            ${orbitNodes.map((s, i) => `<span class="compose-node compose-node--${i + 1} ${s.ready ? 'is-ready' : ''}">${icon(s.icon)}<span>${s.key === 'bazi' ? '八字' : s.key === 'yijing' ? '周易' : '塔罗'}</span></span>`).join('')}
+            ${status.map((s, i) => `<span class="compose-node compose-node--p${i + 1} ${s.ready ? 'is-ready' : ''}">${icon(s.icon)}<span>${orbitLabels[s.key] || s.label}</span></span>`).join('')}
           </div>
-          <p class="compose-panel__caption">报告将包含：八字文化视角、周易文化视角、塔罗象征视角、三种体系的异同、综合反思与可执行建议。<strong style="color:var(--paper)">不是预测，而是并置阅读。</strong></p>
+          <p class="compose-panel__caption">单测一项即出专属报告；多项同测自动并置异同、给出综合反思与可执行建议。<strong style="color:var(--paper)">不是预测，而是并置阅读。</strong></p>
           <div class="compose-panel__engine">
             <span class="engine-note">${icon('shield')}${esc(AIReport.getEngineInfo().label)} · 本地规则</span>
-            <span class="badge badge--muted">DEEPSEEK READY</span>
+            <span class="badge badge--muted">LOCAL</span>
           </div>
         </aside>
       </div>
@@ -2404,7 +2402,6 @@
   }
 
   function renderReportView(report) {
-    const dt = formatDateTime(report.createdAt);
     return `<div class="view report-page">
       <div class="report-toolbar no-print">
         <div class="report-toolbar__left">
@@ -2418,8 +2415,7 @@
           <button class="btn btn--small btn--primary" type="button" data-action="save-report">${icon('save')}保存到历史</button>
         </div>
       </div>
-      <div class="report-generated-note no-print" style="max-width:1080px;margin:0 auto 14px;color:var(--muted-2);font-size:9px;line-height:1.8">${icon('info')} 卷首日期 ${dt.full} · 引擎 ${esc(report.engineLabel || '本地模拟 AI')} · 此版本不连接外部服务</div>
-      ${renderReportResultStage()}
+      ${renderReportResultStage(report)}
       ${renderReportDocument(report)}
     </div>`;
   }
@@ -2507,17 +2503,21 @@
   }
 
   function renderReportCompare(compare) {
-    if (!compare) return '';
+    if (!compare || !compare.intro) return '';
+    const columns = Array.isArray(compare.columns) && compare.columns.length
+      ? compare.columns
+      : [{ key: 'bazi', label: '八字' }, { key: 'yijing', label: '周易' }, { key: 'tarot', label: '塔罗' }];
+    const axesRows = (compare.axes || []).filter((a) => a && a.lens);
     return `<section class="report-compare">
-      <div class="report-compare__head"><div><span class="eyebrow">DIALOGUE / 异同比较</span><h2>三种体系的异同</h2></div><span class="badge">NO SYNTHETIC SCORE</span></div>
+      <div class="report-compare__head"><div><span class="eyebrow">DIALOGUE / 异同比较</span><h2>${esc(compare.title || '多视角的异同')}</h2></div><span class="badge">NO SYNTHETIC SCORE</span></div>
       <p class="report-compare__intro">${esc(compare.intro || '')}</p>
       ${compare.sharedLabels && compare.sharedLabels.length ? `<div class="chip-row mt-16">${compare.sharedLabels.map((l) => `<span class="chip chip--gold">${esc(l)}</span>`).join('')}</div>` : ''}
       <div class="compare-cards">
         ${(compare.differences || []).map((d) => `<article class="compare-card"><h4>${esc(d.title)}</h4><p>${esc(d.text)}</p></article>`).join('')}
       </div>
-      ${compare.axes && compare.axes.length ? `<table class="axis-table"><thead><tr><th>比较轴</th><th>八字</th><th>周易</th><th>塔罗</th></tr></thead><tbody>
-        ${compare.axes.map((a) => `<tr><td>${esc(a.lens)}</td><td>${esc(a.bazi)}</td><td>${esc(a.yijing)}</td><td>${esc(a.tarot)}</td></tr>`).join('')}
-      </tbody></table>` : ''}
+      ${axesRows.length ? `<div class="axis-table-wrap"><table class="axis-table"><thead><tr><th>比较轴</th>${columns.map((c) => `<th>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>
+        ${axesRows.map((a) => `<tr><td>${esc(a.lens)}</td>${columns.map((c) => `<td>${esc(a[c.key] || '—')}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>` : ''}
       ${compare.extra ? `<div class="compare-extra">${esc(compare.extra)}</div>` : ''}
     </section>`;
   }
@@ -2535,8 +2535,8 @@
       (section.paragraphs || []).forEach((p) => lines.push(p));
       lines.push('');
     });
-    if (report.compare) {
-      lines.push('【三种体系的异同】');
+    if (report.compare && report.compare.intro) {
+      lines.push(`【${report.compare.title || '多视角的异同'}】`);
       lines.push(report.compare.intro || '');
       (report.compare.differences || []).forEach((d) => lines.push(`${d.title}：${d.text}`));
       lines.push('');
@@ -2667,11 +2667,10 @@
     }
     return `<div class="view">
       ${pageHead({
-        index: '06',
         eyebrow: 'LOCAL MEMORY / 个人记忆',
         title: '让下一次阅读，<em>更贴近你</em>',
-        description: '这里保存的是你主动确认的阅读偏好，而不是出生信息或私人问题。记忆与历史报告分开管理，你可以逐项删除，也可以全部清空。',
-        aside: 'OPT-IN ONLY<br>LOCALSTORAGE<br>EDITABLE'
+        description: '仅保存你主动确认的解读风格、长度与主题偏好，不含出生信息与私人问题。',
+        badge: m.consent ? '已授权读取' : '未授权读取'
       })}
       <div class="memory-layout">
         <section class="panel memory-panel">
@@ -2691,7 +2690,7 @@
             <span class="tiny-caps">STORAGE / ${usage.persistent ? 'LOCALSTORAGE' : 'MEMORY FALLBACK'}</span>
             <span class="tiny-caps">${usage.kb} KB</span>
           </div>
-          <div class="storage-meter"><span class="storage-meter__bar"><span class="storage-meter__fill" style="--usage:${Math.min(100, Math.max(2, (usage.kb / 1024) * 100))}%"></span></span><span>${usage.historyCount} 份报告</span></div>
+          <div class="storage-meter"><span class="storage-meter__bar"><span class="storage-meter__fill" style="--usage:${Math.min(100, Math.max(2, (usage.kb / 1024) * 100))}%"></span></span><span>${usage.historyCount} 份报告 · ${usage.vaultCount} 张卡牌</span></div>
           <div class="data-boundary">
             <h4>${icon('shield')}数据边界</h4>
             <p>记忆与历史分开保存。清空记忆不会删除历史报告；清空历史也不会触碰阅读偏好。所有操作都可以撤销前先确认。</p>
@@ -2767,11 +2766,10 @@
     const usage = Storage.getUsage();
     return `<div class="view">
       ${pageHead({
-        index: '07',
         eyebrow: 'LOCAL ARCHIVE / 历史报告',
         title: '把走过的<em>分岔路</em>留在这里',
-        description: '只有你确认保存的报告才会进入历史。报告按时间倒序排列，可独立查看、删除或清空；历史与个人记忆完全分开。',
-        aside: `${history.length} REPORTS<br>${usage.kb} KB LOCAL<br>DELETABLE`
+        description: '仅保存你确认写入本地的报告，按时间倒序排列，与个人记忆分开管理。',
+        badge: `${history.length} 份报告`
       })}
       ${history.length ? `<div class="history-summary">
         <div class="history-summary__item"><strong>${history.length}</strong><span>REPORTS</span></div>
@@ -2783,7 +2781,7 @@
         ${history.map((item) => {
           const dt = formatDateTime(item.createdAt);
           const sourceKeys = item.sources ? Object.keys(item.sources).filter((k) => item.sources[k]) : [];
-          const sourceNames = { bazi: '八字', yijing: '周易', tarot: '塔罗' };
+          const sourceNames = { bazi: '八字', yijing: '周易', tarot: '塔罗', mbti: 'MBTI', dice: '星骰' };
           return `<div class="history-item" role="button" tabindex="0" data-history-id="${esc(item.id)}" aria-label="查看报告 ${esc(item.title)}">
             <div class="history-item__date"><strong>${dt.date}</strong>${dt.time}<br>${relativeTime(item.createdAt)}</div>
             <div class="history-item__main">
@@ -2848,12 +2846,13 @@
       title: '数据与方法来源',
       subtitle: '透明说明每个体系能说什么、不能说什么',
       content: `<div class="about-copy">
-        <p>玄境 25 是一个本地文化探索原型。它把三种来自不同传统的象征体系并置，用于文化展示与自我反思，不声称它们经过科学验证，也不提供确定性预测。</p>
+        <p>玄境 25 是一个本地文化与心理探索原型。它将五种来自不同传统的视角并置，用于文化展示与自我反思，不声称它们经过科学验证，也不提供确定性预测。</p>
         <div class="sources-list">
-          <div class="source-item"><span class="source-item__num">壹</span><div><h4>八字 · 本地计算模块</h4><p>公历输入、固定时区偏移；年柱以立春为界，月柱以太阳黄经每 15° 的节为界，日柱按儒略日推算，时柱按五鼠遁。出生时间可选：未提供时只计算年/月/日三柱，时柱显示“未提供”且不参与统计；明确禁止默认使用 00:00 或 12:00。太阳黄经采用 Meeus 低精度公式，并非专业天文历书；节气边界可能有时刻误差。五行统计不含藏干加权。</p></div></div>
-          <div class="source-item"><span class="source-item__num">贰</span><div><h4>周易 · 经典文本参考本</h4><p>六十四卦的卦辞、爻辞与《象》文据公开电子整理本辑录，未进行逐字校勘；异体字、句读与个别字句可能与其他版本不同。现代文化解读、提示与主题标签由本项目编辑，不等同于传统注疏定本。起卦采用三枚铜钱六爻法，6 为老阴、7 为少阳、8 为少阴、9 为老阳，老阴老阳为动爻。</p></div></div>
-          <div class="source-item"><span class="source-item__num">叁</span><div><h4>塔罗 · 78 牌象征传统</h4><p>牌名、牌组结构与基础牌义参考 Tarotoo Tarot Card Meanings 开放数据集（MIT License）；中文牌义、象征描述、主题标签与全部卡面视觉为玄境 25 原创或改编。本项目不附带第三方牌面扫描图。</p></div></div>
-          <div class="source-item"><span class="source-item__num">肆</span><div><h4>AI 报告 · 本地模拟</h4><p>当前版本由本地规则、模板与主题匹配生成，不调用任何外部大模型。DeepSeek 接口以安全代理方式预留，前端不保存 API Key。每份报告都会标注「本地模拟 AI」。</p></div></div>
+          <div class="source-item"><span class="source-item__num">壹</span><div><h4>八字 · 本地计算模块</h4><p>公历输入、固定时区偏移；年柱以立春为界，月柱以节气为界，日柱按儒略日推算，时柱按五鼠遁。出生时间可选：未提供时只计算可确定的柱，绝不默认补全 00:00 或 12:00。</p></div></div>
+          <div class="source-item"><span class="source-item__num">贰</span><div><h4>周易 · 经典文本参考本</h4><p>六十四卦的卦辞、爻辞与《象》文据公开电子整理本辑录，未经逐字校勘。支持自选灵签与三枚铜钱六爻起卦，老阴老阳为动爻。</p></div></div>
+          <div class="source-item"><span class="source-item__num">叁</span><div><h4>塔罗 · 78 牌象征传统</h4><p>牌名、牌组结构与基础牌义参考 Tarotoo 开放数据集（MIT License）；中文阐释与卡面视觉为玄境 25 原创或改编。</p></div></div>
+          <div class="source-item"><span class="source-item__num">肆</span><div><h4>MBTI 与星骰 · 心理与现代占星镜像</h4><p>MBTI 十六型人格与 4 题直觉快测用于观察日常认知偏好；星骰（行星 × 星座 × 宫位）用于轻量灵感投射与自我觉察。</p></div></div>
+          <div class="source-item"><span class="source-item__num">伍</span><div><h4>AI 报告 · 本地模拟</h4><p>当前版本由本地规则与模板生成，不调用外部大模型。DeepSeek 接口以安全代理方式预留，前端不保存 API Key。</p></div></div>
         </div>
         <h3>三方边界</h3>
         <ul>
@@ -2872,7 +2871,7 @@
       title: '关于玄境 25',
       subtitle: '东方智慧 · 周易哲学 · 西方塔罗',
       content: `<div class="about-copy">
-        <p>玄境 25 是一次关于「如何在数字产品中并置东方与西方象征传统」的设计实验。它把八字、周易与塔罗作为三种独立的文化语言，而不是一套混合的算命公式。</p>
+        <p>玄境 25 是一次关于「如何在数字产品中并置东方智慧、西方象征与现代心理镜像」的设计实验。它把八字、周易、塔罗、MBTI 与星骰作为五面独立的镜子，而不是一套混合的算命公式。</p>
         <h3>产品原则</h3>
         <ul>
           <li>计算与解释分离：八字由本地独立模块计算，AI 不编造排盘结果。</li>
@@ -2903,7 +2902,9 @@
   }
 
   function useSampleBazi() {
-    state.baziForm = { date: '1996-08-18', hour: '09', minute: '30', timezone: '8', rule: 'zi00' };
+    state.baziForm = Object.assign({}, state.baziForm, {
+      date: '1996-08-18', hour: '09', minute: '30', timezone: '8', rule: 'zi00'
+    });
     state.baziErrors = [];
     const result = Bazi.calculate({ date: '1996-08-18', time: '09:30', timezone: 8, rule: 'zi00' });
     if (result.ok) {
@@ -2929,12 +2930,16 @@
     const timezone = Number(data.get('timezone'));
     const rule = String(data.get('rule') || 'zi00');
 
+    const relationNote = String(data.get('relationNote') != null ? data.get('relationNote') : (state.baziForm.relationNote || '')).trim().slice(0, 20);
+
     state.baziForm = {
       date,
       hour,
       minute,
       timezone: String(timezone),
-      rule
+      rule,
+      relation: state.baziForm.relation || 'self',
+      relationNote
     };
 
     const input = {
@@ -3036,7 +3041,7 @@
     renderCurrent({ preserveScroll: true });
     if (state.yijingTimer) clearTimeout(state.yijingTimer);
     state.yijingTimer = setTimeout(() => {
-      state.yijingLots = Tarot.shuffle(Array.from({ length: 64 }, (_, i) => i + 1), Math.random).slice(0, 18);
+      state.yijingLots = shuffleList(Array.from({ length: 64 }, (_, i) => i + 1)).slice(0, 18);
       state.yijingDrawing = false;
       renderCurrent({ preserveScroll: true });
       showToast('灵签已摇匀，请亲手点选一支有感应的签。', 'info');
@@ -3045,13 +3050,15 @@
 
   function handlePickLot(idx) {
     if (state.yijingDrawing) return;
-    state.yijingPickedLot = Number(idx);
+    const lotIndex = Number(idx);
+    const chosenHexId = state.yijingLots[lotIndex];
+    state.yijingPickedLot = lotIndex;
     state.yijingDrawing = true;
     renderCurrent({ preserveScroll: true });
     if (state.yijingTimer) clearTimeout(state.yijingTimer);
     state.yijingTimer = setTimeout(() => {
       invalidateReportForNewSources();
-      state.yijing = Yijing.cast(Math.random);
+      state.yijing = Yijing.castFromPrimaryId ? Yijing.castFromPrimaryId(chosenHexId, Math.random) : Yijing.cast(Math.random);
       state.yijingSample = false;
       state.yijingDrawing = false;
       renderCurrent({ preserveScroll: true });
@@ -3065,7 +3072,9 @@
     renderCurrent({ preserveScroll: true });
     if (state.diceTimer) clearTimeout(state.diceTimer);
     state.diceTimer = setTimeout(() => {
+      invalidateReportForNewSources();
       state.dice = AstroDice.roll(Math.random, { topic: state.diceTopic, question: state.diceQuestion });
+      state.diceSample = false;
       state.diceRolling = false;
       renderCurrent({ preserveScroll: true });
       showToast(`星骰落定：${state.dice.comboTitle}`);
@@ -3122,6 +3131,7 @@
     }
     if (!state.dice && AstroDice) {
       state.dice = AstroDice.roll(rng, { topic: 'crush', question: '这段关系下一步会如何展开？' });
+      state.diceSample = true;
     }
     if (state.baziForm.relation === 'self') {
       state.baziForm.relation = 'crush';
@@ -3154,6 +3164,7 @@
     if (preferences) preferences.authorized = true;
     const question = currentQuestionText() || `关于本次「${item.label}」的结果，我此刻最值得看见什么？`;
     const report = await AIReport.generate(Object.assign({
+      scope: moduleKey,
       question,
       preferences,
       options: { style: defaults.style, length: defaults.length }
@@ -3166,7 +3177,8 @@
       (moduleKey === 'bazi' && state.baziSample) ||
       (moduleKey === 'yijing' && state.yijingSample) ||
       (moduleKey === 'tarot' && state.tarotSample) ||
-      (moduleKey === 'mbti' && state.mbtiSample)
+      (moduleKey === 'mbti' && state.mbtiSample) ||
+      (moduleKey === 'dice' && state.diceSample)
     );
     state.report = report;
     state.reportSaved = false;
@@ -3200,8 +3212,8 @@
     document.body.insertAdjacentHTML('beforeend', `<div class="generating-overlay" id="generating-overlay">
       <div class="generating-card">
         <div class="generating-sigil">合</div>
-        <h3>正在并置三种语言</h3>
-        <p>读取已计算的八字结构、卦象与牌阵，寻找交集，也保留差异。此过程完全在本地完成。</p>
+        <h3>正在整理已测视角</h3>
+        <p>读取当前已完成的测算结果，寻找交集也保留差异。此过程完全在本地完成。</p>
         <div class="generating-steps"><span></span><span></span><span></span></div>
         <p style="margin-top:16px;font-family:var(--font-mono);font-size:8px;letter-spacing:.12em;color:var(--muted-2)">LOCAL SIMULATION · NO EXTERNAL API</p>
       </div>
@@ -3241,7 +3253,7 @@
       showToast(report.errors ? report.errors[0] : '报告生成失败。', 'error');
       return;
     }
-    report.isSample = state.baziSample || state.yijingSample || state.tarotSample;
+    report.isSample = Boolean(state.baziSample || state.yijingSample || state.tarotSample || state.mbtiSample || state.diceSample);
     state.report = report;
     state.reportSaved = false;
     renderRoute({ preserveScroll: true });
@@ -3284,7 +3296,7 @@
   async function clearAllLocalData() {
     const ok = await confirmAction({
       title: '清空所有本地数据？',
-      message: '个人记忆与全部历史报告都会被永久删除。此操作无法撤销，但不会影响当前会话中尚未保存的内容。',
+      message: '个人记忆、全部历史报告与卡牌仓库都会被永久删除。此操作无法撤销，但不会影响当前会话中尚未保存的内容。',
       confirmLabel: '全部清空'
     });
     if (!ok) return;
@@ -3396,9 +3408,24 @@
 
     const spread = event.target.closest('[data-spread]');
     if (spread) {
+      invalidateReportForNewSources();
       state.tarotSpread = spread.dataset.spread;
       state.tarotPicked = [];
       state.tarot = null;
+      renderCurrent({ preserveScroll: true });
+      return;
+    }
+
+    const yijingTab = event.target.closest('[data-yijing-tab]');
+    if (yijingTab) {
+      state.yijingTab = yijingTab.dataset.yijingTab;
+      renderCurrent({ preserveScroll: true });
+      return;
+    }
+
+    const tarotTab = event.target.closest('[data-tarot-tab]');
+    if (tarotTab) {
+      state.tarotTab = tarotTab.dataset.tarotTab;
       renderCurrent({ preserveScroll: true });
       return;
     }
@@ -3489,6 +3516,7 @@
 
     const mbtiTarget = event.target.closest('[data-mbti-code]');
     if (mbtiTarget && MBTI) {
+      invalidateReportForNewSources();
       state.mbti = MBTI.getByCode(mbtiTarget.dataset.mbtiCode);
       state.mbtiSample = false;
       renderCurrent({ preserveScroll: true });
@@ -3501,6 +3529,7 @@
       state.mbtiQuiz[quizTarget.dataset.quizDim] = quizTarget.dataset.quizVal;
       const derived = MBTI.fromQuiz(state.mbtiQuiz);
       if (derived) {
+        invalidateReportForNewSources();
         state.mbti = derived;
         state.mbtiSample = false;
         showToast(`直觉快测完成：你的倾向更接近 ${derived.code} · ${derived.name}`);
@@ -3559,24 +3588,32 @@
       }
       case 'save-dice-to-vault': {
         if (!state.dice) { showToast('请先投掷一次星骰。', 'error'); break; }
-        const sessionModel = buildSessionModel('all');
-        const fallbackCode = sessionModel ? sessionModel.code : `v1_m${state.mbti ? state.mbti.id : 4}_d${Math.floor(Date.now() / 1000).toString(36)}`;
-        Storage.saveToVault({
-          code: fallbackCode,
-          title: state.dice.comboTitle,
-          rarityKey: 'purple',
-          rarityTier: 'SR',
-          rarityLabel: '星骰启示',
-          serial: String(Math.floor(1000 + Math.random() * 9000)),
-          question: state.dice.question || '',
-          sourceType: 'dice',
-          diceSummary: state.dice.synthesis
-        });
-        showToast(`星骰「${state.dice.comboTitle}」已收入卡牌仓库！`);
+        const diceModel = buildSessionModel('dice');
+        saveModelToVault(diceModel, { sourceType: 'dice', diceSummary: state.dice.synthesis });
+        break;
+      }
+      case 'export-vault': {
+        const json = Storage.exportVaultJSON();
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `xuanjing25-vault-${formatDateCN(new Date()).replace(/[^\d]/g, '')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('卡牌仓库备份文件 (.json) 已导出，换设备或清缓存后可随时导入恢复。');
+        break;
+      }
+      case 'import-vault': {
+        const input = document.getElementById('vault-import-input');
+        if (input) input.click();
         break;
       }
       case 'clear-vault': clearVault(); break;
       case 'clear-mbti':
+        invalidateReportForNewSources();
         state.mbti = null;
         state.mbtiSample = false;
         state.mbtiQuiz = { EI: '', SN: '', TF: '', JP: '' };
@@ -3668,6 +3705,23 @@
   });
 
   document.addEventListener('change', (event) => {
+    if (event.target.id === 'vault-import-input') {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = Storage.importVaultJSON(String(reader.result || ''));
+        if (res.ok) {
+          showToast(`恢复成功！新增 ${res.added} 张卡牌，当前共收藏 ${res.total} 张。`);
+          renderCurrent({ preserveScroll: true });
+        } else {
+          showToast('备份文件格式无法识别，请选择本应用导出的 JSON 文件。', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+      return;
+    }
     if (event.target.matches('[data-action="toggle-share-question"]') || event.target.matches('[data-action="toggle-share-relation"]')) {
       if (event.target.matches('[data-action="toggle-share-question"]')) {
         state.shareIncludeQuestion = Boolean(event.target.checked);

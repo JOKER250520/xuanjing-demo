@@ -235,7 +235,7 @@
     const cards = model.tarot ? model.tarot.cards : [];
     const majors = cards.filter((c) => c.card.arcana === 'major').length;
     const court = cards.some((c) => Number(c.card.rank) >= 11);
-    const mirrorCount = [model.tarot, model.yijing, model.bazi, model.mbti].filter(Boolean).length;
+    const mirrorCount = [model.tarot, model.yijing, model.bazi, model.mbti, model.dice].filter(Boolean).length;
 
     if ((mirrorCount >= 3 && majors >= 2) || (cards.length === 3 && majors === 3)) {
       return RARITY.mythic;
@@ -365,9 +365,11 @@
     if (model.tarot) bits.push(`塔罗：${model.tarot.cards.map((c) => `${c.card.name}${c.orientationLabel}`).join(' / ')}`);
     if (model.yijing) bits.push(`周易：${model.yijing.primary.fullName}${model.yijing.changed ? `→${model.yijing.changed.name}` : ''}`);
     if (model.mbti) bits.push(`MBTI：${model.mbti.code}`);
+    if (model.dice) bits.push(`星骰：${model.dice.comboTitle}`);
     if (model.bazi) bits.push(`日主：${model.bazi.stem}${model.bazi.element}`);
     const qText = includeQuestion && model.question ? `关于「${model.question}」，` : '';
-    return `${qText}我在「玄境 25」抽到了【${model.rarity.tier} · ${model.rarity.label}】${model.title}（${bits.join(' · ')}）。`;
+    const detail = bits.length ? `（${bits.join(' · ')}）` : '';
+    return `${qText}我在「玄境 25」抽到了【${model.rarity.tier} · ${model.rarity.label}】${model.title}${detail}。`;
   }
 
   return {

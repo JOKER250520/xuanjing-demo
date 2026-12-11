@@ -34,10 +34,13 @@ require(resolve(root, 'js/storage.js'));
 require(resolve(root, 'js/bazi.js'));
 require(resolve(root, 'js/yijing.js'));
 require(resolve(root, 'js/tarot.js'));
+require(resolve(root, 'js/mbti.js'));
+require(resolve(root, 'js/astro-dice.js'));
+require(resolve(root, 'js/share.js'));
 require(resolve(root, 'js/memory.js'));
 require(resolve(root, 'js/ai-report.js'));
 
-const { Bazi, Yijing, Tarot, Storage, Memory, AIReport } = globalThis.Xuanjing;
+const { Bazi, Yijing, Tarot, MBTI, AstroDice, Share, Storage, Memory, AIReport } = globalThis.Xuanjing;
 let passed = 0;
 function ok(name, fn) {
   try {
@@ -423,6 +426,59 @@ console.log('  ✓ DeepSeek 请求默认拒绝执行');
 ok('报告生成使用本地同步模板，不发起网络请求', () => {
   assert.equal(typeof AIReport.build, 'function');
   assert.equal(AIReport.getEngineInfo().remoteEnabled, false);
+});
+
+// ---------------------------------------------------------------------------
+section('五体系融合、星骰、分享编码与卡牌仓库');
+ok('周易自选签号可生成对应本卦', () => {
+  const res = Yijing.castFromPrimaryId(18, () => 0.5);
+  assert.equal(res.ok, true);
+  assert.equal(res.primary.id, 18);
+  assert.equal(res.method, 'lot');
+});
+ok('五体系报告动态生成对比列，单模块报告不输出异同表', () => {
+  const mbti = MBTI.getByCode('INFJ');
+  const dice = AstroDice.roll(() => 0.3, { topic: 'crush', question: '下一步怎么推进？' });
+  const five = AIReport.build({ question: '我该如何平衡事业与关系？', bazi, yijing, tarot, mbti, dice });
+  assert.equal(five.ok, true);
+  assert.equal(five.sections.length, 5);
+  assert.equal(five.compare.columns.length, 5);
+  assert.ok(five.compare.axes.every((row) => typeof row.lens === 'string' && row.mbti && row.dice));
+  const solo = AIReport.build({ scope: 'dice', question: '今天状态如何？', dice });
+  assert.equal(solo.ok, true);
+  assert.equal(solo.scope, 'dice');
+  assert.equal(solo.compare, null);
+});
+ok('星骰分享编码、文案与卡牌仓库备份恢复一致', () => {
+  const dice = AstroDice.roll(() => 0.25, { topic: 'crush' });
+  const payload = Share.fromSession({ dice });
+  const code = Share.encode(payload);
+  const decoded = Share.decode(code);
+  assert.deepEqual(decoded.s, payload.s);
+  const model = Share.buildModel(decoded, { Tarot, Yijing, Bazi, MBTI, AstroDice });
+  assert.ok(model.dice);
+  assert.ok(model.shareText.includes('星骰：'));
+  assert.ok(!model.shareText.includes('（）'));
+
+  Storage.clearVault();
+  Storage.saveToVault({
+    code: model.code,
+    title: model.title,
+    rarityKey: model.rarity.key,
+    rarityTier: model.rarity.tier,
+    rarityLabel: model.rarity.label,
+    serial: model.serial,
+    relationKey: 'crush',
+    relationLabel: 'Crush（心动对象）'
+  });
+  const backup = Storage.exportVaultJSON();
+  Storage.clearVault();
+  assert.equal(Storage.getVault().length, 0);
+  const restored = Storage.importVaultJSON(backup);
+  assert.equal(restored.ok, true);
+  assert.equal(restored.added, 1);
+  assert.equal(Storage.getVault()[0].relationKey, 'crush');
+  Storage.clearAll();
 });
 
 console.log(`\nALL CORE TESTS PASSED — ${passed} assertions groups.`);

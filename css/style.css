@@ -3029,3 +3029,127 @@ main {
   color: #ffd6e6;
 }
 .holo-unified__relation span { color: #ff9ec4; }
+
+
+/* ==========================================================================
+   Streamlined UI polish: compact headers, view tabs, 5-mirror portals & orbit
+   ========================================================================== */
+.page-head--compact {
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.page-head--compact h1 {
+  font-size: clamp(24px, 2.6vw, 34px);
+  margin: 4px 0 6px;
+}
+.page-head--compact p {
+  font-size: 13px;
+  line-height: 1.75;
+}
+.page-head__badge {
+  flex: 0 0 auto;
+}
+
+.view-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(8, 15, 25, 0.72);
+}
+.view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.view-tab .icon {
+  width: 14px;
+  height: 14px;
+}
+.view-tab:hover {
+  color: var(--paper);
+}
+.view-tab.is-active {
+  color: var(--gold);
+  background: rgba(215, 188, 137, 0.13);
+  border-color: rgba(215, 188, 137, 0.34);
+}
+
+.portal-grid--compact {
+  margin-bottom: 36px;
+}
+.portal-grid--compact .portal {
+  min-height: 200px;
+  padding: 22px;
+}
+.portal-grid--compact .portal__body {
+  margin-top: 16px;
+}
+.portal-grid--compact .portal h3 {
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+.portal-grid--compact .portal p {
+  font-size: 12px;
+  line-height: 1.7;
+  max-width: none;
+}
+.portal-grid--compact .portal__foot {
+  margin-top: 16px;
+}
+.portal--half {
+  grid-column: span 6;
+}
+.portal--mbti {
+  --portal-glow: rgba(186, 154, 238, 0.16);
+}
+.portal--dice {
+  --portal-glow: rgba(110, 231, 220, 0.16);
+}
+.portal-grid--compact .portal--wide {
+  min-height: 168px;
+  padding: 24px 28px;
+}
+
+.home-quick-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* 5-mirror pentagon orbit on Report Builder */
+.compose-orbit--five .compose-node--p1 { top: -16px; left: 50%; transform: translateX(-50%); }
+.compose-orbit--five .compose-node--p2 { top: 68px; right: -16px; }
+.compose-orbit--five .compose-node--p3 { bottom: 6px; right: 20px; }
+.compose-orbit--five .compose-node--p4 { bottom: 6px; left: 20px; }
+.compose-orbit--five .compose-node--p5 { top: 68px; left: -16px; }
+
+.axis-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 900px) {
+  .portal--half {
+    grid-column: span 12;
+  }
+  .page-head--compact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

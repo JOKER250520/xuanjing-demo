@@ -183,11 +183,17 @@
       mode: item.mode || 'simulation',
       engine: item.engine || 'local-rules-1.0',
       style: item.style || 'rational',
+      styleLabel: item.styleLabel || '',
       length: item.length || 'standard',
+      lengthLabel: item.lengthLabel || '',
+      scope: item.scope || 'all',
+      relation: item.relation || null,
+      detectedTopics: Array.isArray(item.detectedTopics) ? item.detectedTopics : [],
+      missing: Array.isArray(item.missing) ? item.missing : [],
       sources: item.sources || {},
       opening: item.opening || {},
       sections: Array.isArray(item.sections) ? item.sections : [],
-      compare: item.compare || {},
+      compare: item.compare || null,
       reflection: Array.isArray(item.reflection) ? item.reflection : [],
       actions: Array.isArray(item.actions) ? item.actions : [],
       closing: item.closing || '',
@@ -196,9 +202,10 @@
       preferenceNote: item.preferenceNote || '',
       reflectionIntro: item.reflectionIntro || '',
       engineLabel: item.engineLabel || '本地模拟 AI',
+      topMeta: item.topMeta || null,
       isSample: Boolean(item.isSample),
       preferencesUsed: Boolean(item.preferencesUsed),
-      version: item.version || 1
+      version: item.version || 2
     };
   }
 
@@ -252,6 +259,7 @@
       rarityLabel: String(item.rarityLabel || '苍穹微光'),
       serial: String(item.serial || '0000'),
       question: typeof item.question === 'string' ? item.question.slice(0, 80) : '',
+      relationKey: typeof item.relationKey === 'string' ? item.relationKey.slice(0, 24) : '',
       relationLabel: typeof item.relationLabel === 'string' ? item.relationLabel.slice(0, 24) : '',
       sourceType: String(item.sourceType || 'report'),
       diceSummary: typeof item.diceSummary === 'string' ? item.diceSummary.slice(0, 120) : ''
@@ -287,6 +295,40 @@
     const ok = write(KEYS.vault, []);
     emit('xj25:vault-changed', { action: 'clear' });
     return { ok, vault: [] };
+  }
+
+  /** 导出卡牌仓库 JSON 备份（用于跨设备、换浏览器或防清缓存丢失） */
+  function exportVaultJSON() {
+    return JSON.stringify({
+      app: 'xuanjing-25',
+      type: 'card-vault-backup',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      cards: getVault()
+    }, null, 2);
+  }
+
+  /** 导入并合并卡牌仓库备份（按 code 去重，不覆盖已有收藏） */
+  function importVaultJSON(rawText) {
+    const parsed = safeParse(rawText, null);
+    const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.cards) ? parsed.cards : null);
+    if (!list) return { ok: false, error: 'invalid-backup', added: 0, total: getVault().length };
+    const existing = getVault();
+    const byCode = new Map(existing.map((c) => [c.code, c]));
+    let added = 0;
+    list.forEach((raw) => {
+      const item = normalizeVaultCard(raw);
+      if (item && !byCode.has(item.code)) {
+        byCode.set(item.code, item);
+        added += 1;
+      }
+    });
+    const merged = Array.from(byCode.values())
+      .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt))
+      .slice(0, MAX_VAULT);
+    const ok = write(KEYS.vault, merged);
+    emit('xj25:vault-changed', { action: 'import', added });
+    return { ok, added, total: merged.length, vault: merged };
   }
 
   function clearAll() {
@@ -355,6 +397,8 @@
     saveToVault,
     deleteFromVault,
     clearVault,
+    exportVaultJSON,
+    importVaultJSON,
     clearAll,
     getUsage,
     getMeta,

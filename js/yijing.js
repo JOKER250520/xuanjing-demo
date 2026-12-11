@@ -120,6 +120,24 @@
     return fromLineValues(values);
   }
 
+  /** 根据指定卦号（如自选抽签）生成本卦与随机动爻（按三枚铜钱 1/4 动爻概率）。 */
+  function castFromPrimaryId(hexId, randomFn) {
+    const hex = getById(hexId);
+    if (!hex) return cast(randomFn);
+    const rng = typeof randomFn === 'function' ? randomFn : Math.random;
+    const values = hex.binary.split('').map((bit) => {
+      const moving = rng() < 0.25;
+      if (bit === '1') return moving ? 9 : 7;
+      return moving ? 6 : 8;
+    });
+    const res = fromLineValues(values);
+    if (res && res.ok) {
+      res.method = 'lot';
+      res.methodLabel = '静心抽签 · 自选灵签';
+    }
+    return res;
+  }
+
   /** 同一日期稳定地给出一卦，供首页「今日文化探索」使用。 */
   function daily(date) {
     const d = date instanceof Date ? date : new Date(date || Date.now());
@@ -158,6 +176,7 @@
     fromLineValues,
     castLine,
     cast,
+    castFromPrimaryId,
     daily,
     dailyKey,
     relationBetween,

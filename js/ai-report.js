@@ -238,7 +238,7 @@
     return null;
   }
 
-  function styleOpening(style, question, detected, preferencesUsed, preferences) {
+  function styleOpening(style, question, detected, preferencesUsed, preferences, activeNames = []) {
     const q = cleanText(question, 500);
     const topicText = detected.length ? `问题更靠近「${joinCN(detected.map((t) => t.label))}」。` : '问题没有被归类，也不影响阅读；它仍然可以成为一面镜子。';
     const prefText = preferencesUsed ? '生成时读取了你已授权的阅读偏好。' : '本次未读取个人记忆，使用中性默认设置。';
@@ -248,21 +248,27 @@
         return found ? found.label : key;
       }))}」的关注，下面的建议会更靠近这些方向。`
       : '';
+    const count = activeNames.length || 1;
+    const namesText = activeNames.length ? joinCN(activeNames) : '所选视角';
     if (style === 'gentle') {
       return [
         `在分析之前，先把这句话放回你手里：「${q}」`,
-        `它不需要立刻被解决，也不需要被一套符号系统替你决定。下面的三种视角只是一起陪你从不同方向看它。${topicText}${prefText}${prefTopics}`
+        `它不需要立刻被解决，也不需要被符号系统替你决定。下面通过${count === 1 ? `「${namesText}」这面镜子` : `「${namesText}」这 ${count} 个视角`}陪你慢慢看清它。${topicText}${prefText}${prefTopics}`
       ];
     }
     if (style === 'direct') {
       return [
         `你的问题是：「${q}」`,
-        `先说清楚：这不是预测，也不会给你一个‘吉/凶’分数。下面把八字、周易与塔罗并排，指出它们各自看到的结构、处境与象征，再给出一小组可执行动作。${topicText}${prefText}${prefTopics}`
+        `先说清楚：这不是预测，也不会给你一个‘吉/凶’分数。下面把${namesText}展开，指出各自看到的结构、处境与提示，再给出一小组可执行动作。${topicText}${prefText}${prefTopics}`
       ];
     }
     return [
-      `这份报告把「${q}」放进三种不同的文化语言里，而不是把它们混成一套答案。`,
-      `八字提供一种关于节律与能量配置的结构视角；周易把注意力放在变化中的位置与行动；塔罗通过图像、牌阵与投射呈现当下。它们会互相照亮，也会互相限制——最后仍然由你判断。${topicText}${prefText}${prefTopics}`
+      count === 1
+        ? `这份专属报告用「${namesText}」作为一面镜子，帮助你重新观察「${q}」。`
+        : `这份报告把「${q}」放进 ${count} 种不同的视角（${namesText}）里并置阅读，而不是把它们混成一套答案。`,
+      count === 1
+        ? `单一视角擅长照亮一个切片，但不等于全部真相——你可以借它打开思路，最后仍然由你判断。${topicText}${prefText}${prefTopics}`
+        : `不同体系来自各自的文化与心理传统，它们会互相照亮，也会互相限制——最后仍然由你判断。${topicText}${prefText}${prefTopics}`
     ];
   }
 
@@ -404,7 +410,15 @@
     return systems;
   }
 
-  function buildCompare(bazi, yijing, tarot, style, length) {
+  function buildCompare(bazi, yijing, tarot, mbti, dice, style, length) {
+    const activeColumns = [];
+    if (bazi) activeColumns.push({ key: 'bazi', label: '八字' });
+    if (yijing) activeColumns.push({ key: 'yijing', label: '周易' });
+    if (tarot) activeColumns.push({ key: 'tarot', label: '塔罗' });
+    if (mbti) activeColumns.push({ key: 'mbti', label: 'MBTI' });
+    if (dice) activeColumns.push({ key: 'dice', label: '星骰' });
+    if (activeColumns.length < 2) return null;
+
     const systems = themeSystems(bazi, yijing, tarot);
     const allThemes = unique([...systems.bazi, ...systems.yijing, ...systems.tarot]);
     const shared = allThemes.map((theme) => ({
@@ -413,28 +427,36 @@
     })).filter((item) => item.systems.length >= 2)
       .sort((a, b) => b.systems.length - a.systems.length);
     const sharedLabels = shared.slice(0, 3).map((x) => THEME_LABELS[x.theme] || x.theme);
+    const activeNames = joinCN(activeColumns.map((c) => c.label));
     const similarity = shared.length
-      ? `三套体系没有给出同一个答案，但它们在${joinCN(sharedLabels)}附近相遇。八字从出生时刻的能量配置靠近它，周易从处境的阴阳变化靠近它，塔罗则用图像与牌阵把它变成可以感受的场景。`
-      : '三套体系没有落在同一个关键词上。这本身值得注意：你的问题可能同时包含结构、时机与情感层面，不必为了‘统一’而抹平差异。';
-    const differences = [
-      { title: '八字 · 存在节律', text: '它用干支、五行与节令描述一种长期结构，更关心你以什么节律存在、在什么条件下容易失衡；它不擅长回答‘某个人现在怎么想’。' },
-      { title: '周易 · 变化中的行动', text: '它把问题放回时间与位置，借本卦、动爻与变卦讨论此刻该如何行动；它不提供人格诊断，也不保证结果。' },
-      { title: '塔罗 · 当下的象征', text: '它通过图像、牌阵与投射照亮此刻的感受与叙事；它不擅长时间结构，更不能替代事实核查。' }
-    ];
+      ? `本次并置的 ${activeColumns.length} 套视角（${activeNames}）没有给出同一个答案，但它们在${joinCN(sharedLabels)}附近相遇，从不同维度照亮了同一件事。`
+      : `本次并置的 ${activeColumns.length} 套视角（${activeNames}）没有落在同一个关键词上。这本身值得注意：你的问题可能同时包含结构、时机、情绪与偏好层面，不必为了‘统一’而抹平差异。`;
+
+    const diffPool = {
+      bazi: { title: '八字 · 存在节律', text: '用干支、五行与节令描述长期能量结构，关心你以什么节律存在、在什么条件下容易失衡；不回答‘某个人此刻怎么想’。' },
+      yijing: { title: '周易 · 变化中的行动', text: '把问题放回时间与位置，借本卦、动爻与变卦讨论此刻该如何进退；不提供人格诊断，也不保证结果。' },
+      tarot: { title: '塔罗 · 当下的象征', text: '通过图像、牌阵与投射照亮此刻的感受与叙事；不擅长时间结构，也不能替代事实核查。' },
+      mbti: { title: 'MBTI · 认知与决策偏好', text: `以现代心理学类型观察惯性反应（${mbti ? `${mbti.code} · ${mbti.name}` : '人格镜像'}），提醒你区分“习惯动作”与“真实选择”。` },
+      dice: { title: '星骰 · 即时场景线索', text: `以行星、星座与宫位（${dice ? dice.comboTitle : '星骰组合'}）快速捕捉当下议题的切入点与行动氛围，适合轻量直觉参考。` }
+    };
+    const differences = activeColumns.map((c) => diffPool[c.key]).filter(Boolean);
+
     const extra = length === 'deep'
-      ? '三者来自不同的历史语境：八字与周易属于东亚宇宙论传统，塔罗属于近代西方象征传统。把它们放在一起，可以做文化比较与自我反思，但不能把三套规则合成一个‘综合分数’，更不能声称这种合成经过科学验证。'
+      ? '这些体系来自不同的历史与文化语境：八字与周易源于东亚宇宙论传统，塔罗与星骰属于西方象征体系，MBTI 属于现代心理类型工具。把它们放在一起可以做跨视角反思，但不能合成一个‘科学预测分数’。'
       : '';
     return {
+      title: `${activeColumns.length} 种视角的异同`,
       intro: similarity,
+      columns: activeColumns,
       sharedThemes: shared.map((x) => ({ theme: x.theme, label: THEME_LABELS[x.theme] || x.theme, systems: x.systems })),
       sharedLabels,
       differences,
       methodNotes: (templates.compare && templates.compare.methodNotes) || {},
       extra,
       axes: [
-        { lens: '时间', bazi: '长时段节律', yijing: '变化过程', tarot: '当下意象' },
-        { lens: '语言', bazi: '干支 / 五行', yijing: '卦象 / 爻位', tarot: '图像 / 牌阵' },
-        { lens: '边界', bazi: '非人格定论', yijing: '非结果保证', tarot: '非事实证明' }
+        { lens: '时间尺度', bazi: '长时段节律', yijing: '变化过程', tarot: '当下意象', mbti: '日常习惯', dice: '即时场景' },
+        { lens: '表达语言', bazi: '干支 / 五行', yijing: '卦象 / 爻位', tarot: '图像 / 牌阵', mbti: '四维认知偏好', dice: '行星 / 星座 / 宫位' },
+        { lens: '阅读边界', bazi: '非人格定论', yijing: '非结果保证', tarot: '非事实证明', mbti: '非能力标签', dice: '非确定预测' }
       ]
     };
   }
@@ -566,7 +588,15 @@
     const createdAt = new Date().toISOString();
     const id = makeId();
 
-    const openingParagraphs = styleOpening(style, question, detected, prefNote.used, prefs);
+    const activeNames = [
+      bazi ? '八字' : '',
+      yijing ? '周易' : '',
+      tarot ? '塔罗' : '',
+      mbti ? 'MBTI' : '',
+      dice ? '星骰' : ''
+    ].filter(Boolean);
+
+    const openingParagraphs = styleOpening(style, question, detected, prefNote.used, prefs, activeNames);
     if (relation) {
       openingParagraphs.push(`本次阅读特别带有「${relation.label}」的关系视角：${relation.tip || '请把关注点放回真实互动与清晰边界上。'}`);
     }
@@ -581,13 +611,7 @@
     // 按实际纳入的模块动态编号 01..05
     sections.forEach((sec, idx) => { sec.index = String(idx + 1).padStart(2, '0'); });
 
-    const compare = buildCompare(bazi, yijing, tarot, style, length);
-    if (mbti && compare && Array.isArray(compare.axes)) {
-      compare.axes.push({ label: 'MBTI 人格', focus: `${mbti.code} · ${mbti.name}`, prompt: mbti.advice });
-    }
-    if (dice && compare && Array.isArray(compare.axes)) {
-      compare.axes.push({ label: '星骰占星', focus: dice.comboTitle, prompt: dice.advice });
-    }
+    const compare = buildCompare(bazi, yijing, tarot, mbti, dice, style, length);
 
     const reflection = buildReflection(bazi, yijing, tarot, question, lengthConfig.questions, prefs);
     if (relation && reflection.length < lengthConfig.questions + 1) {
@@ -653,6 +677,7 @@
     return {
       ok: true,
       id,
+      scope: context.scope || (sections.length === 1 ? sections[0].id : 'all'),
       createdAt,
       title: relation ? `${mirrorLabel}（${relation.label}）` : mirrorLabel,
       question,
@@ -786,25 +811,42 @@
     const contextNote = baziTimeKnown
       ? ''
       : '用户未提供出生时间。时柱固定为“未提供”，不得推测、不得补全，也不得分析依赖时柱的内容；请仅基于年柱、月柱、日柱继续生成报告，不要因此拒绝。';
+    const safeMbti = context.mbti && context.mbti.code
+      ? { code: context.mbti.code, name: context.mbti.name, groupName: context.mbti.groupName, keywords: context.mbti.keywords || [] }
+      : null;
+    const safeDice = context.dice && context.dice.planet && context.dice.sign && context.dice.house
+      ? { comboTitle: context.dice.comboTitle, planet: context.dice.planet.name, sign: context.dice.sign.name, house: context.dice.house.name, area: context.dice.house.area }
+      : null;
+    const safeRelation = context.relation && context.relation.key && context.relation.key !== 'self'
+      ? { key: context.relation.key, label: context.relation.label }
+      : null;
     const safeContext = {
       question,
+      relation: safeRelation,
       timePolicy: baziTimeKnown
         ? '用户提供了完整出生时间，可按四柱解读。'
         : '用户未提供出生时间；时柱未知，禁止推测或补全；只使用年柱、月柱、日柱；仍须生成报告。',
       bazi: safeBazi,
       yijing: safeYijing,
-      tarot: safeTarot
+      tarot: safeTarot,
+      mbti: safeMbti,
+      dice: safeDice,
+      preferences: context.preferences && context.preferences.authorized !== false ? {
+        style: context.preferences.style,
+        length: context.preferences.length,
+        topics: context.preferences.topics || []
+      } : null
     };
     return [
       {
         role: 'system',
         content: [
           '你是「玄境 25」的文化阐释助理。',
-          '严格依据用户提供的结构化数据写作，不得编造八字排盘、周易原文或塔罗牌义。',
-          '三种体系来自不同文化传统，应分别说明其视角，不得声称融合结论经过科学验证。',
+          '严格依据用户提供的结构化数据写作，不得编造八字排盘、周易原文、塔罗牌义、MBTI 类型或星骰结果。',
+          '各体系来自不同文化与心理传统，应分别说明其视角，不得声称融合结论经过科学验证。',
           '不得给出确定性预测、医疗建议、法律建议或投资建议。',
-          '输出中文，结构包括：八字文化视角、周易文化视角、塔罗象征视角、异同、综合反思、可执行建议。',
-          '每个体系都使用“文化视角”“象征”等限定词，避免宿命论与绝对化表达。',
+          '输出中文，仅针对用户已提供的体系分别解读，并在多体系并置时给出异同、综合反思与可执行建议。',
+          '每个体系都使用“文化视角”“象征”“参考镜像”等限定词，避免宿命论与绝对化表达。',
           '若 bazi.timeKnown 为 false：必须明确写出“用户未提供出生时间”；只能依据年柱、月柱、日柱；时柱必须写为“未提供”或“未知”；不得推测、补全或虚构时柱；对依赖时柱的分析要明确说明无法判断；不要因此拒绝生成报告。',
           '若 bazi.yearUncertain 或 bazi.monthUncertain 为 true：不得猜测年柱或月柱，必须明确说明无法唯一确定。',
           '不得声称使用任何未在结构化数据中出现的时间、时柱、十神或命局结论。'
