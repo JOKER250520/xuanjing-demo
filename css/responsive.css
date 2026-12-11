@@ -218,8 +218,8 @@
   .draw-stage { min-height: 310px; }
   .draw-stage__back-stack { width: 150px; height: 225px; }
   .draw-card { width: min(45%, 160px); }
-  .draw-stage--three .draw-card { width: min(29%, 130px); }
-  .draw-card__caption strong { font-size: 11px; }
+  .cards-row--three .draw-card { max-width: 140px; }
+  .draw-card__caption strong { font-size: 13px; }
   .tarot-gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .tarot-tile__label strong { font-size: 10px; }
   .tarot-filters { align-items: flex-start; flex-direction: column; }
@@ -325,10 +325,9 @@
   .tarot-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .tarot-tile__label span { display: none; }
   .draw-card { width: min(50%, 155px); }
-  .draw-stage--three { gap: 6px; }
-  .draw-stage--three .draw-card { width: 30%; }
-  .draw-card__caption span { font-size: 6px; }
-  .draw-card__caption strong { font-size: 10px; }
+  .cards-row--three { gap: 8px; }
+  .draw-card__caption span { font-size: 10px; }
+  .draw-card__caption strong { font-size: 13px; }
 
   .report-cover { padding-bottom: 25px; }
   .report-sheet { padding: 20px 14px; }
@@ -369,4 +368,46 @@
   .hex-grid { grid-template-columns: repeat(2, 1fr); }
   .tarot-gallery-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
   .option-grid--2 { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   手机端可读性兜底（修复文字错版）
+   抬高 5.5–8.5px 极小字号至 10–11px，避免手机浏览器/微信 WebView 强制放大导致溢出重叠
+   ========================================================================== */
+@media (max-width: 760px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  .eyebrow, .tiny-caps, .hero__kicker, .page-head__meta, .report-kicker,
+  .report-issue, .report-meta-item span, .report-closing span, .report-source,
+  .report-section__marker .eyebrow, .action-card__time, .action-card small,
+  .memory-entry__main span, .history-summary__item span, .history-item__date,
+  .portal__eyebrow, .portal__num, .daily-item__label, .daily-intro__meta,
+  .hero-daily__head span, .hero__meta-item span, .pillar__label, .pillar__meta,
+  .pillar__char small, .pillar__unknown small, .element-summary__item span,
+  .element-bar__phase, .insight-card__label, .cast-line__pos, .cast-line__mark,
+  .cast-result__names p, .hex-card__id, .tarot-gallery-count, .storage-meter,
+  .recent-item__date, .manifesto span, .nav__num, .nav__split, .sidebar__meta,
+  .local-status small, .tarot-detail__head p, .tarot-symbolism h4,
+  .section-label__num, .char-count, .topbar__date {
+    font-size: 10px !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .draw-note, .draw-stage__idle-text, .option-card__desc, .data-boundary p,
+  .save-form__privacy p, .report-note, .report-disclaimer p, .site-footer p,
+  .site-footer__links, .site-footer__links .text-button, .engine-note,
+  .hex-detail__source, .tarot-detail__source, .hex-line-item__xiang,
+  .source-row__main span, .hero-daily p, .hero-daily__footer, .trigram__nature,
+  .hex-card p, .hex-card__summary, .tarot-tile__label span, .compose-node,
+  .compose-panel__caption, .report-chips .chip, .axis-table th, .axis-table td {
+    font-size: 11px !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  .filter-pill { font-size: 12px; padding: 7px 11px; }
+  .draw-summary p { font-size: 13px; line-height: 1.85; }
+  .tarot-tile__label strong { font-size: 12px; }
+  .badge { font-size: 10px; }
+  .report-question::before { font-size: 10px; }
+  .radar-value { font-size: 9px; }
 }

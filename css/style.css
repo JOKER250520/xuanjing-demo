@@ -1150,7 +1150,7 @@ main {
 .draw-stage__back-stack .card-back:nth-child(2) { transform: translate(10px, -7px) rotate(3deg); opacity: 0.6; }
 .draw-stage__back-stack .card-back:nth-child(3) { transform: translate(-8px, 5px) rotate(-4deg); opacity: 0.4; }
 .draw-stage__idle-text { text-align: center; color: var(--muted-2); font-size: 10px; line-height: 1.8; }
-.draw-stage--three .draw-card { width: min(27%, 150px); }
+.cards-row--three .draw-card { flex: 1 1 0; min-width: 0; max-width: 170px; width: auto; }
 .draw-card { width: min(42%, 190px); perspective: 1200px; cursor: pointer; }
 .draw-card__inner { position: relative; width: 100%; aspect-ratio: 2 / 3; transform-style: preserve-3d; transition: transform 0.8s var(--ease-out); }
 .draw-card.is-revealed .draw-card__inner { transform: rotateY(180deg); }
@@ -1160,13 +1160,14 @@ main {
 .draw-card__face { transform: rotateY(180deg); }
 .draw-card.is-dealt { animation: dealIn 0.65s var(--ease-out) both; animation-delay: var(--delay, 0s); }
 .draw-card__caption { margin-top: 10px; text-align: center; }
-.draw-card__caption span { display: block; font-size: 7px; color: var(--muted-2); letter-spacing: 0.12em; }
+.draw-card__caption span { display: block; font-size: 10px; color: var(--muted-2); letter-spacing: 0.1em; }
 .draw-card__caption strong { display: block; font-family: var(--font-serif); font-size: 13px; font-weight: 400; color: var(--paper); }
-.draw-card__caption em { display: block; font-style: normal; font-size: 8px; color: var(--gold); margin-top: 2px; }
+.draw-card__caption em { display: block; font-style: normal; font-size: 11px; color: var(--gold); margin-top: 2px; }
 .cards-row { display: flex; justify-content: center; gap: clamp(10px, 2vw, 22px); width: 100%; }
 .cards-row--single { max-width: 240px; margin: 0 auto; }
-.draw-result-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; }
-.draw-result-head h3 { font-family: var(--font-serif); font-size: 22px; font-weight: 400; }
+.draw-result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.draw-result-head h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 400; white-space: nowrap; }
+.draw-result-head .badge { white-space: nowrap; flex-shrink: 0; }
 .draw-result { padding-top: 4px; }
 .draw-summary { margin-top: 18px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(5, 10, 17, 0.35); }
 .draw-summary p { color: var(--muted); font-size: 10px; line-height: 1.9; }
@@ -1201,6 +1202,9 @@ main {
     linear-gradient(160deg, #16273b 0%, #0a121e 58%, #111d2b 100%);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), inset 0 0 0 5px rgba(215, 188, 137, 0.035);
   isolation: isolate;
+  /* 卡面内所有文字按卡片自身宽度等比缩放（cqw = 卡宽 1%），解决桌面/手机/三牌阵错位 */
+  container-type: inline-size;
+  container-name: tcard;
 }
 .tarot-card-face::before { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--card-accent) 40%, transparent); border-radius: 6px; z-index: 2; pointer-events: none; }
 .tarot-card-face::after {
@@ -1219,10 +1223,10 @@ main {
 .tarot-card-face.tone-gold { --card-accent: #d7bc89; background: radial-gradient(circle at 50% 34%, rgba(215, 188, 137, 0.22), transparent 42%), radial-gradient(circle at 50% 110%, rgba(0, 0, 0, 0.6), transparent 60%), linear-gradient(160deg, #2a2419 0%, #0e0d0a 55%, #1b1810 100%); }
 .tarot-card-face.tone-ember::before, .tarot-card-face.tone-tide::before, .tarot-card-face.tone-steel::before, .tarot-card-face.tone-jade::before, .tarot-card-face.tone-gold::before { border-color: color-mix(in srgb, var(--card-accent) 45%, transparent); }
 
-.tcard-frame { position: absolute; inset: 11px; border: 1px solid rgba(255, 255, 255, 0.055); z-index: 3; pointer-events: none; }
-.tcard-corner { position: absolute; z-index: 3; font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.08em; color: rgba(244, 235, 220, 0.55); }
-.tcard-corner--tl { top: 15px; left: 16px; }
-.tcard-corner--tr { top: 15px; right: 16px; }
+.tcard-frame { position: absolute; inset: 11px; inset: 6cqw; border: 1px solid rgba(255, 255, 255, 0.055); z-index: 3; pointer-events: none; }
+.tcard-corner { position: absolute; z-index: 3; font-family: var(--font-serif); font-size: 10px; font-size: clamp(8px, 6.8cqw, 14px); line-height: 1; color: rgba(244, 235, 220, 0.62); }
+.tcard-corner--tl { top: 15px; left: 16px; top: 8.5cqw; left: 9cqw; }
+.tcard-corner--tr { top: 15px; right: 16px; top: 8.5cqw; right: 9cqw; }
 .tcard-corner--bl { bottom: 15px; left: 16px; }
 .tcard-corner--br { bottom: 15px; right: 16px; }
 .tcard-art { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; transition: transform 0.7s var(--ease-out); }
@@ -1230,14 +1234,17 @@ main {
 .tcard-stars { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0.55; }
 .tcard-halo { position: absolute; width: 58%; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--card-accent) 45%, transparent); border-radius: 50%; box-shadow: 0 0 40px color-mix(in srgb, var(--card-accent) 18%, transparent), inset 0 0 30px color-mix(in srgb, var(--card-accent) 8%, transparent); }
 .tcard-halo::before { content: ""; position: absolute; inset: 12%; border: 1px dashed color-mix(in srgb, var(--card-accent) 24%, transparent); border-radius: 50%; }
-.tcard-glyph { position: relative; z-index: 2; font-family: var(--font-serif); font-size: clamp(46px, 8vw, 72px); line-height: 1; color: var(--card-accent); text-shadow: 0 0 24px color-mix(in srgb, var(--card-accent) 45%, transparent); }
-.tcard-suit { position: absolute; bottom: 24%; z-index: 2; font-size: 13px; color: color-mix(in srgb, var(--card-accent) 65%, #fff); }
-.tcard-top { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 4; font-family: var(--font-serif); font-size: 11px; color: color-mix(in srgb, var(--card-accent) 80%, #fff); letter-spacing: 0.08em; }
-.tcard-title { position: absolute; left: 10px; right: 10px; bottom: 29px; z-index: 4; text-align: center; }
-.tcard-title strong { display: block; font-family: var(--font-serif); font-size: clamp(11px, 1.5vw, 14px); font-weight: 400; letter-spacing: 0.08em; color: #eee5d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tcard-title span { display: block; font-family: var(--font-mono); font-size: 5.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(238, 229, 214, 0.45); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tcard-title::before { content: ""; display: block; width: 28px; height: 1px; margin: 0 auto 6px; background: color-mix(in srgb, var(--card-accent) 38%, transparent); }
-.tcard-index { position: absolute; right: 14px; bottom: 30px; z-index: 4; font-family: var(--font-mono); font-size: 6px; color: color-mix(in srgb, var(--card-accent) 55%, transparent); }
+.tcard-glyph { position: relative; z-index: 2; font-family: var(--font-serif); font-size: 48px; font-size: 30cqw; line-height: 1; color: var(--card-accent); text-shadow: 0 0 24px color-mix(in srgb, var(--card-accent) 45%, transparent); }
+.tcard-suit { position: absolute; bottom: 25%; z-index: 2; font-size: 13px; font-size: clamp(9px, 7cqw, 16px); line-height: 1; color: color-mix(in srgb, var(--card-accent) 65%, #fff); }
+.tcard-top { position: absolute; top: 14px; top: 8cqw; left: 50%; transform: translateX(-50%); z-index: 4; font-family: var(--font-serif); font-size: 11px; font-size: clamp(8px, 7.2cqw, 15px); line-height: 1; white-space: nowrap; color: color-mix(in srgb, var(--card-accent) 80%, #fff); letter-spacing: 0.06em; }
+.tcard-title { position: absolute; left: 8%; right: 8%; bottom: 26px; bottom: 10cqw; z-index: 4; text-align: center; line-height: 1.2; }
+.tcard-title strong { display: block; font-family: var(--font-serif); font-size: 13px; font-size: clamp(9px, 8.8cqw, 18px); font-weight: 400; letter-spacing: 0.06em; color: #eee5d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcard-title span { display: block; font-family: var(--font-mono); font-size: 7px; font-size: clamp(6px, 4.5cqw, 10px); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(238, 229, 214, 0.48); margin-top: 0.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcard-title::before { content: ""; display: block; width: 20%; height: 1px; margin: 0 auto 3.5cqw; background: color-mix(in srgb, var(--card-accent) 38%, transparent); }
+@container tcard (max-width: 132px) {
+  .tcard-title span, .tcard-corner, .tcard-frame { display: none; }
+  .tcard-title { bottom: 8cqw; }
+}
 
 .tarot-gallery-section { margin-top: 0; }
 .tarot-filters { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; }
@@ -1710,4 +1717,1074 @@ main {
   .modal { max-height: none !important; width: auto !important; border: 0 !important; background: #fff !important; box-shadow: none !important; }
   .modal__body { overflow: visible !important; padding: 0 !important; }
   .report-sheet .chip, .report-sheet .badge { border: 1px solid #999 !important; }
+}
+
+/* ==========================================================================
+   MBTI 十六人格页 + 高仪式感抽卡牌面 + 分享隐私控件
+   ========================================================================== */
+.mbti-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr); gap: 20px; align-items: start; }
+.mbti-board, .mbti-side { padding: 26px; }
+.mbti-board__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.mbti-board__head h2 { font-family: var(--font-serif); font-size: 24px; font-weight: 400; margin-top: 4px; }
+.mbti-groups { display: flex; flex-direction: column; gap: 18px; }
+.mbti-group__title { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+.mbti-group__title strong { font-family: var(--font-serif); font-weight: 500; letter-spacing: 0.06em; }
+.mbti-group__title span { color: var(--muted-2); font-size: 11px; }
+.mbti-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.mbti-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border: 1px solid var(--line); border-radius: 12px; background: rgba(9, 16, 27, 0.55); color: var(--paper); cursor: pointer; transition: transform 0.25s var(--ease-out), border-color 0.25s ease, box-shadow 0.25s ease; }
+.mbti-card:hover { transform: translateY(-3px); border-color: rgba(215, 188, 137, 0.55); }
+.mbti-card.is-active { border-color: var(--gold); background: rgba(215, 188, 137, 0.12); box-shadow: 0 0 22px rgba(215, 188, 137, 0.18); }
+.mbti-card__glyph { font-family: var(--font-serif); font-size: 24px; line-height: 1.1; }
+.mbti-card strong { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.1em; color: var(--paper); }
+.mbti-card span:last-child { font-size: 11px; color: var(--muted-2); }
+
+.mbti-selected { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line-soft); }
+.mbti-selected__head { display: flex; align-items: center; gap: 14px; margin: 12px 0; }
+.mbti-selected__glyph { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: rgba(215, 188, 137, 0.06); font-family: var(--font-serif); font-size: 26px; flex-shrink: 0; }
+.mbti-selected__head h3 { font-family: var(--font-serif); font-size: 21px; font-weight: 400; }
+.mbti-selected__head p { font-size: 12px; color: var(--muted-2); margin-top: 2px; }
+.mbti-selected__summary { margin-top: 12px; font-size: 13px; line-height: 1.8; color: var(--muted); }
+.mbti-selected__advice { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--gold); background: rgba(215, 188, 137, 0.05); font-size: 12.5px; line-height: 1.75; color: var(--paper); }
+.mbti-selected.is-empty h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 400; margin: 6px 0; }
+.mbti-selected.is-empty p { font-size: 12.5px; color: var(--muted); line-height: 1.75; }
+
+.mbti-quiz__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.quiz-item { margin-bottom: 14px; }
+.quiz-item__q { font-size: 12.5px; color: var(--paper); line-height: 1.6; margin-bottom: 8px; }
+.quiz-item__q span { font-family: var(--font-mono); color: var(--gold); margin-right: 6px; font-size: 11px; }
+.quiz-item__opts { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.quiz-opt { display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(7, 13, 22, 0.45); color: var(--muted); font-size: 12px; text-align: left; line-height: 1.5; cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease; }
+.quiz-opt b { font-family: var(--font-mono); color: var(--gold); flex-shrink: 0; }
+.quiz-opt:hover { border-color: var(--line); color: var(--paper); }
+.quiz-opt.is-active { border-color: var(--gold); background: rgba(215, 188, 137, 0.12); color: var(--paper); }
+
+/* ---------- 高仪式感抽卡牌面 ---------- */
+.gacha-stage {
+  max-width: 1080px;
+  margin: 0 auto 28px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 75% 35%, rgba(215, 188, 137, 0.12), transparent 58%), rgba(9, 15, 25, 0.72);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 380px);
+  gap: 30px;
+  align-items: center;
+}
+.gacha-stage__copy h2 { font-family: var(--font-serif); font-size: clamp(24px, 3vw, 34px); font-weight: 400; margin: 8px 0 12px; line-height: 1.3; }
+.gacha-stage__copy h2 em { font-style: normal; color: var(--gold); }
+.gacha-stage__copy > p { font-size: 13.5px; line-height: 1.85; color: var(--muted); }
+.gacha-stage__card { display: flex; justify-content: center; }
+.gacha-stage__privacy { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; font-size: 11.5px; color: var(--muted-2); line-height: 1.7; }
+.gacha-stage__privacy .icon { width: 14px; height: 14px; color: var(--gold); flex-shrink: 0; margin-top: 2px; }
+
+.share-privacy-box { margin: 16px 0; padding: 13px 14px; border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(6, 11, 19, 0.55); }
+.share-privacy-box__badge { display: flex; align-items: flex-start; gap: 8px; font-size: 11.5px; line-height: 1.65; color: var(--muted); }
+.share-privacy-box__badge .icon { width: 15px; height: 15px; color: var(--gold); flex-shrink: 0; margin-top: 2px; }
+.share-toggle { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 12.5px; color: var(--paper); cursor: pointer; }
+.share-toggle input { width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer; }
+.share-privacy-box__preview { margin-top: 6px; font-size: 11.5px; color: var(--gold-dark); line-height: 1.6; }
+
+.gacha-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.gacha-modal { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.gacha-modal .share-privacy-box { width: 100%; margin: 0; }
+.gacha-image-preview { display: flex; justify-content: center; }
+.gacha-image-preview img { width: 100%; max-width: 340px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); }
+
+.gacha-shell { position: relative; width: 100%; max-width: 350px; }
+.gacha-shell.is-sealed .gacha-card { filter: blur(14px) brightness(0.45); transform: scale(0.96); pointer-events: none; }
+.gacha-shell.is-opened .gacha-card { transition: filter 0.6s ease, transform 0.65s var(--ease-out); }
+
+.gacha-seal {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid rgba(243, 215, 155, 0.65);
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 45%, rgba(215, 188, 137, 0.24), rgba(7, 12, 20, 0.88) 65%);
+  color: var(--paper);
+  cursor: pointer;
+}
+.gacha-seal__ring { position: absolute; width: 140px; height: 140px; border-radius: 50%; border: 1px dashed rgba(243, 215, 155, 0.55); animation: gachaSpin 18s linear infinite; }
+.gacha-seal__sigil { font-family: var(--font-serif); font-size: 46px; color: #f6dc9f; text-shadow: 0 0 28px rgba(243, 215, 155, 0.7); }
+.gacha-seal strong { font-family: var(--font-serif); font-size: 16px; font-weight: 400; letter-spacing: 0.12em; }
+.gacha-seal small { font-family: var(--font-mono); font-size: 11px; color: var(--gold); letter-spacing: 0.14em; }
+
+.gacha-card {
+  --r-accent: #a9cfe0;
+  --r-glow: rgba(79, 135, 163, 0.42);
+  --r-bg1: #132433;
+  --r-bg2: #060c12;
+  position: relative;
+  width: 100%;
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--r-accent) 72%, transparent);
+  background: radial-gradient(circle at 50% 30%, var(--r-glow), transparent 62%), linear-gradient(155deg, var(--r-bg1), var(--r-bg2));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), 0 0 36px var(--r-glow), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  isolation: isolate;
+}
+.gacha-card.rarity-mythic { --r-accent: #ffe39e; --r-glow: rgba(236, 178, 72, 0.48); --r-bg1: #342410; --r-bg2: #0a0704; }
+.gacha-card.rarity-gold { --r-accent: #f0d49a; --r-glow: rgba(206, 160, 76, 0.36); --r-bg1: #282014; --r-bg2: #0b0907; }
+.gacha-card.rarity-purple { --r-accent: #cbb4f0; --r-glow: rgba(145, 108, 206, 0.36); --r-bg1: #201832; --r-bg2: #090710; }
+.gacha-card.rarity-blue { --r-accent: #a9cfe0; --r-glow: rgba(79, 135, 163, 0.32); --r-bg1: #132433; --r-bg2: #060c12; }
+
+.gacha-card.is-revealing { animation: gachaReveal 0.8s var(--ease-out) both; }
+.gacha-card__aura { position: absolute; inset: -40%; background: conic-gradient(from 0deg, transparent 0deg, color-mix(in srgb, var(--r-accent) 20%, transparent) 60deg, transparent 140deg, color-mix(in srgb, var(--r-accent) 16%, transparent) 220deg, transparent 360deg); animation: gachaSpin 22s linear infinite; z-index: -1; pointer-events: none; }
+.gacha-card__shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 250, 235, 0.22) 48%, transparent 64%); transform: translateX(-120%); animation: gachaSweep 4.6s ease-in-out infinite; pointer-events: none; z-index: 4; }
+.gacha-card__sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.gacha-card__sparkles i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--r-accent); opacity: 0.65; animation: gachaTwinkle 3s ease-in-out infinite; }
+.gacha-card__sparkles i:nth-child(1) { top: 14%; left: 16%; animation-delay: 0s; }
+.gacha-card__sparkles i:nth-child(2) { top: 22%; right: 14%; animation-delay: 0.6s; }
+.gacha-card__sparkles i:nth-child(3) { top: 46%; left: 8%; animation-delay: 1.2s; }
+.gacha-card__sparkles i:nth-child(4) { top: 52%; right: 10%; animation-delay: 1.8s; }
+.gacha-card__sparkles i:nth-child(5) { bottom: 26%; left: 14%; animation-delay: 0.9s; }
+.gacha-card__sparkles i:nth-child(6) { bottom: 20%; right: 18%; animation-delay: 2.1s; }
+
+.gacha-card__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; position: relative; z-index: 2; }
+.gacha-card__tier { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--r-accent) 60%, transparent); background: rgba(0, 0, 0, 0.35); }
+.gacha-card__tier b { font-family: var(--font-mono); font-size: 12px; color: var(--r-accent); letter-spacing: 0.08em; }
+.gacha-card__tier em { font-style: normal; font-family: var(--font-serif); font-size: 12px; color: var(--paper); }
+.gacha-card__stars { font-size: 12px; letter-spacing: 2px; color: var(--r-accent); }
+.gacha-card__stars i { font-style: normal; opacity: 0.25; }
+
+.gacha-card__question { position: relative; z-index: 2; margin-bottom: 10px; padding: 7px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 11.5px; color: var(--paper); line-height: 1.5; text-align: center; }
+.gacha-card__question span { color: var(--r-accent); margin-right: 4px; }
+
+.gacha-card__art { position: relative; z-index: 2; padding: 10px 0 8px; min-height: 190px; display: flex; align-items: center; justify-content: center; }
+.gacha-fan { position: relative; width: 100%; height: 196px; display: flex; align-items: center; justify-content: center; }
+.gacha-fan__card { position: relative; width: 106px; cursor: pointer; transition: transform 0.3s var(--ease-out); }
+.gacha-fan__card--0 { transform: translateX(14px) rotate(-10deg) scale(0.88); z-index: 1; }
+.gacha-fan__card--1 { transform: translateY(-6px) scale(1.04); z-index: 3; }
+.gacha-fan__card--2 { transform: translateX(-14px) rotate(10deg) scale(0.88); z-index: 2; }
+.gacha-fan--single .gacha-fan__card { width: 130px; transform: none; }
+.gacha-fan__pos { display: block; text-align: center; margin-top: 5px; font-size: 10px; color: rgba(244, 235, 220, 0.72); letter-spacing: 0.08em; }
+
+.gacha-emblem { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 148px; height: 148px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--r-accent) 55%, transparent); background: radial-gradient(circle, color-mix(in srgb, var(--r-accent) 20%, transparent), transparent 70%); }
+.gacha-emblem__sym { font-family: var(--font-serif); font-size: 68px; line-height: 1; color: var(--r-accent); text-shadow: 0 0 28px var(--r-glow); }
+.gacha-emblem small { font-family: var(--font-mono); font-size: 12px; color: var(--paper); letter-spacing: 0.12em; }
+
+.gacha-card__name { position: relative; z-index: 2; text-align: center; margin-top: 6px; }
+.gacha-card__name small { display: block; font-size: 10.5px; color: var(--r-accent); letter-spacing: 0.12em; }
+.gacha-card__name h3 { font-family: var(--font-serif); font-size: 22px; font-weight: 400; color: var(--paper); margin: 3px 0 2px; }
+.gacha-card__name p { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: rgba(244, 235, 220, 0.5); text-transform: uppercase; }
+
+.gacha-card__keys { position: relative; z-index: 2; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.gacha-card__keys span { padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--r-accent) 45%, transparent); font-size: 11px; color: var(--r-accent); background: rgba(0, 0, 0, 0.28); }
+
+.gacha-card__mirrors { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 6px; margin-top: 12px; padding: 10px 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.06); text-align: center; }
+.gacha-card__mirrors span { display: block; font-size: 10px; color: var(--muted-2); }
+.gacha-card__mirrors b { display: block; font-family: var(--font-serif); font-weight: 400; font-size: 11.5px; color: var(--paper); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.gacha-card__oracle { position: relative; z-index: 2; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: center; font-family: var(--font-serif); font-size: 12.5px; line-height: 1.75; color: #efe3cc; }
+.gacha-card__foot { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 6px; margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.06); font-family: var(--font-mono); font-size: 10px; color: rgba(244, 235, 220, 0.5); }
+
+.share-question-banner { margin: 10px 0 12px; padding: 10px 14px; border-left: 2px solid var(--gold); background: rgba(215, 188, 137, 0.08); border-radius: 6px; font-size: 13.5px; color: var(--paper); }
+.share-question-banner span { color: var(--gold); font-size: 12px; }
+.share-meanings { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.share-meanings p, .share-hex { font-size: 13px; line-height: 1.8; color: var(--muted); }
+.share-meanings strong, .share-hex strong { color: var(--gold); font-weight: 500; }
+.share-hex { margin-top: 10px; }
+
+@keyframes gachaReveal {
+  0% { opacity: 0; transform: scale(0.92) translateY(16px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes gachaSweep {
+  0%, 55% { transform: translateX(-130%); }
+  85%, 100% { transform: translateX(130%); }
+}
+@keyframes gachaSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes gachaTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 0.95; transform: scale(1.35); }
+}
+
+@media (max-width: 980px) {
+  .mbti-layout { grid-template-columns: 1fr; }
+  .gacha-stage { grid-template-columns: 1fr; padding: 20px; }
+  .gacha-stage__card { order: -1; }
+}
+@media (max-width: 520px) {
+  .mbti-board, .mbti-side { padding: 18px; }
+  .mbti-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gacha-stage { padding: 16px; gap: 20px; }
+  .gacha-fan__card { width: 92px; }
+  .gacha-fan__card--0 { transform: translateX(12px) rotate(-9deg) scale(0.86); }
+  .gacha-fan__card--2 { transform: translateX(-12px) rotate(9deg) scale(0.86); }
+}
+
+/* ==========================================================================
+   全站 3D 镭射全息质感系统（借鉴 simeydotme/pokemon-cards-css 原理）
+   + 实体收藏级珠光镭射分享卡 + 八字一键导入栏
+   ========================================================================== */
+.btn--holo {
+  background: linear-gradient(115deg, rgba(126, 224, 210, 0.22), rgba(215, 188, 137, 0.28), rgba(196, 166, 240, 0.22));
+  border: 1px solid rgba(215, 188, 137, 0.65);
+  color: var(--paper);
+}
+.btn--holo:hover {
+  border-color: #f4d898;
+  box-shadow: 0 0 24px rgba(145, 226, 212, 0.25);
+}
+
+.bazi-import-bar {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(215, 188, 137, 0.4);
+  background: linear-gradient(120deg, rgba(16, 48, 54, 0.55), rgba(34, 26, 16, 0.55));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.bazi-import-bar strong { display: block; font-family: var(--font-serif); font-size: 15px; font-weight: 500; color: var(--paper); }
+.bazi-import-bar span { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+.bazi-import-bar__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- 通用 3D 交互镭射卡面（塔罗 / 四柱 / 64卦 / MBTI） ---------- */
+.holo-surface {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --bg-x: 50%;
+  --bg-y: 50%;
+  --holo-o: 0;
+  position: relative;
+  overflow: hidden;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+  will-change: transform;
+}
+.holo-surface.is-holo-active {
+  transition: transform 0.08s linear, box-shadow 0.25s ease;
+}
+
+.holo-foil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: calc(0.16 + var(--holo-o, 0) * 0.42);
+  background-image:
+    repeating-linear-gradient(
+      125deg,
+      rgba(255, 128, 181, 0.35) 0%,
+      rgba(255, 224, 130, 0.38) 14%,
+      rgba(126, 236, 206, 0.42) 28%,
+      rgba(138, 198, 255, 0.4) 42%,
+      rgba(202, 152, 255, 0.38) 56%,
+      rgba(255, 128, 181, 0.35) 70%
+    );
+  background-size: 260% 260%;
+  background-position: var(--bg-x) var(--bg-y);
+  mix-blend-mode: color-dodge;
+  transition: opacity 0.3s ease;
+}
+
+.holo-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: calc(var(--holo-o, 0) * 0.72);
+  background: radial-gradient(
+    farthest-corner circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(218, 248, 242, 0.22) 28%,
+    rgba(255, 230, 170, 0.08) 54%,
+    transparent 76%
+  );
+  mix-blend-mode: overlay;
+  transition: opacity 0.3s ease;
+}
+
+.tarot-card-face.holo-surface:hover {
+  border-color: rgba(168, 238, 226, 0.72);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.55), 0 0 26px rgba(132, 224, 214, 0.22);
+}
+.pillar.holo-surface .holo-foil,
+.hex-card.holo-surface .holo-foil,
+.mbti-card.holo-surface .holo-foil {
+  opacity: calc(0.08 + var(--holo-o, 0) * 0.32);
+}
+
+/* ---------- 实体典藏珠光镭射分享卡（参考实体 PVC/镭射收藏卡） ---------- */
+.gacha-card.holo-collectible {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --bg-x: 50%;
+  --bg-y: 50%;
+  --holo-o: 0;
+  position: relative;
+  width: 100%;
+  padding: 14px 15px 15px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background:
+    radial-gradient(circle at 86% 90%, rgba(246, 224, 134, 0.68), transparent 46%),
+    radial-gradient(circle at 14% 78%, rgba(164, 232, 220, 0.42), transparent 48%),
+    linear-gradient(148deg, #fdfcf8 0%, #f4f7f4 44%, #e5f3f0 74%, #f4ecc9 100%);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(13, 107, 102, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 6px rgba(180, 165, 118, 0.22);
+  color: #163a3c;
+  overflow: hidden;
+  isolation: isolate;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.gacha-card.holo-collectible.is-holo-active {
+  transition: transform 0.08s linear;
+  box-shadow:
+    0 34px 72px rgba(0, 0, 0, 0.72),
+    0 0 38px rgba(154, 234, 220, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+.gacha-card.holo-collectible.rarity-mythic {
+  background:
+    radial-gradient(circle at 86% 90%, rgba(255, 214, 118, 0.76), transparent 48%),
+    radial-gradient(circle at 16% 14%, rgba(220, 188, 255, 0.34), transparent 46%),
+    radial-gradient(circle at 14% 80%, rgba(154, 236, 224, 0.45), transparent 48%),
+    linear-gradient(148deg, #fffdf8 0%, #f7f4fc 40%, #e4f5f2 72%, #f8eac0 100%);
+}
+.gacha-card.holo-collectible.rarity-purple {
+  background:
+    radial-gradient(circle at 86% 90%, rgba(224, 198, 255, 0.56), transparent 48%),
+    radial-gradient(circle at 14% 80%, rgba(164, 232, 220, 0.42), transparent 48%),
+    linear-gradient(148deg, #fdfcff 0%, #f3f2fa 45%, #e6f2f6 76%, #efe3fa 100%);
+}
+
+.holo-foil--rainbow {
+  opacity: calc(0.26 + var(--holo-o, 0) * 0.44);
+  background-image:
+    linear-gradient(
+      118deg,
+      rgba(255, 160, 206, 0.35) 0%,
+      rgba(255, 226, 140, 0.42) 18%,
+      rgba(136, 238, 212, 0.45) 36%,
+      rgba(154, 208, 255, 0.42) 54%,
+      rgba(210, 174, 255, 0.42) 72%,
+      rgba(255, 220, 152, 0.4) 90%
+    );
+  background-size: 240% 240%;
+  background-position: var(--bg-x) var(--bg-y);
+  mix-blend-mode: soft-light;
+  animation: holoDrift 7s ease-in-out infinite alternate;
+}
+.gacha-card.holo-collectible .gacha-card__shine {
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.65) 48%, rgba(185, 248, 238, 0.32) 54%, transparent 68%);
+  z-index: 8;
+}
+
+.holo-card__top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px 10px;
+}
+.holo-card__series {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #366863;
+}
+.holo-card__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #2c464a;
+}
+
+.holo-window {
+  position: relative;
+  z-index: 2;
+  border-radius: 15px;
+  padding: 12px 10px 14px;
+  background:
+    radial-gradient(circle at 50% 42%, var(--r-glow), transparent 62%),
+    linear-gradient(150deg, #0d5c5c 0%, #10253a 36%, #141c2c 70%, #2a1838 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.48), 0 8px 22px rgba(15, 58, 60, 0.22);
+  overflow: hidden;
+}
+.holo-window__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 28px);
+}
+.holo-window__sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.holo-window__sparkles i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff4cf; opacity: 0.7; animation: gachaTwinkle 3.2s ease-in-out infinite; }
+.holo-window__sparkles i:nth-child(1) { top: 14%; left: 14%; animation-delay: 0s; }
+.holo-window__sparkles i:nth-child(2) { top: 20%; right: 14%; animation-delay: 0.5s; }
+.holo-window__sparkles i:nth-child(3) { top: 48%; left: 7%; animation-delay: 1.1s; }
+.holo-window__sparkles i:nth-child(4) { top: 54%; right: 8%; animation-delay: 1.7s; }
+.holo-window__sparkles i:nth-child(5) { bottom: 20%; left: 16%; animation-delay: 0.8s; }
+.holo-window__sparkles i:nth-child(6) { bottom: 16%; right: 18%; animation-delay: 2.1s; }
+
+.holo-window__question {
+  position: relative;
+  z-index: 3;
+  margin-bottom: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(6, 13, 22, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 11px;
+  color: #f6eedf;
+  text-align: center;
+  line-height: 1.45;
+}
+.holo-window__question span { color: #f6dc9f; margin-right: 4px; }
+.holo-window__watermark {
+  position: absolute;
+  left: 11px;
+  bottom: 8px;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.holo-plate {
+  position: relative;
+  z-index: 2;
+  padding: 13px 5px 2px;
+  text-align: left;
+}
+.holo-plate__en {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5b7c79;
+}
+.holo-plate__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 3px;
+}
+.holo-plate__title {
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 700;
+  color: #0d6b66;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+.holo-plate__badge {
+  flex-shrink: 0;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 600;
+  color: #455c60;
+}
+.holo-plate__oracle {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #364b4d;
+}
+.holo-plate__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+.holo-plate__keys span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(13, 107, 102, 0.09);
+  border: 1px solid rgba(13, 107, 102, 0.22);
+  font-size: 10.5px;
+  color: #145e5a;
+}
+.holo-plate__mirrors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(13, 107, 102, 0.14);
+}
+.holo-plate__mirrors span { display: block; font-size: 9.5px; color: #5c7678; }
+.holo-plate__mirrors b { display: block; font-family: var(--font-serif); font-size: 11.5px; font-weight: 600; color: #163e40; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.holo-plate__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(13, 107, 102, 0.14);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #245d59;
+}
+.holo-plate__foot span:last-child {
+  font-family: var(--font-serif);
+  color: #4c5f61;
+}
+
+@keyframes holoDrift {
+  0% { background-position: 20% 25%; }
+  100% { background-position: 82% 78%; }
+}
+
+/* ==========================================================================
+   玄境 25 · 整体美术升级：「紫金星穹 × 动漫琉璃」
+   1. 统一全站星穹紫金 + 霓虹青碧氛围（与主视觉 JOKER 25 高度契合）
+   2. 动漫风 78 张塔罗牌面 + 魔法阵牌背
+   3. 全幅一体式动漫镭射典藏分享卡（彻底消除白底黑框割裂感与底部空洞）
+   ========================================================================== */
+:root {
+  --bg: #080714;
+  --bg-2: #110e24;
+  --gold: #f0cf88;
+  --gold-dark: #c59f5b;
+  --line: rgba(188, 166, 255, 0.22);
+  --line-soft: rgba(188, 166, 255, 0.11);
+}
+
+.ambient__veil {
+  background:
+    radial-gradient(ellipse 68% 52% at 18% 12%, rgba(124, 92, 232, 0.16), transparent 62%),
+    radial-gradient(ellipse 56% 48% at 86% 24%, rgba(86, 214, 212, 0.12), transparent 58%),
+    radial-gradient(ellipse 60% 45% at 50% 94%, rgba(235, 192, 110, 0.09), transparent 60%),
+    linear-gradient(180deg, rgba(8, 7, 20, 0.72) 0%, rgba(9, 8, 22, 0.86) 55%, rgba(7, 6, 17, 0.94) 100%) !important;
+}
+
+.panel {
+  background: linear-gradient(155deg, rgba(22, 18, 44, 0.68), rgba(11, 10, 26, 0.82));
+  border-color: rgba(186, 164, 248, 0.2);
+  box-shadow: 0 20px 48px rgba(4, 3, 12, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.btn--primary {
+  background: linear-gradient(125deg, #f6dca0 0%, #e4bd72 52%, #cfa053 100%);
+  color: #16101f;
+  box-shadow: 0 8px 24px rgba(236, 194, 108, 0.26);
+}
+.btn--primary:hover {
+  box-shadow: 0 10px 30px rgba(246, 214, 144, 0.42), 0 0 18px rgba(164, 134, 255, 0.24);
+}
+
+/* ---------- 动漫风塔罗牌背（紫金魔法阵） ---------- */
+.card-back {
+  border-color: rgba(240, 207, 136, 0.58);
+  background:
+    radial-gradient(circle at 50% 46%, rgba(168, 128, 255, 0.28), transparent 44%),
+    radial-gradient(circle at 50% 46%, rgba(110, 231, 220, 0.16), transparent 62%),
+    repeating-linear-gradient(45deg, transparent 0 9px, rgba(240, 207, 136, 0.05) 9px 10px),
+    linear-gradient(150deg, #21163b 0%, #0d0a1f 58%, #161433 100%);
+}
+.card-back::before {
+  border-color: rgba(240, 207, 136, 0.34);
+  box-shadow: inset 0 0 18px rgba(168, 128, 255, 0.16);
+}
+.card-back::after {
+  color: rgba(244, 216, 152, 0.72);
+  text-shadow: 0 0 20px rgba(168, 128, 255, 0.65);
+}
+
+/* ---------- 动漫风 78 张塔罗牌面 ---------- */
+.tarot-card-face--anime {
+  border: 1.2px solid color-mix(in srgb, var(--card-accent) 68%, rgba(255, 255, 255, 0.28));
+  box-shadow: 0 18px 40px rgba(5, 4, 16, 0.56), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.tarot-card-face--anime::after { display: none; }
+.tarot-card-face--anime .tcard-art { position: absolute; inset: 0; z-index: 1; }
+.tcard-anime-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tcard-glyph-badge {
+  position: relative;
+  z-index: 3;
+  margin-top: -18cqw;
+  font-family: var(--font-serif);
+  font-size: 20cqw;
+  line-height: 1;
+  color: rgba(255, 248, 232, 0.92);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85), 0 0 22px color-mix(in srgb, var(--card-accent) 85%, #ffffff);
+  opacity: 0.92;
+  pointer-events: none;
+}
+.tcard-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 8, 24, 0.52) 0%, transparent 20%, transparent 58%, rgba(8, 6, 20, 0.9) 100%);
+}
+.tarot-card-face--anime .tcard-title strong {
+  color: #fff6e4;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+.tarot-card-face--anime .tcard-title span {
+  color: rgba(214, 232, 248, 0.72);
+}
+.tcard-suit-mark {
+  position: absolute;
+  bottom: 3.5cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  font-size: clamp(7px, 5.5cqw, 11px);
+  color: color-mix(in srgb, var(--card-accent) 80%, #fff);
+  opacity: 0.85;
+  pointer-events: none;
+}
+@container tcard (max-width: 132px) {
+  .tcard-suit-mark { display: none; }
+  .tcard-glyph-badge { font-size: 22cqw; margin-top: -14cqw; }
+}
+
+/* ---------- 全幅一体式星穹动漫镭射典藏分享卡（零割裂 / 零空洞） ---------- */
+.gacha-card.holo-unified {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --bg-x: 50%;
+  --bg-y: 50%;
+  --holo-o: 0;
+  --u-accent: #f3d28f;
+  --u-sky: #6ee7dc;
+  --u-sub: #b48bff;
+  position: relative;
+  width: 100%;
+  padding: 15px 15px 15px;
+  border-radius: 22px;
+  border: 1.5px solid color-mix(in srgb, var(--u-accent) 76%, rgba(255, 255, 255, 0.35));
+  background: linear-gradient(155deg, #27183c 0%, #100c24 46%, #141333 78%, #1d1434 100%);
+  box-shadow:
+    0 28px 64px rgba(4, 3, 14, 0.72),
+    0 0 38px rgba(164, 126, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  color: #f8f0e2;
+  overflow: hidden;
+  isolation: isolate;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.gacha-card.holo-unified.is-holo-active {
+  transition: transform 0.08s linear;
+  box-shadow:
+    0 34px 72px rgba(4, 3, 14, 0.8),
+    0 0 46px rgba(110, 231, 220, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+.gacha-card.holo-unified.tone-ember { --u-accent: #ffaa82; --u-sky: #ffd694; --u-sub: #d27fff; background: linear-gradient(155deg, #321630 0%, #130b20 48%, #21102a 100%); }
+.gacha-card.holo-unified.tone-tide { --u-accent: #78ece0; --u-sky: #b4f9ff; --u-sub: #8ca8ff; background: linear-gradient(155deg, #102a46 0%, #091226 48%, #15193a 100%); }
+.gacha-card.holo-unified.tone-steel { --u-accent: #c2d9ff; --u-sky: #80e8e4; --u-sub: #b58cff; background: linear-gradient(155deg, #1c2448 0%, #0b0f22 48%, #1c1538 100%); }
+.gacha-card.holo-unified.tone-jade { --u-accent: #82ebb8; --u-sky: #f0cf88; --u-sub: #66d4cb; background: linear-gradient(155deg, #103034 0%, #091720 48%, #142234 100%); }
+
+.holo-unified__nebula {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 18%, color-mix(in srgb, var(--u-sky) 30%, transparent), transparent 46%),
+    radial-gradient(circle at 84% 32%, color-mix(in srgb, var(--u-sub) 32%, transparent), transparent 48%),
+    radial-gradient(circle at 50% 88%, color-mix(in srgb, var(--u-accent) 22%, transparent), transparent 52%);
+}
+.holo-unified__magic {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  margin-left: -130px;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--u-accent) 42%, transparent);
+  box-shadow: inset 0 0 40px color-mix(in srgb, var(--u-sub) 22%, transparent);
+  animation: gachaSpin 34s linear infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.holo-unified__magic::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--u-sky) 35%, transparent);
+}
+
+.holo-foil--prism {
+  opacity: calc(0.2 + var(--holo-o, 0) * 0.42);
+  background-image: linear-gradient(
+    118deg,
+    rgba(110, 231, 220, 0.35) 0%,
+    rgba(255, 166, 218, 0.32) 22%,
+    rgba(255, 230, 152, 0.38) 44%,
+    rgba(176, 138, 255, 0.36) 68%,
+    rgba(110, 231, 220, 0.36) 92%
+  );
+  background-size: 240% 240%;
+  background-position: var(--bg-x) var(--bg-y);
+  mix-blend-mode: color-dodge;
+  animation: holoDrift 7s ease-in-out infinite alternate;
+}
+
+.holo-unified__top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.holo-unified__series {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(10, 8, 24, 0.56);
+  border: 1px solid color-mix(in srgb, var(--u-accent) 55%, transparent);
+}
+.holo-unified__series b { font-family: var(--font-mono); font-size: 11px; color: var(--u-accent); letter-spacing: 0.08em; }
+.holo-unified__series em { font-style: normal; font-family: var(--font-mono); font-size: 9.5px; color: rgba(248, 240, 224, 0.8); letter-spacing: 0.1em; }
+.holo-unified__stars { font-size: 11px; letter-spacing: 1.5px; color: var(--u-accent); }
+.holo-unified__num { font-family: var(--font-mono); font-size: 10.5px; color: rgba(248, 240, 224, 0.72); }
+
+.holo-unified__question {
+  position: relative;
+  z-index: 3;
+  margin-bottom: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(10, 8, 24, 0.56);
+  border: 1px solid color-mix(in srgb, var(--u-sky) 42%, transparent);
+  font-size: 11px;
+  color: #f8f0e2;
+  text-align: center;
+  line-height: 1.45;
+}
+.holo-unified__question span { color: var(--u-accent); margin-right: 4px; }
+
+.holo-unified__stage {
+  position: relative;
+  z-index: 3;
+  padding: 6px 0 10px;
+}
+
+.holo-glass-plate {
+  position: relative;
+  z-index: 3;
+  padding: 13px 14px 12px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(28, 22, 54, 0.76), rgba(14, 12, 32, 0.88));
+  border: 1px solid color-mix(in srgb, var(--u-accent) 38%, rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  text-align: left;
+}
+.holo-glass-plate::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--u-sky), var(--u-accent), var(--u-sub), transparent);
+}
+.holo-glass-plate__en {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--u-sky);
+}
+.holo-glass-plate__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 3px;
+}
+.holo-glass-plate__title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: #fff6e4;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+.holo-glass-plate__badge {
+  flex-shrink: 0;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  color: var(--u-accent);
+}
+.holo-glass-plate__oracle {
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: rgba(246, 238, 224, 0.9);
+}
+.holo-glass-plate__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+.holo-glass-plate__keys span {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--u-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--u-accent) 42%, transparent);
+  font-size: 10.5px;
+  color: #fff2d4;
+}
+.holo-glass-plate__mirrors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(8, 7, 20, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.holo-glass-plate__mirrors span { display: block; font-size: 9.5px; color: rgba(202, 196, 226, 0.65); }
+.holo-glass-plate__mirrors b { display: block; font-family: var(--font-serif); font-size: 11.5px; font-weight: 500; color: #fff3db; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.holo-glass-plate__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--u-accent);
+}
+.holo-glass-plate__foot span:nth-child(2) { color: rgba(220, 214, 240, 0.56); }
+.holo-glass-plate__foot span:last-child { font-family: var(--font-serif); color: var(--u-sky); }
+
+/* ==========================================================================
+   3D 立体景深浮雕塔罗牌 + 融合报告 3D 卡片飞入揭晓动效
+   ========================================================================== */
+.tarot-card-face--relief {
+  --px: 0;
+  --py: 0;
+  padding: 0;
+  background: #141c2c;
+  border: 1.5px solid rgba(235, 200, 126, 0.72);
+  box-shadow: 0 18px 36px rgba(4, 3, 14, 0.58), inset 0 0 0 1px rgba(255, 244, 212, 0.25);
+}
+.tarot-card-face--relief::before,
+.tarot-card-face--relief::after { display: none; }
+
+.tcard-3d-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.tcard-3d-stage.is-reversed { transform: rotate(180deg); }
+
+.tcard-3d-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tarot-card-face--relief.is-holo-active .tcard-3d-layer {
+  transition: transform 0.08s linear;
+}
+
+/* 第 1 层：远景星穹暗云微微反向位移，制造真实裸眼 3D 景深（借鉴 Atropos 视差方案，兼容所有浏览器与小程序） */
+.tcard-3d-bg {
+  z-index: 1;
+  transform: scale(1.08) translate3d(calc(var(--px, 0) * -7px), calc(var(--py, 0) * -7px), 0);
+}
+/* 第 2 层：3D 体积光影插画主体正向视差浮起 */
+.tcard-3d-hero {
+  z-index: 2;
+  transform: scale(1.03) translate3d(calc(var(--px, 0) * 8px), calc(var(--py, 0) * 8px), 0);
+  filter: drop-shadow(calc(var(--px, 0) * -6px) calc(var(--py, 0) * -6px + 6px) 10px rgba(0, 0, 0, 0.55));
+}
+/* 第 3 层：巴洛克鎏金浮雕外框 + 品牌 Logo 盾徽 + 名牌文字 */
+.tcard-3d-frame {
+  z-index: 4;
+  transform: translate3d(calc(var(--px, 0) * 2.5px), calc(var(--py, 0) * 2.5px), 0);
+}
+.tcard-layer-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 实图牌面（如宝剑三）同样具备 3D 立体视差缩放与全息镭射膜 */
+.tcard-custom-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.03) translate3d(calc(var(--px, 0) * -4px), calc(var(--py, 0) * -4px), 0);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tarot-card-face--custom.is-holo-active .tcard-custom-img {
+  transition: transform 0.08s linear;
+}
+
+/* 顶部罗马数字古典徽章文字 */
+.tcard-relief-top {
+  position: absolute;
+  top: 2.3%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24%;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(8px, 7.6cqw, 16px);
+  line-height: 1.4;
+  color: #3d2810;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* 底部羊皮纸卷轴双语名牌 */
+.tcard-relief-title {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 4.1%;
+  height: 9.6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  text-align: center;
+}
+.tcard-relief-title span {
+  display: block;
+  width: 100%;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(5.5px, 4.6cqw, 10px);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #4a3216;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tcard-relief-title strong {
+  display: block;
+  width: 100%;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(7.5px, 6.2cqw, 13px);
+  color: #2c1b09;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container tcard (max-width: 120px) {
+  .tcard-relief-title span { display: none; }
+  .tcard-relief-title strong { font-size: clamp(8.5px, 8.2cqw, 12px); }
+}
+
+.holo-brand-shield {
+  width: 14px;
+  height: 14px;
+  color: var(--u-accent);
+  flex-shrink: 0;
+}
+
+/* ---------- 融合报告 3D 卡片飞入揭晓动效 ---------- */
+.gacha-shell.is-fly-shell {
+  perspective: 1400px;
+}
+.gacha-card.is-fly-in {
+  animation: gachaFlyIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.gacha-card.is-fly-in .gacha-fan__card--0 {
+  animation: fanFlyLeft 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+}
+.gacha-card.is-fly-in .gacha-fan__card--1 {
+  animation: fanFlyCenter 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+.gacha-card.is-fly-in .gacha-fan__card--2 {
+  animation: fanFlyRight 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
+}
+.gacha-card.is-fly-in .holo-glass-plate {
+  animation: plateRiseIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+}
+
+@keyframes gachaFlyIn {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 120px, -260px) rotateX(30deg) rotateY(-20deg) scale(0.72);
+    filter: brightness(1.55);
+  }
+  58% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, -10px, 24px) rotateX(-4deg) rotateY(4deg) scale(1.03);
+    filter: brightness(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1);
+    filter: brightness(1);
+  }
+}
+@keyframes fanFlyLeft {
+  0% { opacity: 0; transform: translate3d(-110px, -60px, 80px) rotate(-32deg) scale(0.75); }
+  100% { opacity: 1; transform: translateX(14px) rotate(-10deg) scale(0.88); }
+}
+@keyframes fanFlyCenter {
+  0% { opacity: 0; transform: translate3d(0, -90px, 120px) rotateY(48deg) scale(0.8); }
+  100% { opacity: 1; transform: translateY(-6px) scale(1.04); }
+}
+@keyframes fanFlyRight {
+  0% { opacity: 0; transform: translate3d(110px, -60px, 80px) rotate(32deg) scale(0.75); }
+  100% { opacity: 1; transform: translateX(-14px) rotate(10deg) scale(0.88); }
+}
+@keyframes plateRiseIn {
+  0% { opacity: 0; transform: translateY(22px); }
+  100% { opacity: 1; transform: translateY(0); }
 }

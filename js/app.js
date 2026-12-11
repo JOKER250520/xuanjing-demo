@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const { Storage, Bazi, Yijing, Tarot, Memory, AIReport } = window.Xuanjing;
+  const { Storage, Bazi, Yijing, Tarot, TarotArt, MBTI, Share, Memory, AIReport } = window.Xuanjing;
   const DATA = window.XUANJING_DATA;
   const CONFIG = window.XUANJING_CONFIG;
   const app = document.getElementById('app-main');
@@ -20,9 +20,11 @@
     bazi: { label: '生辰八字', eyebrow: '01 / CALENDRICAL MIRROR', title: '四柱与五行' },
     yijing: { label: '周易六十四卦', eyebrow: '02 / BOOK OF CHANGES', title: '卦象与变化' },
     tarot: { label: '塔罗七十八牌', eyebrow: '03 / SYMBOLIC MIRROR', title: '图像与象征' },
-    report: { label: 'AI 融合报告', eyebrow: '04 / THREE MIRRORS', title: '融合报告' },
-    memory: { label: '个人记忆', eyebrow: '05 / LOCAL MEMORY', title: '个人记忆' },
-    history: { label: '历史报告', eyebrow: '06 / LOCAL ARCHIVE', title: '历史报告' }
+    mbti: { label: 'MBTI 十六人格', eyebrow: '04 / PSYCHOLOGICAL MIRROR', title: '性格与倾向' },
+    report: { label: 'AI 融合报告', eyebrow: '05 / MULTI MIRRORS', title: '融合报告' },
+    memory: { label: '个人记忆', eyebrow: '06 / LOCAL MEMORY', title: '个人记忆' },
+    history: { label: '历史报告', eyebrow: '07 / LOCAL ARCHIVE', title: '历史报告' },
+    share: { label: '抽卡结果', eyebrow: 'SHARED DRAW / 分享', title: '抽卡结果' }
   };
   const ELEMENT_CLASS = { 木: 'el-wood', 火: 'el-fire', 土: 'el-earth', 金: 'el-metal', 水: 'el-water' };
   const ELEMENT_BG = { 木: 'el-bg-wood', 火: 'el-bg-fire', 土: 'el-bg-earth', 金: 'el-bg-metal', 水: 'el-bg-water' };
@@ -53,13 +55,20 @@
     tarotDrawing: false,
     tarotRevealing: false,
     tarotTimer: null,
+    mbti: null,
+    mbtiSample: false,
+    mbtiQuiz: { EI: '', SN: '', TF: '', JP: '' },
     report: null,
     reportSaved: false,
     reportDraft: { question: '', style: '', length: '' },
     hexQuery: '',
     memoryDraft: null,
     lastFocused: null,
-    pendingConfirm: null
+    pendingConfirm: null,
+    shareModel: null,
+    shareIncludeQuestion: false,
+    shareQuestion: '',
+    shareRevealed: false
   };
 
   /* ---------------------------------------------------------------------
@@ -281,21 +290,34 @@
   function tarotFace(card, options = {}) {
     if (!card) return '';
     const reversed = Boolean(options.reversed);
-    const suitIcon = card.arcana === 'major' ? '✦' : (SUIT_ICON[card.suit] || '✦');
     const top = card.roman || '';
-    return `<div class="tarot-card-face tone-${esc(card.tone || 'gold')}">
-      <div class="tcard-frame"></div>
-      <span class="tcard-corner tcard-corner--tl">${esc(card.arcana === 'major' ? 'ARCANA' : card.suitName)}</span>
-      <span class="tcard-corner tcard-corner--tr">${esc(top)}</span>
-      <div class="tcard-top">${esc(top)}</div>
-      <div class="tcard-art ${reversed ? 'is-reversed' : ''}">
-        ${starPattern(card.id)}
-        <div class="tcard-halo"></div>
-        <span class="tcard-glyph">${esc(card.glyph || '玄')}</span>
-        <span class="tcard-suit">${suitIcon}</span>
+    const layers = TarotArt ? TarotArt.buildCardLayers(card) : null;
+
+    if (layers && layers.customImage) {
+      return `<div class="tarot-card-face tarot-card-face--relief tarot-card-face--custom holo-surface tone-${esc(card.tone || 'gold')}" data-holo data-holo-tilt="12">
+        <div class="tcard-3d-stage ${reversed ? 'is-reversed' : ''}">
+          <img class="tcard-custom-img" src="${esc(layers.customImage)}" alt="${esc(card.name)}" loading="lazy">
+        </div>
+        <div class="holo-foil" aria-hidden="true"></div>
+        <div class="holo-glare" aria-hidden="true"></div>
+      </div>`;
+    }
+
+    return `<div class="tarot-card-face tarot-card-face--relief holo-surface tone-${esc(card.tone || 'gold')}" data-holo data-holo-tilt="12">
+      <div class="tcard-3d-stage ${reversed ? 'is-reversed' : ''}">
+        <div class="tcard-3d-layer tcard-3d-bg">${layers ? layers.bgSVG : starPattern(card.id)}</div>
+        <div class="tcard-3d-layer tcard-3d-hero">${layers ? layers.heroSVG : ''}</div>
       </div>
-      <div class="tcard-title"><strong>${esc(card.name)}</strong><span>${esc(card.nameEn)}</span></div>
-      <span class="tcard-index">${esc(card.arcana === 'major' ? 'MAJOR' : (card.suitName || 'MINOR'))}</span>
+      <div class="tcard-3d-layer tcard-3d-frame">
+        ${layers ? layers.frameSVG : ''}
+        <div class="tcard-relief-top">${esc(top)}</div>
+        <div class="tcard-relief-title">
+          <span>${esc(card.nameEn)}</span>
+          <strong>${esc(card.name)}</strong>
+        </div>
+      </div>
+      <div class="holo-foil" aria-hidden="true"></div>
+      <div class="holo-glare" aria-hidden="true"></div>
     </div>`;
   }
 
@@ -553,6 +575,7 @@
             </div>
             <div id="bazi-errors" class="form-errors ${state.baziErrors.length ? 'is-visible' : ''}">${state.baziErrors.map(esc).join('<br>')}</div>
             <button class="btn btn--primary btn--block" type="submit">${icon('bazi')}生成排盘</button>
+            ${state.bazi ? `<button class="btn btn--holo btn--block mt-8" type="button" data-action="import-bazi-report">${icon('report')}直接导入融合报告 ${icon('arrow')}</button>` : ''}
             <div class="form-panel__foot">
               <button class="text-button text-button--muted" type="button" data-action="bazi-sample">载入示例</button>
               <span class="tiny-caps">LOCAL ONLY</span>
@@ -603,8 +626,9 @@
           </div>
         </div>
         <div class="result-head__actions">
-          <button class="btn btn--small btn--ghost" type="button" data-nav="report">${icon('report')}带入融合报告</button>
-          <button class="btn btn--small" type="button" data-action="bazi-sample">${icon('refresh')}示例</button>
+          <button class="btn btn--small btn--primary" type="button" data-action="import-bazi-report">${icon('report')}直接导入融合报告 ${icon('arrow')}</button>
+          <button class="btn btn--small" type="button" data-action="open-result-card" data-scope="all">${icon('sparkle')}生成镭射卡片</button>
+          <button class="btn btn--small btn--quiet" type="button" data-action="bazi-sample">${icon('refresh')}示例</button>
         </div>
       </div>
       ${!timeKnown ? `<div class="result-alert result-alert--info">${icon('info')}<span><strong>出生时间未提供。</strong>时柱显示为「未提供」，不参与五行、十神或命局统计；以下结果只基于${monthKnown ? '年、月、日三柱' : '出生日期可确定的柱'}。${b.uncertainty && (b.uncertainty.year || b.uncertainty.month) ? ' 该日期恰逢节气交接，年柱或月柱无法唯一确定。' : ''}</span></div>` : ''}
@@ -615,7 +639,9 @@
           <span class="pillar__label">${esc(p.label)}</span>
           <div class="pillar__unknown"><b>${esc(p.ganzhi)}</b><small>${esc(p.reason || '需要更多信息')}</small></div>
           <span class="pillar__meta">${p.label === '时柱' ? '不参与统计' : '未参与统计'}</span>
-        </article>` : `<article class="pillar">
+        </article>` : `<article class="pillar holo-surface" data-holo data-holo-tilt="7">
+          <div class="holo-foil" aria-hidden="true"></div>
+          <div class="holo-glare" aria-hidden="true"></div>
           <span class="pillar__label">${esc(p.label)}</span>
           <div class="pillar__ganzhi">
             <span class="pillar__char"><b class="${elClass(p.stemElement)}">${esc(p.stem)}</b><small>${esc(p.stemElement)} · ${esc(p.stemYinYang)}</small></span>
@@ -682,6 +708,17 @@
           <p class="mt-8">引擎：${esc(b.method.id)} · 生成于本次会话 · 不写入出生信息。</p>
         </div>
       </details>
+
+      <div class="bazi-import-bar">
+        <div>
+          <strong>已就绪 · ${esc(b.dayMaster.stem)}${esc(b.dayMaster.element)}日主（${esc(b.display.ganzhi)}）</strong>
+          <span>可直接带入 AI 融合报告，或生成你的实体镭射收藏卡片。</span>
+        </div>
+        <div class="bazi-import-bar__actions">
+          <button class="btn btn--small btn--primary" type="button" data-action="import-bazi-report">${icon('report')}直接导入融合报告 ${icon('arrow')}</button>
+          <button class="btn btn--small" type="button" data-action="open-result-card" data-scope="all">${icon('sparkle')}生成镭射卡片</button>
+        </div>
+      </div>
     </div>`;
   }
 
@@ -776,7 +813,8 @@
       </div>
       ${y.movingLines.length ? `<p class="desc"><strong style="color:var(--gold)">动爻：</strong>${y.movingLines.map((l) => esc(l.text)).join(' ')}</p>` : ''}
       <div class="draw-summary__actions">
-        <button class="btn btn--small btn--primary" type="button" data-hex-id="${y.primary.id}">查看完整卦辞 ${icon('arrow')}</button>
+        <button class="btn btn--small btn--primary" type="button" data-action="open-result-card" data-scope="all">${icon('sparkle')}生成镭射卡片</button>
+        <button class="btn btn--small" type="button" data-hex-id="${y.primary.id}">查看完整卦辞 ${icon('arrow')}</button>
         <button class="btn btn--small" type="button" data-nav="report">带入融合报告</button>
         <button class="btn btn--small btn--quiet" type="button" data-action="cast-yijing">${icon('refresh')}再起一卦</button>
       </div>
@@ -792,7 +830,9 @@
   function renderHexCards(query) {
     const items = filterHexagrams(query);
     if (!items.length) return `<div class="hex-empty">没有找到匹配的卦象。试试「乾」「水」「屯」或更短的关键词。</div>`;
-    return items.map((h) => `<button class="hex-card" type="button" data-hex-id="${h.id}" aria-label="查看第 ${h.id} 卦 ${esc(h.fullName)}">
+    return items.map((h) => `<button class="hex-card holo-surface" data-holo data-holo-tilt="7" type="button" data-hex-id="${h.id}" aria-label="查看第 ${h.id} 卦 ${esc(h.fullName)}">
+      <div class="holo-foil" aria-hidden="true"></div>
+      <div class="holo-glare" aria-hidden="true"></div>
       <span class="hex-card__uni" aria-hidden="true">${unicodeHex(h.id)}</span>
       <span class="hex-card__top"><span class="hex-card__id">NO.${String(h.id).padStart(2, '0')}</span><span class="hex-card__summary">${esc(h.summary)}</span></span>
       ${hexMini(h.binary)}
@@ -904,7 +944,7 @@
         <h3>${esc(t.spreadLabel)} · 已落定</h3>
         <span class="badge badge--live">${esc(t.cards.map((c) => c.orientationLabel).join(' / '))}</span>
       </div>
-      <div class="cards-row ${t.spread === 'single' ? 'cards-row--single' : ''}">
+      <div class="cards-row ${t.spread === 'single' ? 'cards-row--single' : 'cards-row--three'}">
         ${t.cards.map((c, index) => `<div class="draw-card is-dealt ${state.tarotRevealing ? '' : 'is-revealed'}" style="--delay:${index * 0.12}s" data-card-id="${c.cardId}" data-orientation="${c.orientation}" role="button" tabindex="0" aria-label="查看 ${esc(c.name)} ${esc(c.orientationLabel)} 牌义">
           <div class="draw-card__inner">
             <div class="draw-card__back">${cardBackHTML()}</div>
@@ -917,7 +957,8 @@
         ${t.cards.map((c) => `<p><strong style="color:var(--gold)">${esc(c.positionLabel)} / ${esc(c.name)} ${esc(c.orientationLabel)}：</strong>${esc(c.meaning)}</p>`).join('')}
         <div class="draw-summary__chips">${t.cards.map((c) => `<span class="chip">${esc(c.name)} · ${esc(c.orientationLabel)}</span>`).join('')}</div>
         <div class="draw-summary__actions">
-          <button class="btn btn--small btn--primary" type="button" data-nav="report">带入融合报告 ${icon('arrow')}</button>
+          <button class="btn btn--small btn--primary" type="button" data-action="open-result-card" data-scope="tarot">${icon('sparkle')}生成抽卡牌面 · 分享</button>
+          <button class="btn btn--small" type="button" data-nav="report">带入融合报告 ${icon('arrow')}</button>
           <button class="btn btn--small" type="button" data-action="draw-tarot">${icon('refresh')}再抽一次</button>
         </div>
       </div>
@@ -1004,6 +1045,851 @@
   }
 
   /* ---------------------------------------------------------------------
+     MBTI 十六人格（心理学镜像）
+     --------------------------------------------------------------------- */
+  function renderMbti() {
+    const selected = state.mbti;
+    const groups = MBTI.groups();
+    const allTypes = MBTI.all();
+    const quizAnswered = Object.values(state.mbtiQuiz).filter(Boolean).length;
+    return `<div class="view">
+      ${pageHead({
+        index: '05',
+        eyebrow: 'PSYCHOLOGICAL MIRROR / 性格倾向',
+        title: '选定你的 <em>MBTI</em>，照见惯性',
+        description: '作为现代心理学的第四面镜子，MBTI 不定义你“只能是谁”，而是帮你看清日常做决定时的能量来源与偏好惯性。选定后可自动融入抽卡牌面与分享结果。',
+        aside: '16 TYPES<br>4 DIMENSIONS<br>OPTIONAL MIRROR'
+      })}
+
+      <div class="mbti-layout">
+        <section class="panel mbti-board">
+          <div class="mbti-board__head">
+            <div>
+              <span class="eyebrow">SELECT YOUR TYPE / 直接选择</span>
+              <h2>十六型人格图谱</h2>
+            </div>
+            ${selected ? `<span class="badge badge--live">已选 ${esc(selected.code)}</span>` : '<span class="badge badge--muted">未选择</span>'}
+          </div>
+          <div class="mbti-groups">
+            ${groups.map((g) => `<div class="mbti-group">
+              <div class="mbti-group__title" style="color:${g.color}"><strong>${esc(g.name)}</strong><span>${esc(g.label)}</span></div>
+              <div class="mbti-grid">
+                ${allTypes.filter((t) => t.group === g.key).map((t) => `<button class="mbti-card holo-surface ${selected && selected.code === t.code ? 'is-active' : ''}" data-holo data-holo-tilt="8" type="button" data-mbti-code="${t.code}">
+                  <div class="holo-foil" aria-hidden="true"></div>
+                  <div class="holo-glare" aria-hidden="true"></div>
+                  <span class="mbti-card__glyph" style="color:${g.color}">${esc(t.glyph)}</span>
+                  <strong>${esc(t.code)}</strong>
+                  <span>${esc(t.name)}</span>
+                </button>`).join('')}
+              </div>
+            </div>`).join('')}
+          </div>
+        </section>
+
+        <aside class="panel mbti-side">
+          ${selected ? `<div class="mbti-selected">
+            <span class="eyebrow">CURRENT MIRROR / 当前人格镜像</span>
+            <div class="mbti-selected__head">
+              <span class="mbti-selected__glyph" style="color:${selected.color}">${esc(selected.glyph)}</span>
+              <div>
+                <h3>${esc(selected.code)} · ${esc(selected.name)}</h3>
+                <p>${esc(selected.groupName)} · ${esc(selected.groupLabel)}</p>
+              </div>
+            </div>
+            <div class="chip-row">${selected.keywords.map((k) => `<span class="chip chip--gold">${esc(k)}</span>`).join('')}</div>
+            <p class="mbti-selected__summary">${esc(selected.summary)}</p>
+            <div class="mbti-selected__advice">${esc(selected.advice)}</div>
+            <div class="draw-summary__actions">
+              <button class="btn btn--small btn--primary" type="button" data-action="open-result-card" data-scope="all">${icon('sparkle')}生成抽卡牌面</button>
+              <button class="btn btn--small" type="button" data-nav="report">进入融合报告 ${icon('arrow')}</button>
+              <button class="btn btn--small btn--quiet" type="button" data-action="clear-mbti">清除选择</button>
+            </div>
+          </div>` : `<div class="mbti-selected is-empty">
+            <span class="eyebrow">QUICK QUIZ / 30 秒直觉快测</span>
+            <h3>还不确定自己的 MBTI？</h3>
+            <p>凭第一直觉选出 4 题，立即推导出你的性格镜像。</p>
+          </div>`}
+
+          <div class="mbti-quiz">
+            <div class="mbti-quiz__head">
+              <span class="eyebrow">FOUR DIMENSIONS / 四维快测</span>
+              <span class="tiny-caps">${quizAnswered} / 4</span>
+            </div>
+            ${MBTI.QUICK_QUIZ.map((item, idx) => `<div class="quiz-item">
+              <p class="quiz-item__q"><span>0${idx + 1}</span>${esc(item.question)}</p>
+              <div class="quiz-item__opts">
+                <button class="quiz-opt ${state.mbtiQuiz[item.dim] === item.a.val ? 'is-active' : ''}" type="button" data-quiz-dim="${item.dim}" data-quiz-val="${item.a.val}"><b>${item.a.val}</b><span>${esc(item.a.label)}</span></button>
+                <button class="quiz-opt ${state.mbtiQuiz[item.dim] === item.b.val ? 'is-active' : ''}" type="button" data-quiz-dim="${item.dim}" data-quiz-val="${item.b.val}"><b>${item.b.val}</b><span>${esc(item.b.label)}</span></button>
+              </div>
+            </div>`).join('')}
+          </div>
+        </aside>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------------------------------------------------------------
+     抽卡牌面 · 仪式感揭晓 · 隐私可控分享链接 · Canvas 海报导出
+     --------------------------------------------------------------------- */
+  const SHARE_DEPS = { Tarot, Yijing, Bazi, MBTI };
+
+  function currentQuestionText() {
+    return Share.sanitizeQuestion(
+      (state.report && state.report.question) ||
+      state.reportDraft.question ||
+      state.yijingQuestion ||
+      state.shareQuestion ||
+      ''
+    );
+  }
+
+  function buildSessionModel(scope = 'all') {
+    if (!Share) return null;
+    const session = scope === 'tarot'
+      ? { tarot: state.tarot, mbti: state.mbti }
+      : { tarot: state.tarot, yijing: state.yijing, bazi: state.bazi, mbti: state.mbti };
+    const payload = Share.fromSession(session);
+    const q = currentQuestionText();
+    return Share.buildModel(payload, SHARE_DEPS, { question: q });
+  }
+
+  function shareUrlFor(model, includeQuestion = false) {
+    return Share.buildUrl(model.payload, location.href, {
+      includeQuestion,
+      question: includeQuestion ? (model.question || currentQuestionText()) : ''
+    });
+  }
+
+  function formatCardDate(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function renderResultCard(model, opts = {}) {
+    if (!model) return '';
+    const r = model.rarity;
+    const t = model.tarot;
+    const interactive = Boolean(opts.interactive);
+    const showQuestion = Boolean(opts.showQuestion && model.question);
+    const cardAttr = (c) => interactive
+      ? `data-card-id="${c.card.id}" data-orientation="${c.reversed ? 'reversed' : 'upright'}" role="button" tabindex="0" aria-label="查看 ${esc(c.card.name)} 牌义"`
+      : '';
+
+    let art = '';
+    if (t) {
+      if (t.cards.length === 3) {
+        art = `<div class="gacha-fan">
+          ${t.cards.map((c, i) => `<div class="gacha-fan__card gacha-fan__card--${i}" ${cardAttr(c)}>${tarotFace(c.card, { reversed: c.reversed })}<span class="gacha-fan__pos">${esc(c.positionLabel)}</span></div>`).join('')}
+        </div>`;
+      } else {
+        art = `<div class="gacha-fan gacha-fan--single"><div class="gacha-fan__card gacha-fan__card--1" ${cardAttr(t.main)}>${tarotFace(t.main.card, { reversed: t.main.reversed })}</div></div>`;
+      }
+    } else if (model.yijing) {
+      art = `<div class="gacha-emblem"><span class="gacha-emblem__sym">${unicodeHex(model.yijing.primary.id)}</span><small>${esc(model.yijing.primary.fullName)}</small></div>`;
+    } else if (model.mbti) {
+      art = `<div class="gacha-emblem"><span class="gacha-emblem__sym">${esc(model.mbti.glyph)}</span><small>${esc(model.mbti.code)}</small></div>`;
+    } else if (model.bazi) {
+      art = `<div class="gacha-emblem"><span class="gacha-emblem__sym">${esc(model.bazi.stem)}</span><small>${esc(model.bazi.element)}日主</small></div>`;
+    }
+
+    const mirrors = [];
+    if (t) mirrors.push(`<div><span>塔罗</span><b>${esc(t.cards.length === 3 ? t.cards.map((c) => c.card.name).join('·') : `${t.main.card.name}${t.main.orientationLabel}`)}</b></div>`);
+    if (model.yijing) mirrors.push(`<div><span>周易</span><b>${esc(model.yijing.primary.fullName)}${model.yijing.changed ? ` → ${esc(model.yijing.changed.name)}` : ''}</b></div>`);
+    if (model.mbti) mirrors.push(`<div><span>MBTI</span><b>${esc(model.mbti.code)} · ${esc(model.mbti.name)}</b></div>`);
+    if (model.bazi) mirrors.push(`<div><span>日主</span><b>${esc(model.bazi.stem)}${esc(model.bazi.element)}</b></div>`);
+
+    const keywords = t
+      ? t.main.keywords
+      : (model.mbti ? model.mbti.keywords : (model.yijing ? String(model.yijing.primary.keywords || '').split(/\s+/).slice(0, 3) : []));
+
+    const isSealed = Boolean(opts.sealed);
+    const flyClass = opts.flyIn ? 'is-fly-in' : (opts.animate ? 'is-revealing' : '');
+    const editionLabel = r.key === 'mythic' ? '太虚幻彩典藏' : (r.key === 'gold' ? '鎏金星穹典藏' : (r.key === 'purple' ? '紫微流光珍藏' : '沧溟星辉珍藏'));
+    const mainCardObj = t ? t.main.card : null;
+    const bgTone = mainCardObj ? (mainCardObj.tone || 'gold') : 'gold';
+    const brandShieldSVG = TarotArt ? `<svg class="holo-brand-shield" viewBox="0 0 100 100" aria-hidden="true"><path d="${TarotArt.BRAND_LOGO_PATH}" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '';
+    return `<div class="gacha-shell ${isSealed ? 'is-sealed' : 'is-opened'} ${opts.flyIn ? 'is-fly-shell' : ''}" data-gacha-shell>
+      <div class="gacha-card holo-unified rarity-${r.key} tone-${esc(bgTone)} ${flyClass}" id="${esc(opts.id || 'gacha-card')}" data-holo data-holo-tilt="10">
+        <div class="holo-unified__nebula" aria-hidden="true"></div>
+        <div class="holo-unified__magic" aria-hidden="true"></div>
+        <div class="holo-window__sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="holo-foil holo-foil--prism" aria-hidden="true"></div>
+        <div class="holo-glare" aria-hidden="true"></div>
+        <div class="gacha-card__shine" aria-hidden="true"></div>
+
+        <header class="holo-unified__top">
+          <span class="holo-unified__series">${brandShieldSVG}<b>${esc(r.tier)}</b><em>XUANJING XXV</em></span>
+          <span class="holo-unified__stars" aria-label="${r.stars} 星">${'★'.repeat(r.stars)}</span>
+          <span class="holo-unified__num">No.${esc(model.serial.slice(-3))}</span>
+        </header>
+
+        ${showQuestion ? `<div class="holo-unified__question"><span>问 ·</span>${esc(model.question)}</div>` : ''}
+
+        <div class="holo-unified__stage">
+          <div class="gacha-card__art">${art}</div>
+        </div>
+
+        <div class="holo-glass-plate">
+          <div class="holo-glass-plate__en">${esc(model.subtitleEn || 'SYMBOLIC MIRROR')}</div>
+          <div class="holo-glass-plate__row">
+            <h3 class="holo-glass-plate__title">${esc(model.title)}</h3>
+            <span class="holo-glass-plate__badge">${esc(r.label)}</span>
+          </div>
+          <p class="holo-glass-plate__oracle">「${esc(model.oracle)}」</p>
+          ${keywords.length ? `<div class="holo-glass-plate__keys">${keywords.map((k) => `<span>✦ ${esc(k)}</span>`).join('')}</div>` : ''}
+          ${mirrors.length ? `<div class="holo-glass-plate__mirrors">${mirrors.join('')}</div>` : ''}
+          <footer class="holo-glass-plate__foot">
+            <span>No. XXV-${esc(model.serial)}</span>
+            <span>${esc(formatCardDate(model.at))}</span>
+            <span>· ${esc(editionLabel)}</span>
+          </footer>
+        </div>
+      </div>
+      ${isSealed ? `<button class="gacha-seal" type="button" data-action="unseal-result-card">
+        <span class="gacha-seal__ring"></span>
+        <span class="gacha-seal__sigil">启</span>
+        <strong>轻触揭晓星穹镭射卡</strong>
+        <small>${esc(r.tier)} · ${esc(r.glow)}</small>
+      </button>` : ''}
+    </div>`;
+  }
+
+  function renderSharePrivacyControl(model) {
+    const q = model.question || currentQuestionText();
+    return `<div class="share-privacy-box">
+      <div class="share-privacy-box__badge">${icon('shield')}<span>隐私自动保护：分享链接自动剥离出生年月日、具体时刻、完整四柱与个人记忆，仅保留牌面/卦象/MBTI/日主属性。</span></div>
+      ${q ? `<label class="share-toggle">
+        <input type="checkbox" data-action="toggle-share-question" ${state.shareIncludeQuestion ? 'checked' : ''}>
+        <span>在分享链接与海报中显示我的提问（默认隐藏）</span>
+      </label>
+      <p class="share-privacy-box__preview">${state.shareIncludeQuestion ? `将公开提问：「${esc(q)}」` : '当前已隐藏你的提问，好友只能看到抽卡牌面。'}</p>` : `<p class="share-privacy-box__preview">本次未填写提问，分享将只展示纯净抽卡牌面。</p>`}
+    </div>`;
+  }
+
+  function resultActionsHTML() {
+    return `<div class="gacha-actions">
+      <button class="btn btn--small btn--primary" type="button" data-action="share-card-direct">${icon('share')}直接分享卡片</button>
+      <button class="btn btn--small" type="button" data-action="copy-result-link">${icon('copy')}复制分享链接</button>
+      <button class="btn btn--small" type="button" data-action="save-result-image">${icon('save')}保存高清卡片</button>
+    </div>`;
+  }
+
+  function renderReportResultStage() {
+    if (!state.tarot && !state.yijing && !state.mbti) return '';
+    const model = buildSessionModel('all');
+    if (!model) return '';
+    state.shareModel = model;
+    return `<section class="gacha-stage no-print" aria-label="抽卡结果牌面">
+      <div class="gacha-stage__copy">
+        <span class="eyebrow">FINAL DRAW / 典藏抽卡结果</span>
+        <h2>这一次，你抽到了<em>${esc(model.rarity.tier)} · ${esc(model.rarity.label)}</em></h2>
+        <p>${esc(model.rarity.note)}</p>
+        ${renderSharePrivacyControl(model)}
+        ${resultActionsHTML()}
+        <button class="text-button text-button--muted mt-8" type="button" data-action="replay-fly-in">${icon('refresh')}重播 3D 飞入揭晓</button>
+      </div>
+      <div class="gacha-stage__card">${renderResultCard(model, { flyIn: true, interactive: true, showQuestion: state.shareIncludeQuestion })}</div>
+    </section>`;
+  }
+
+  function openResultCardModal(scope) {
+    const model = buildSessionModel(scope);
+    if (!model || (!model.tarot && !model.yijing && !model.mbti && !model.bazi)) {
+      showToast('请先完成抽牌、起卦或选择 MBTI。', 'error');
+      return;
+    }
+    state.shareModel = model;
+    openModal({
+      title: `抽卡牌面 · ${model.rarity.tier} ${model.rarity.label}`,
+      subtitle: model.rarity.note,
+      content: `<div class="gacha-modal">
+        ${renderResultCard(model, { animate: true, id: 'gacha-card-modal', showQuestion: state.shareIncludeQuestion })}
+        ${renderSharePrivacyControl(model)}
+      </div>`,
+      footer: resultActionsHTML(),
+      narrow: true
+    });
+  }
+
+  function renderSharePage() {
+    const { code, question } = Share ? Share.parseHash(location.hash) : { code: '', question: '' };
+    const payload = Share ? Share.decode(code) : null;
+    const model = payload ? Share.buildModel(payload, SHARE_DEPS, { question }) : null;
+    if (!model) {
+      return `<div class="view"><section class="panel panel--pad share-invalid">
+        <span class="eyebrow">SHARED DRAW</span>
+        <h1>这个分享链接无法识别</h1>
+        <p>链接可能被截断或参数不完整。你可以亲自抽一张属于自己的牌。</p>
+        <button class="btn btn--primary mt-16" type="button" data-nav="tarot">${icon('shuffle')}我也抽一张</button>
+      </section></div>`;
+    }
+    state.shareModel = model;
+    state.shareIncludeQuestion = Boolean(model.question);
+    return `<div class="view share-page">
+      <section class="gacha-stage gacha-stage--shared">
+        <div class="gacha-stage__copy">
+          <span class="eyebrow">A FRIEND'S DRAW / 好友分享的抽卡</span>
+          <h2>TA 抽到了<em>${esc(model.rarity.tier)} · ${esc(model.rarity.label)}</em></h2>
+          ${model.question ? `<p class="share-question-banner"><span>TA 的提问：</span>「${esc(model.question)}」</p>` : ''}
+          <p>${esc(model.rarity.note)}</p>
+          ${model.tarot ? `<div class="share-meanings">${model.tarot.cards.map((c) => `<p><strong>${esc(c.positionLabel)} · ${esc(c.card.name)}${esc(c.orientationLabel)}：</strong>${esc(c.meaning)}</p>`).join('')}</div>` : ''}
+          ${model.yijing ? `<p class="share-hex"><strong>${unicodeHex(model.yijing.primary.id)} ${esc(model.yijing.primary.fullName)}：</strong>${esc(model.yijing.primary.advice || model.yijing.primary.summary || '')}</p>` : ''}
+          ${model.mbti ? `<p class="share-hex"><strong>MBTI · ${esc(model.mbti.code)} ${esc(model.mbti.name)}：</strong>${esc(model.mbti.summary)}</p>` : ''}
+          <div class="gacha-actions">
+            <button class="btn btn--small btn--primary" type="button" data-nav="tarot">${icon('shuffle')}我也抽一张</button>
+            <button class="btn btn--small" type="button" data-action="save-result-image">${icon('save')}保存这张牌面</button>
+          </div>
+          <p class="gacha-stage__privacy">${icon('shield')}<span>此分享已自动剥离出生日期等私人信息，由你设备本地数据还原，仅作文化反思与体验。</span></p>
+        </div>
+        <div class="gacha-stage__card">${renderResultCard(model, { animate: true, interactive: true, sealed: !state.shareRevealed, showQuestion: Boolean(model.question) })}</div>
+      </section>
+    </div>`;
+  }
+
+  async function shareResultLink() {
+    const model = state.shareModel;
+    if (!model) return;
+    const url = shareUrlFor(model, state.shareIncludeQuestion);
+    const text = Share.buildShareText(model, state.shareIncludeQuestion);
+    if (navigator.share && /^https?:/.test(location.protocol)) {
+      try {
+        await navigator.share({ title: `玄境 25 · ${model.rarity.tier} ${model.title}`, text, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyResultLink();
+  }
+
+  async function copyResultLink() {
+    const model = state.shareModel;
+    if (!model) return;
+    const url = shareUrlFor(model, state.shareIncludeQuestion);
+    const text = Share.buildShareText(model, state.shareIncludeQuestion);
+    const ok = await copyText(`${text}\n${url}`);
+    if (location.protocol === 'file:') {
+      showToast(ok ? '链接已复制（可粘贴到新标签页验证预览；部署到公网域名或迁移小程序后即可发给微信好友）。' : '复制失败。', ok ? 'info' : 'error');
+    } else {
+      showToast(ok ? '分享链接已复制，发给好友即可直接看到牌面。' : '复制失败，请手动复制。', ok ? 'success' : 'error');
+    }
+  }
+
+  /* ---------- 零依赖 Canvas 高清牌面海报导出（兼容小程序 Canvas 2D 思路） ---------- */
+  const RARITY_COLORS = {
+    mythic: { a: '#ffe4a3', b: '#d49a3a', bg1: '#332410', bg2: '#090705' },
+    gold: { a: '#f0d49a', b: '#b88b41', bg1: '#282014', bg2: '#0b0907' },
+    purple: { a: '#cbb4f0', b: '#7d5fb5', bg1: '#1f1830', bg2: '#09070f' },
+    blue: { a: '#a9cfe0', b: '#4f87a3', bg1: '#132433', bg2: '#060c12' }
+  };
+  const TONE_COLORS = { ember: '#d88f6f', tide: '#7faebe', steel: '#a5bdcb', jade: '#8bb9a5', gold: '#d7bc89' };
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+    const chars = Array.from(String(text || ''));
+    let line = '';
+    let lines = 0;
+    for (let i = 0; i < chars.length; i += 1) {
+      const test = line + chars[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines += 1;
+        if (lines === maxLines) { ctx.fillText(`${line.slice(0, -1)}…`, x, y); return y; }
+        ctx.fillText(line, x, y);
+        line = chars[i];
+        y += lineHeight;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, y);
+    return y;
+  }
+
+  function drawCanvasSparkle(ctx, x, y, r, color, alpha = 0.85) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    const k = r * 0.24;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x + k, y - k, x + r, y);
+    ctx.quadraticCurveTo(x + k, y + k, x, y + r);
+    ctx.quadraticCurveTo(x - k, y + k, x - r, y);
+    ctx.quadraticCurveTo(x - k, y - k, x, y - r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMiniCard(ctx, c, x, y, w, h, rot) {
+    const pal = TarotArt ? TarotArt.getPalette(c.card) : { bg1: '#241838', bg2: '#0f0b1e', bg3: '#18142e', main: '#f3d28f', glow: '#fff0c4', sub: '#b48bff', sky: '#6ee7dc' };
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(0,0,0,0.62)';
+    ctx.shadowBlur = 32;
+    const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+    g.addColorStop(0, pal.bg1);
+    g.addColorStop(0.55, pal.bg2);
+    g.addColorStop(1, pal.bg3);
+    roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.065);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // 内部剪裁绘制动漫星穹光晕 + 法阵
+    ctx.save();
+    roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.065);
+    ctx.clip();
+
+    const aura = ctx.createRadialGradient(0, -h * 0.08, 4, 0, -h * 0.08, w * 0.65);
+    aura.addColorStop(0, `${pal.main}66`);
+    aura.addColorStop(0.55, `${pal.sub}26`);
+    aura.addColorStop(1, 'transparent');
+    ctx.fillStyle = aura;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+
+    // 动漫拱门金线
+    ctx.strokeStyle = pal.main;
+    ctx.globalAlpha = 0.4;
+    ctx.lineWidth = 1.4;
+    roundRect(ctx, -w / 2 + w * 0.06, -h / 2 + w * 0.06, w * 0.88, h - w * 0.12, w * 0.045);
+    ctx.stroke();
+
+    // 法阵圆环 + 动漫原型发光符号
+    ctx.save();
+    if (c.reversed) {
+      ctx.translate(0, -h * 0.07);
+      ctx.rotate(Math.PI);
+      ctx.translate(0, h * 0.07);
+    }
+    if (TarotArt) {
+      TarotArt.drawCanvasAnimeBackdrop(ctx, c.card, 0, -h * 0.07, w * 0.3);
+    }
+    drawCanvasSparkle(ctx, -w * 0.28, -h * 0.28, w * 0.04, pal.glow, 0.85);
+    drawCanvasSparkle(ctx, w * 0.27, -h * 0.22, w * 0.032, pal.sky, 0.8);
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = pal.glow;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `${Math.round(w * 0.25)}px serif`;
+    ctx.fillText(String(c.card.glyph || '玄'), 0, -h * 0.07);
+    ctx.restore();
+
+    // 底部柔和暗化渐变衬字
+    const vig = ctx.createLinearGradient(0, h * 0.12, 0, h / 2);
+    vig.addColorStop(0, 'transparent');
+    vig.addColorStop(1, 'rgba(7, 6, 16, 0.88)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(-w / 2, h * 0.12, w, h * 0.38);
+
+    // 彩虹斜向镭射微光
+    const sheen = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+    sheen.addColorStop(0, 'rgba(255,255,255,0)');
+    sheen.addColorStop(0.42, 'rgba(130, 236, 224, 0.14)');
+    sheen.addColorStop(0.55, 'rgba(255, 226, 152, 0.18)');
+    sheen.addColorStop(0.7, 'rgba(198, 152, 255, 0.14)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.restore();
+
+    // 外边框高光
+    roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.065);
+    ctx.strokeStyle = pal.main;
+    ctx.globalAlpha = 0.82;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // 罗马数字 + 牌名
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = pal.glow;
+    ctx.font = `bold ${Math.round(w * 0.075)}px serif`;
+    ctx.fillText(String(c.card.roman || ''), 0, -h / 2 + w * 0.12);
+    ctx.fillStyle = '#f8f1e2';
+    ctx.font = `bold ${Math.round(w * 0.1)}px serif`;
+    ctx.fillText(c.card.name, 0, h / 2 - w * 0.2);
+    ctx.fillStyle = pal.sky;
+    ctx.font = `${Math.round(w * 0.068)}px sans-serif`;
+    ctx.fillText(`${c.positionLabel} · ${c.orientationLabel}`, 0, h / 2 - w * 0.09);
+    ctx.restore();
+  }
+
+  function renderResultCanvas(model, includeQuestion = false) {
+    const W = 900, H = 1360, P = 46;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const mainCard = model.tarot ? model.tarot.main.card : null;
+    const pal = TarotArt ? TarotArt.getPalette(mainCard) : { bg1: '#281b3b', bg2: '#0f0b20', bg3: '#181432', main: '#f3d28f', glow: '#fff0c4', sub: '#b48bff', sky: '#6ee7dc' };
+    const serif = '"Songti SC","STSong","SimSun","Noto Serif SC","Noto Serif CJK SC",serif';
+    const sans = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+    const editionLabel = model.rarity.key === 'mythic' ? '太虚幻彩典藏' : (model.rarity.key === 'gold' ? '鎏金星穹典藏' : (model.rarity.key === 'purple' ? '紫微流光珍藏' : '沧溟星辉珍藏'));
+
+    // 1. 全幅一体式星穹深紫底（零白边黑框割裂感！）
+    roundRect(ctx, 0, 0, W, H, 52);
+    ctx.save();
+    ctx.clip();
+
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, pal.bg1);
+    bg.addColorStop(0.45, pal.bg2);
+    bg.addColorStop(0.78, '#151231');
+    bg.addColorStop(1, pal.bg3);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. 极光星云漫反射（紫金 + 青碧动漫极光）
+    const neb1 = ctx.createRadialGradient(W * 0.22, H * 0.18, 20, W * 0.22, H * 0.18, 520);
+    neb1.addColorStop(0, `${pal.sky}44`);
+    neb1.addColorStop(1, 'transparent');
+    ctx.fillStyle = neb1;
+    ctx.fillRect(0, 0, W, H);
+
+    const neb2 = ctx.createRadialGradient(W * 0.8, H * 0.34, 20, W * 0.8, H * 0.34, 520);
+    neb2.addColorStop(0, `${pal.sub}48`);
+    neb2.addColorStop(1, 'transparent');
+    ctx.fillStyle = neb2;
+    ctx.fillRect(0, 0, W, H);
+
+    const neb3 = ctx.createRadialGradient(W * 0.5, H * 0.86, 30, W * 0.5, H * 0.86, 540);
+    neb3.addColorStop(0, `${pal.main}38`);
+    neb3.addColorStop(1, 'transparent');
+    ctx.fillStyle = neb3;
+    ctx.fillRect(0, 0, W, H);
+
+    // 3. 大背景动漫魔法阵 + 满天星芒
+    if (TarotArt) {
+      TarotArt.drawCanvasAnimeBackdrop(ctx, mainCard, W / 2, 430, 310);
+    }
+    let seed = Number(model.serial) + 29;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    for (let i = 0; i < 85; i += 1) {
+      ctx.fillStyle = i % 3 === 0 ? pal.glow : '#ffffff';
+      ctx.globalAlpha = 0.25 + rnd() * 0.65;
+      ctx.beginPath();
+      ctx.arc(rnd() * W, rnd() * H, rnd() * 1.9 + 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    drawCanvasSparkle(ctx, 118, 175, 16, pal.glow, 0.9);
+    drawCanvasSparkle(ctx, 786, 210, 14, pal.sky, 0.85);
+    drawCanvasSparkle(ctx, 96, 635, 11, pal.sub, 0.8);
+    drawCanvasSparkle(ctx, 804, 610, 13, pal.glow, 0.85);
+
+    // 4. 顶栏（阶位金章 + 星级 + 编号）
+    ctx.textBaseline = 'middle';
+    roundRect(ctx, P, 48, 290, 48, 24);
+    ctx.fillStyle = 'rgba(14, 11, 30, 0.58)';
+    ctx.fill();
+    ctx.strokeStyle = `${pal.main}99`;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    if (TarotArt) {
+      TarotArt.drawBrandLogoCanvas(ctx, P + 12, 54, 34, pal.glow, 2.2);
+    }
+    ctx.fillStyle = pal.glow;
+    ctx.font = `bold 24px ${sans}`;
+    ctx.fillText(model.rarity.tier, P + 50, 72);
+    ctx.fillStyle = 'rgba(248, 240, 224, 0.86)';
+    ctx.font = `bold 19px ${sans}`;
+    ctx.fillText('XUANJING XXV', P + 114, 73);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.main;
+    ctx.font = `24px ${sans}`;
+    ctx.fillText('★'.repeat(model.rarity.stars), W / 2 + 120, 72);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(248, 240, 224, 0.72)';
+    ctx.font = `bold 24px ${sans}`;
+    ctx.fillText(`No.${model.serial.slice(-3)}`, W - P - 6, 72);
+
+    // 可选提问胶囊
+    let artShift = 0;
+    if (includeQuestion && model.question) {
+      roundRect(ctx, P + 40, 116, W - (P + 40) * 2, 54, 27);
+      ctx.fillStyle = 'rgba(10, 8, 24, 0.62)';
+      ctx.fill();
+      ctx.strokeStyle = `${pal.sky}66`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f8f0e2';
+      ctx.font = `24px ${sans}`;
+      wrapText(ctx, `问 · ${model.question}`, W / 2, 143, W - 180, 30, 1);
+      artShift = 38;
+    }
+
+    // 5. 主视觉扇形动漫塔罗 / 卦象 / MBTI（直接悬浮在星穹极光中，无黑框割裂！）
+    const t = model.tarot;
+    if (t) {
+      if (t.cards.length === 3) {
+        drawMiniCard(ctx, t.cards[0], 78, 214 + artShift, 244, 390, -0.14);
+        drawMiniCard(ctx, t.cards[2], W - 322, 214 + artShift, 244, 390, 0.14);
+        drawMiniCard(ctx, t.cards[1], W / 2 - 150, 162 + artShift, 300, 480, 0);
+      } else {
+        drawMiniCard(ctx, t.main, W / 2 - 166, 152 + artShift, 332, 518, 0);
+      }
+    } else if (model.yijing) {
+      ctx.textAlign = 'center'; ctx.fillStyle = pal.glow; ctx.font = `260px ${serif}`;
+      ctx.fillText(unicodeHex(model.yijing.primary.id), W / 2, 420 + artShift);
+    } else if (model.mbti) {
+      ctx.textAlign = 'center'; ctx.fillStyle = pal.glow; ctx.font = `200px ${serif}`;
+      ctx.fillText(model.mbti.glyph, W / 2, 390 + artShift);
+      ctx.font = `bold 44px ${sans}`;
+      ctx.fillText(model.mbti.code, W / 2, 530 + artShift);
+    } else if (model.bazi) {
+      ctx.textAlign = 'center'; ctx.fillStyle = pal.glow; ctx.font = `200px ${serif}`;
+      ctx.fillText(model.bazi.stem, W / 2, 390 + artShift);
+      ctx.font = `36px ${serif}`;
+      ctx.fillText(`${model.bazi.element}日主`, W / 2, 530 + artShift);
+    }
+
+    // 6. 下半部半透明琉璃星穹铭牌（无缝融于整体画面，紧凑无空洞！）
+    const plateX = P, plateY = 736 + Math.min(artShift, 24), plateW = W - P * 2, plateH = H - plateY - 40;
+    roundRect(ctx, plateX, plateY, plateW, plateH, 34);
+    const plateBg = ctx.createLinearGradient(plateX, plateY, plateX + plateW, plateY + plateH);
+    plateBg.addColorStop(0, 'rgba(26, 20, 50, 0.78)');
+    plateBg.addColorStop(0.55, 'rgba(15, 13, 34, 0.86)');
+    plateBg.addColorStop(1, 'rgba(24, 20, 48, 0.84)');
+    ctx.fillStyle = plateBg;
+    ctx.fill();
+    ctx.strokeStyle = `${pal.main}66`;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // 铭牌顶部流光装饰线
+    const lineG = ctx.createLinearGradient(plateX + 40, plateY, plateX + plateW - 40, plateY);
+    lineG.addColorStop(0, 'transparent');
+    lineG.addColorStop(0.3, pal.sky);
+    lineG.addColorStop(0.5, pal.glow);
+    lineG.addColorStop(0.7, pal.sub);
+    lineG.addColorStop(1, 'transparent');
+    ctx.fillStyle = lineG;
+    ctx.fillRect(plateX + 60, plateY, plateW - 120, 3);
+
+    let y = plateY + 54;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.sky;
+    ctx.font = `bold 21px ${sans}`;
+    ctx.fillText((model.subtitleEn || 'SYMBOLIC MIRROR').toUpperCase(), plateX + 36, y);
+
+    y += 58;
+    ctx.fillStyle = '#fff5e0';
+    ctx.font = `bold 60px ${serif}`;
+    ctx.fillText(model.title, plateX + 34, y);
+
+    // 右侧发光阶位印章
+    ctx.textAlign = 'right';
+    ctx.fillStyle = pal.main;
+    ctx.font = `bold 28px ${serif}`;
+    ctx.fillText(model.rarity.label, plateX + plateW - 36, y + 4);
+
+    // 诗意箴言
+    y += 64;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(246, 238, 224, 0.9)';
+    ctx.font = `27px ${serif}`;
+    y = wrapText(ctx, `「${model.oracle}」`, plateX + 36, y, plateW - 72, 42, 2);
+
+    // 关键词琉璃胶囊
+    const keys = t ? t.main.keywords : (model.mbti ? model.mbti.keywords : []);
+    if (keys.length) {
+      y += 58;
+      ctx.font = `22px ${sans}`;
+      let kx = plateX + 36;
+      keys.forEach((k) => {
+        const label = `✦ ${k}`;
+        const kw = ctx.measureText(label).width + 32;
+        roundRect(ctx, kx, y - 20, kw, 40, 20);
+        ctx.fillStyle = `${pal.main}22`;
+        ctx.fill();
+        ctx.strokeStyle = `${pal.main}66`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = pal.glow;
+        ctx.fillText(label, kx + 16, y + 1);
+        kx += kw + 14;
+      });
+    }
+
+    // 多镜合参栏（紧凑卡片格）
+    const mirrors = [];
+    if (t) mirrors.push(['塔罗', t.cards.length === 3 ? t.cards.map((c) => c.card.name).join('·') : t.main.card.name]);
+    if (model.yijing) mirrors.push(['周易', `${model.yijing.primary.fullName}`]);
+    if (model.mbti) mirrors.push(['MBTI', model.mbti.code]);
+    if (model.bazi) mirrors.push(['日主', `${model.bazi.stem}${model.bazi.element}`]);
+    if (mirrors.length) {
+      const mY = plateY + plateH - 168;
+      roundRect(ctx, plateX + 32, mY, plateW - 64, 82, 16);
+      ctx.fillStyle = 'rgba(8, 7, 20, 0.48)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      const cw = (plateW - 80) / mirrors.length;
+      ctx.textAlign = 'center';
+      mirrors.forEach(([k, v], i) => {
+        const cx = plateX + 40 + cw * i + cw / 2;
+        ctx.fillStyle = 'rgba(202, 196, 224, 0.65)';
+        ctx.font = `19px ${sans}`;
+        ctx.fillText(k, cx, mY + 26);
+        ctx.fillStyle = '#fff3db';
+        ctx.font = `bold 24px ${serif}`;
+        let label = v;
+        while (ctx.measureText(label).width > cw - 12 && label.length > 2) label = label.slice(0, -1);
+        ctx.fillText(label === v ? v : `${label}…`, cx, mY + 58);
+      });
+    }
+
+    // 铭牌底部典藏编号
+    const footY = plateY + plateH - 42;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(plateX + 32, footY - 28); ctx.lineTo(plateX + plateW - 32, footY - 28); ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.main;
+    ctx.font = `bold 21px ${sans}`;
+    ctx.fillText(`No. XXV-${model.serial}`, plateX + 34, footY);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(220, 214, 240, 0.58)';
+    ctx.font = `20px ${sans}`;
+    ctx.fillText(formatCardDate(model.at), W / 2, footY);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = pal.sky;
+    ctx.font = `21px ${serif}`;
+    ctx.fillText(`· ${editionLabel}`, plateX + plateW - 34, footY);
+
+    // 7. 全幅幻彩镭射彩虹斜光带（把整张卡融为一体！）
+    const prism = ctx.createLinearGradient(0, 0, W, H);
+    prism.addColorStop(0, 'rgba(110, 231, 220, 0.14)');
+    prism.addColorStop(0.28, 'rgba(255, 166, 218, 0.08)');
+    prism.addColorStop(0.52, 'rgba(255, 232, 162, 0.14)');
+    prism.addColorStop(0.76, 'rgba(176, 138, 255, 0.12)');
+    prism.addColorStop(1, 'rgba(110, 231, 220, 0.16)');
+    ctx.fillStyle = prism;
+    ctx.fillRect(0, 0, W, H);
+
+    // 8. 实体金属全息双重包边
+    ctx.restore();
+    roundRect(ctx, 5, 5, W - 10, H - 10, 50);
+    const rim = ctx.createLinearGradient(0, 0, W, H);
+    rim.addColorStop(0, pal.sky);
+    rim.addColorStop(0.35, pal.glow);
+    rim.addColorStop(0.68, pal.sub);
+    rim.addColorStop(1, pal.main);
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+
+    roundRect(ctx, 16, 16, W - 32, H - 32, 42);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    return canvas;
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise((resolve) => {
+      if (canvas.toBlob) {
+        canvas.toBlob((blob) => resolve(blob), 'image/png');
+      } else {
+        resolve(null);
+      }
+    });
+  }
+
+  /**
+   * 直接分享镭射卡片：
+   * 1. 手机/支持系统文件分享的浏览器：直接唤起系统分享面板发送真实 PNG 卡片；
+   * 2. 桌面浏览器：优先将 PNG 卡片直接写入剪贴板（微信里直接 Ctrl+V 发送），并弹出预览/下载弹窗。
+   */
+  async function shareCardDirect() {
+    const model = state.shareModel;
+    if (!model) return;
+    const canvas = renderResultCanvas(model, state.shareIncludeQuestion);
+    const filename = `xuanjing25-holo-${model.rarity.tier.toLowerCase()}-${model.serial}.png`;
+    const shareText = Share.buildShareText(model, state.shareIncludeQuestion);
+    const shareUrl = shareUrlFor(model, state.shareIncludeQuestion);
+
+    try {
+      const blob = await canvasToBlob(canvas);
+      if (blob) {
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `玄境 25 · ${model.rarity.tier} ${model.title}`,
+            text: shareText
+          });
+          showToast('已唤起系统卡片分享。');
+          return;
+        }
+        // 桌面端尝试直接复制 PNG 卡片图片到剪贴板，方便直接粘贴到微信聊天
+        if (navigator.clipboard && window.ClipboardItem && /^https?:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.href)) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('镭射卡片图片已复制到剪贴板，可直接粘贴到微信发给好友！');
+          } catch (_) { /* 降级到预览弹窗 */ }
+        }
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+
+    // 兜底打开高清卡片分享弹窗（含长按保存 + 下载 PNG + 一键复制链接）
+    let dataUrl = '';
+    try { dataUrl = canvas.toDataURL('image/png'); } catch (_) {}
+    if (!dataUrl) {
+      await shareResultLink();
+      return;
+    }
+    openModal({
+      title: `直接分享镭射卡片 · ${model.rarity.tier}`,
+      subtitle: '手机长按卡片即可转发微信；电脑点击下载或复制链接',
+      content: `<div class="gacha-image-preview"><img src="${dataUrl}" alt="镭射卡片：${esc(model.title)}"></div>
+        <p class="share-privacy-box__preview mt-8" style="text-align:center">${esc(shareText)}</p>`,
+      footer: `<button class="btn btn--small" type="button" data-action="copy-result-link">${icon('copy')}复制分享链接</button><a class="btn btn--small btn--primary" href="${dataUrl}" download="${esc(filename)}">${icon('save')}下载镭射卡片</a>`,
+      narrow: true
+    });
+  }
+
+  function saveResultImage() {
+    const model = state.shareModel;
+    if (!model) return;
+    let dataUrl = '';
+    try { dataUrl = renderResultCanvas(model, state.shareIncludeQuestion).toDataURL('image/png'); } catch (err) { console.error(err); }
+    if (!dataUrl) { showToast('牌面图片生成失败。', 'error'); return; }
+    const filename = `xuanjing25-${model.rarity.tier.toLowerCase()}-${model.serial}.png`;
+    openModal({
+      title: '保存抽卡牌面海报',
+      subtitle: '手机 / 微信内长按图片即可保存发送；电脑点击下载',
+      content: `<div class="gacha-image-preview"><img src="${dataUrl}" alt="抽卡牌面：${esc(model.title)}"></div>`,
+      footer: `<button class="btn btn--small btn--quiet" type="button" data-modal-close>关闭</button><a class="btn btn--small btn--primary" href="${dataUrl}" download="${esc(filename)}">${icon('save')}下载 PNG</a>`,
+      narrow: true
+    });
+  }
+
+  /* ---------------------------------------------------------------------
      Report
      --------------------------------------------------------------------- */
   function reportDefaults() {
@@ -1034,6 +1920,12 @@
         ready: Boolean(state.tarot), sample: state.tarotSample,
         summary: state.tarot ? `${state.tarot.spreadLabel} · ${state.tarot.cards.map((c) => c.name).join(' / ')}` : '尚未抽牌',
         nav: 'tarot'
+      },
+      {
+        key: 'mbti', label: 'MBTI 人格（可选）', icon: 'mbti', optional: true,
+        ready: Boolean(state.mbti), sample: state.mbtiSample,
+        summary: state.mbti ? `${state.mbti.code} · ${state.mbti.name}（${state.mbti.groupName}）` : '未选择（选填，将融入抽卡牌面）',
+        nav: 'mbti'
       }
     ];
   }
@@ -1046,7 +1938,8 @@
     const defaults = reportDefaults();
     const prefs = Memory.getAuthorized();
     const status = sourceStatus();
-    const allReady = status.every((s) => s.ready);
+    const requiredStatus = status.filter((s) => !s.optional);
+    const allReady = requiredStatus.every((s) => s.ready);
     return `<div class="view">
       ${pageHead({
         index: '05',
@@ -1073,7 +1966,7 @@
               </div>
             </div>
 
-            <div class="section-label"><span class="section-label__num">三体系素材 / SOURCES</span><span class="tiny-caps">${status.filter((s) => s.ready).length} / 3 READY</span></div>
+            <div class="section-label"><span class="section-label__num">多镜素材 / SOURCES</span><span class="tiny-caps">${requiredStatus.filter((s) => s.ready).length} / 3 必选 · MBTI 可选</span></div>
             <div class="source-stack">
               ${status.map((s) => `<div class="source-row ${s.ready ? 'is-ready' : ''}">
                 <span class="source-row__icon">${s.ready ? icon('check') : icon(s.icon)}</span>
@@ -1116,7 +2009,7 @@
           <div class="compose-orbit">
             <span class="compose-orbit__ring"></span><span class="compose-orbit__ring"></span><span class="compose-orbit__ring"></span>
             <span class="compose-orbit__center">合</span>
-            ${status.map((s, i) => `<span class="compose-node compose-node--${i + 1} ${s.ready ? 'is-ready' : ''}">${icon(s.icon)}<span>${s.key === 'bazi' ? '八字' : s.key === 'yijing' ? '周易' : '塔罗'}</span></span>`).join('')}
+            ${requiredStatus.map((s, i) => `<span class="compose-node compose-node--${i + 1} ${s.ready ? 'is-ready' : ''}">${icon(s.icon)}<span>${s.key === 'bazi' ? '八字' : s.key === 'yijing' ? '周易' : '塔罗'}</span></span>`).join('')}
           </div>
           <p class="compose-panel__caption">报告将包含：八字文化视角、周易文化视角、塔罗象征视角、三种体系的异同、综合反思与可执行建议。<strong style="color:var(--paper)">不是预测，而是并置阅读。</strong></p>
           <div class="compose-panel__engine">
@@ -1144,6 +2037,7 @@
         </div>
       </div>
       <div class="report-generated-note no-print" style="max-width:1080px;margin:0 auto 14px;color:var(--muted-2);font-size:9px;line-height:1.8">${icon('info')} 卷首日期 ${dt.full} · 引擎 ${esc(report.engineLabel || '本地模拟 AI')} · 此版本不连接外部服务</div>
+      ${renderReportResultStage()}
       ${renderReportDocument(report)}
     </div>`;
   }
@@ -1738,6 +2632,10 @@
     state.bazi = bazi;
     state.yijing = yijing;
     state.tarot = tarot;
+    if (!state.mbti && MBTI) {
+      state.mbti = MBTI.getByCode('INFJ');
+      state.mbtiSample = true;
+    }
     state.baziSample = true;
     state.yijingSample = true;
     state.tarotSample = true;
@@ -1757,7 +2655,7 @@
     const length = String(data.get('length') || 'standard');
     state.reportDraft = { question, style, length };
     const errors = document.getElementById('report-errors');
-    const status = sourceStatus();
+    const status = sourceStatus().filter((s) => !s.optional);
     if (question.length < 4) {
       if (errors) { errors.textContent = '请先写下至少 4 个字的问题，让三种视角有可回应的入口。'; errors.classList.add('is-visible'); }
       showToast('问题太短了，再写下一点。', 'error');
@@ -1901,9 +2799,11 @@
       else if (route === 'bazi') app.innerHTML = renderBazi();
       else if (route === 'yijing') app.innerHTML = renderYijing();
       else if (route === 'tarot') app.innerHTML = renderTarot();
+      else if (route === 'mbti') app.innerHTML = renderMbti();
       else if (route === 'report') app.innerHTML = renderReportPage();
       else if (route === 'memory') app.innerHTML = renderMemory();
       else if (route === 'history') app.innerHTML = renderHistory();
+      else if (route === 'share') app.innerHTML = renderSharePage();
     } catch (err) {
       console.error(err);
       app.innerHTML = `<div class="panel panel--pad"><h1>页面渲染遇到问题</h1><p>请查看浏览器控制台，或返回首页重试。</p><button class="btn btn--primary mt-16" type="button" data-nav="home">返回首页</button></div>`;
@@ -1997,6 +2897,28 @@
       return;
     }
 
+    const mbtiTarget = event.target.closest('[data-mbti-code]');
+    if (mbtiTarget && MBTI) {
+      state.mbti = MBTI.getByCode(mbtiTarget.dataset.mbtiCode);
+      state.mbtiSample = false;
+      renderCurrent({ preserveScroll: true });
+      showToast(`已选定人格镜像：${state.mbti.code} · ${state.mbti.name}`);
+      return;
+    }
+
+    const quizTarget = event.target.closest('[data-quiz-dim]');
+    if (quizTarget && MBTI) {
+      state.mbtiQuiz[quizTarget.dataset.quizDim] = quizTarget.dataset.quizVal;
+      const derived = MBTI.fromQuiz(state.mbtiQuiz);
+      if (derived) {
+        state.mbti = derived;
+        state.mbtiSample = false;
+        showToast(`直觉快测完成：你的倾向更接近 ${derived.code} · ${derived.name}`);
+      }
+      renderCurrent({ preserveScroll: true });
+      return;
+    }
+
     const cardTarget = event.target.closest('[data-card-id]');
     if (cardTarget) {
       openTarotModal(cardTarget.dataset.cardId, cardTarget.dataset.orientation || 'upright');
@@ -2024,8 +2946,47 @@
       case 'open-sources': openSourcesModal(); break;
       case 'open-about': openAboutModal(); break;
       case 'bazi-sample': useSampleBazi(); break;
+      case 'import-bazi-report':
+        if (!state.bazi) {
+          showToast('请先生成生辰八字排盘。', 'error');
+        } else {
+          navigate('report');
+          showToast(`已将「${state.bazi.dayMaster.stem}${state.bazi.dayMaster.element}日主」导入融合报告工作台。`);
+        }
+        break;
       case 'cast-yijing': handleCastYijing(); break;
       case 'draw-tarot': handleDrawTarot(); break;
+      case 'clear-mbti':
+        state.mbti = null;
+        state.mbtiSample = false;
+        state.mbtiQuiz = { EI: '', SN: '', TF: '', JP: '' };
+        renderCurrent({ preserveScroll: true });
+        showToast('已清除 MBTI 选择。', 'info');
+        break;
+      case 'open-result-card': openResultCardModal(actionEl.dataset.scope || 'all'); break;
+      case 'unseal-result-card': {
+        state.shareRevealed = true;
+        const shell = actionEl.closest('[data-gacha-shell]');
+        if (shell) {
+          shell.classList.remove('is-sealed');
+          shell.classList.add('is-opened');
+          actionEl.remove();
+        }
+        break;
+      }
+      case 'share-card-direct': shareCardDirect(); break;
+      case 'replay-fly-in': {
+        const card = document.getElementById('gacha-card');
+        if (card) {
+          card.classList.remove('is-fly-in');
+          void card.offsetWidth;
+          card.classList.add('is-fly-in');
+        }
+        break;
+      }
+      case 'share-result': shareResultLink(); break;
+      case 'copy-result-link': copyResultLink(); break;
+      case 'save-result-image': saveResultImage(); break;
       case 'load-sample-sources': loadSampleSources(); break;
       case 'save-report': openSaveReportModal(); break;
       case 'confirm-save-report': saveCurrentReport(); break;
@@ -2082,6 +3043,21 @@
     }
   });
 
+  document.addEventListener('change', (event) => {
+    if (event.target.matches('[data-action="toggle-share-question"]')) {
+      state.shareIncludeQuestion = Boolean(event.target.checked);
+      const modalOpen = !modalRoot.hidden && document.getElementById('gacha-card-modal');
+      if (modalOpen && state.shareModel) {
+        const box = modalRoot.querySelector('.gacha-modal');
+        if (box) {
+          box.innerHTML = `${renderResultCard(state.shareModel, { animate: false, id: 'gacha-card-modal', showQuestion: state.shareIncludeQuestion })}${renderSharePrivacyControl(state.shareModel)}`;
+        }
+      } else {
+        renderCurrent({ preserveScroll: true });
+      }
+    }
+  });
+
   document.addEventListener('submit', (event) => {
     if (event.target.id === 'bazi-form') { handleBaziSubmit(event); return; }
     if (event.target.id === 'report-form') { handleReportSubmit(event); return; }
@@ -2133,6 +3109,7 @@
   });
   window.addEventListener('hashchange', () => {
     state.route = parseRoute();
+    if (state.route === 'share') state.shareRevealed = false;
     closeDrawer();
     closeModal(false);
     renderRoute({ preserveScroll: false });
