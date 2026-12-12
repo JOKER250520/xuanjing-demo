@@ -3153,3 +3153,39 @@ main {
     gap: 10px;
   }
 }
+
+/* Modal close pill & collapsible tarot deck bar */
+.modal__close {
+  width: auto;
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  border: 1px solid rgba(215, 188, 137, 0.34);
+  border-radius: 999px;
+  background: rgba(215, 188, 137, 0.08);
+  color: var(--paper);
+  font-size: 12px;
+  cursor: pointer;
+}
+.modal__close:hover {
+  color: var(--gold);
+  border-color: rgba(215, 188, 137, 0.65);
+  background: rgba(215, 188, 137, 0.16);
+}
+.tarot-deck-collapsed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: rgba(8, 15, 25, 0.45);
+  color: var(--muted);
+  font-size: 12.5px;
+}

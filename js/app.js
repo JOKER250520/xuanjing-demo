@@ -66,6 +66,8 @@
     tarotSample: false,
     tarotSpread: 'three',
     tarotTab: 'draw',
+    tarotQuestion: '',
+    tarotDeckOpen: true,
     tarotDeckOrder: [],
     tarotPicked: [],
     tarotFilter: 'all',
@@ -238,7 +240,7 @@
     modalRoot.innerHTML = `<div class="modal ${wide ? 'modal--wide' : ''} ${narrow ? 'modal--narrow' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="modal__head">
         <div><h2>${esc(title)}</h2>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</div>
-        ${dismissible ? `<button class="modal__close" type="button" data-modal-close aria-label="关闭弹窗">${icon('close')}</button>` : ''}
+        ${dismissible ? `<button class="modal__close" type="button" data-modal-close aria-label="收起弹窗">${icon('close')}<span>收起</span></button>` : ''}
       </div>
       <div class="modal__body ${flush ? 'modal__body--flush' : ''}">${content}</div>
       ${footer ? `<div class="modal__foot">${footer}</div>` : ''}
@@ -829,9 +831,10 @@
 
   function renderCastResult() {
     if (state.yijingDrawing) {
+      const isLot = state.yijingMode !== 'coin';
       return `<section class="panel cast-result-panel" aria-live="polite">
-        <span class="tiny-caps">CASTING / 六爻落定</span>
-        <div class="cast-empty"><div class="generating-sigil" style="margin:0 0 18px">易</div><h3>让铜钱落定</h3><p>六次投掷正在形成一卦。请保持呼吸，不必急着解释结果。</p></div>
+        <span class="tiny-caps">${isLot ? 'DRAWING / 灵签解卦' : 'CASTING / 六爻落定'}</span>
+        <div class="cast-empty"><div class="generating-sigil" style="margin:0 0 18px">易</div><h3>${isLot ? '正在展开所选灵签' : '让铜钱落定'}</h3><p>${isLot ? '正在根据你点选的灵签生成本卦、动爻与变卦。' : '六次投掷正在形成一卦。请保持呼吸，不必急着解释结果。'}</p></div>
       </section>`;
     }
     if (!state.yijing) {
@@ -859,7 +862,7 @@
         <button class="btn btn--small" type="button" data-action="open-result-card" data-scope="yijing">${icon('sparkle')}生成镭射卡片</button>
         <button class="btn btn--small" type="button" data-hex-id="${y.primary.id}">完整卦辞</button>
         <button class="btn btn--small" type="button" data-nav="report">融合报告 ${icon('arrow')}</button>
-        <button class="btn btn--small btn--quiet" type="button" data-action="cast-yijing">${icon('refresh')}再起一卦</button>
+        <button class="btn btn--small btn--quiet" type="button" data-action="${state.yijingMode !== 'coin' ? 'shake-lots' : 'cast-yijing'}">${icon('refresh')}${state.yijingMode !== 'coin' ? '重摇签筒' : '再起一卦'}</button>
       </div>
     </section>`;
   }
@@ -917,7 +920,7 @@
       subtitle: '经典文本参考 + 项目现代文化阐释',
       content,
       wide: true,
-      footer: `<button class="btn btn--small btn--quiet" type="button" data-modal-close>关闭</button><button class="btn btn--small btn--primary" type="button" data-nav="report">带入融合报告</button>`,
+      footer: `<button class="btn btn--small btn--quiet" type="button" data-modal-close>收起</button>${state.yijing ? `<button class="btn btn--small btn--primary" type="button" data-nav="report">前往融合报告</button>` : ''}`,
       onMount: (root) => {
         const nav = root.querySelector('[data-nav="report"]');
         if (nav) nav.addEventListener('click', () => closeModal(false));
@@ -968,6 +971,7 @@
       spreadLabel: spread.label,
       spreadDescription: spread.description,
       drawnAt: new Date().toISOString(),
+      question: state.tarotQuestion.trim().slice(0, 160),
       cards,
       majorCount: cards.filter((c) => c.arcana === 'major').length,
       suitCounts: cards.reduce((acc, c) => {
@@ -1014,10 +1018,15 @@
               <button class="spread-option ${state.tarotSpread === 'three' ? 'is-active' : ''}" type="button" data-spread="three" aria-pressed="${state.tarotSpread === 'three'}">三张牌阵 (3张)</button>
             </div>
             <div class="tarot-picker-btns">
+              <button class="btn btn--small" type="button" data-action="toggle-tarot-deck">${icon('tarot')}${state.tarotDeckOpen ? '收起牌背' : '展开 78 张牌背'}</button>
               <button class="btn btn--small" type="button" data-action="shuffle-tarot-deck">${icon('shuffle')}洗牌重排</button>
               <button class="btn btn--small btn--quiet" type="button" data-action="draw-tarot">${icon('sparkle')}帮我随机选</button>
             </div>
           </div>
+        </div>
+
+        <div class="cast-question mt-12">
+          <input id="tarot-question-input" type="text" maxlength="160" placeholder="可选：在抽牌前写下你想问的问题（仅本次会话，会带入专属报告与分享）" value="${esc(state.tarotQuestion)}" aria-label="塔罗抽牌前的问题">
         </div>
 
         <div class="tarot-slots" aria-label="已选牌位">
@@ -1031,7 +1040,7 @@
           }).join('')}
         </div>
 
-        <div class="tarot-78-deck ${state.tarotDrawing ? 'is-shuffling' : ''}" role="group" aria-label="78张可自选塔罗牌背">
+        ${state.tarotDeckOpen ? `<div class="tarot-78-deck ${state.tarotDrawing ? 'is-shuffling' : ''}" role="group" aria-label="78张可自选塔罗牌背">
           ${deck.map((cardId, idx) => {
             const pickIndex = picked.indexOf(cardId);
             const isPicked = pickIndex >= 0;
@@ -1040,7 +1049,10 @@
               <span class="deck-pick-card__sigil">${isPicked ? `✓${pickIndex + 1}` : '玄'}</span>
             </button>`;
           }).join('')}
-        </div>
+        </div>` : `<div class="tarot-deck-collapsed">
+          <span>78 张牌背已收起，方便专注阅读下方牌阵结果。</span>
+          <button class="text-button" type="button" data-action="toggle-tarot-deck">展开牌背重选 ${icon('arrow')}</button>
+        </div>`}
       </section>
 
       ${state.tarot ? `<section class="panel draw-stage-panel mt-16" aria-live="polite">${renderDrawResult()}</section>` : ''}` : `<section class="tarot-gallery-section" aria-labelledby="tarot-gallery-heading">
@@ -1058,11 +1070,13 @@
 
   function renderDrawResult() {
     const t = state.tarot;
+    const activeQ = state.tarotQuestion.trim() || t.question || '';
     return `<div class="draw-result">
       <div class="draw-result-head">
         <h3>${esc(t.spreadLabel)} · 已落定</h3>
         <span class="badge badge--live">${esc(t.cards.map((c) => c.orientationLabel).join(' / '))}</span>
       </div>
+      ${activeQ ? `<p class="share-question-banner"><span>所问：</span>「${esc(activeQ)}」</p>` : ''}
       <div class="cards-row ${t.spread === 'single' ? 'cards-row--single' : 'cards-row--three'}">
         ${t.cards.map((c, index) => `<div class="draw-card is-dealt ${state.tarotRevealing ? '' : 'is-revealed'}" style="--delay:${index * 0.12}s" data-card-id="${c.cardId}" data-orientation="${c.orientation}" role="button" tabindex="0" aria-label="查看 ${esc(c.name)} ${esc(c.orientationLabel)} 牌义">
           <div class="draw-card__inner">
@@ -1156,7 +1170,7 @@
       subtitle: '象征不是判决，逆位也不是坏牌',
       content,
       wide: true,
-      footer: `<button class="btn btn--small btn--quiet" type="button" data-modal-close>关闭</button><button class="btn btn--small btn--primary" type="button" data-nav="report">带入融合报告</button>`,
+      footer: `<button class="btn btn--small btn--quiet" type="button" data-modal-close>收起</button>${state.tarot ? `<button class="btn btn--small btn--primary" type="button" data-nav="report">前往融合报告</button>` : ''}`,
       onMount: (root) => {
         const nav = root.querySelector('[data-nav="report"]');
         if (nav) nav.addEventListener('click', () => closeModal(false));
@@ -1365,7 +1379,7 @@
         ${renderResultCard(model, { flyIn: true, id: 'gacha-card-modal', showQuestion: Boolean(item.question), showRelation: Boolean(item.relationLabel) })}
         ${renderSharePrivacyControl(model)}
       </div>`,
-      footer: resultActionsHTML(),
+      footer: resultActionsHTML({ inVault: true, showClose: true }),
       narrow: true
     });
   }
@@ -1459,15 +1473,18 @@
      --------------------------------------------------------------------- */
   const SHARE_DEPS = { Tarot, Yijing, Bazi, MBTI, AstroDice };
 
-  function currentQuestionText() {
-    return Share.sanitizeQuestion(
-      (state.report && state.report.question) ||
-      state.reportDraft.question ||
-      state.yijingQuestion ||
-      state.diceQuestion ||
-      state.shareQuestion ||
-      ''
-    );
+  function currentQuestionText(preferredScope = 'all') {
+    const tarotQ = state.tarotQuestion || (state.tarot && state.tarot.question) || '';
+    const yijingQ = state.yijingQuestion || '';
+    const diceQ = state.diceQuestion || (state.dice && state.dice.question) || '';
+    const draftQ = state.reportDraft.question || '';
+    const reportQ = (state.report && state.report.question) || '';
+    let chosen = '';
+    if (preferredScope === 'tarot') chosen = tarotQ || draftQ || reportQ;
+    else if (preferredScope === 'yijing') chosen = yijingQ || draftQ || reportQ;
+    else if (preferredScope === 'dice') chosen = diceQ || draftQ || reportQ;
+    else chosen = draftQ || tarotQ || yijingQ || diceQ || reportQ || state.shareQuestion || '';
+    return Share.sanitizeQuestion(chosen);
   }
 
   function currentRelationInfo() {
@@ -1489,7 +1506,7 @@
               ? { dice: state.dice }
               : { tarot: state.tarot, yijing: state.yijing, bazi: state.bazi, mbti: state.mbti, dice: state.dice };
     const payload = Share.fromSession(session);
-    const q = currentQuestionText();
+    const q = currentQuestionText(scope);
     const rel = currentRelationInfo();
     return Share.buildModel(payload, SHARE_DEPS, {
       question: q,
@@ -1626,12 +1643,13 @@
     </div>`;
   }
 
-  function resultActionsHTML() {
+  function resultActionsHTML(opts = {}) {
     return `<div class="gacha-actions">
       <button class="btn btn--small btn--primary" type="button" data-action="share-card-direct">${icon('share')}直接分享卡片</button>
-      <button class="btn btn--small" type="button" data-action="save-card-to-vault">${icon('vault')}收入卡牌仓库</button>
+      ${opts.inVault ? '' : `<button class="btn btn--small" type="button" data-action="save-card-to-vault">${icon('vault')}收入卡牌仓库</button>`}
       <button class="btn btn--small" type="button" data-action="copy-result-link">${icon('copy')}复制分享链接</button>
       <button class="btn btn--small" type="button" data-action="save-result-image">${icon('save')}保存高清卡片</button>
+      ${opts.showClose ? `<button class="btn btn--small btn--quiet" type="button" data-modal-close>收起</button>` : ''}
     </div>`;
   }
 
@@ -1668,7 +1686,7 @@
         ${renderResultCard(model, { animate: true, id: 'gacha-card-modal', showQuestion: state.shareIncludeQuestion, showRelation: state.shareIncludeRelation })}
         ${renderSharePrivacyControl(model)}
       </div>`,
-      footer: resultActionsHTML(),
+      footer: resultActionsHTML({ showClose: true }),
       narrow: true
     });
   }
@@ -2240,7 +2258,7 @@
       subtitle: '手机长按卡片即可转发微信；电脑点击下载或复制链接',
       content: `<div class="gacha-image-preview"><img src="${dataUrl}" alt="镭射卡片：${esc(model.title)}"></div>
         <p class="share-privacy-box__preview mt-8" style="text-align:center">${esc(shareText)}</p>`,
-      footer: `<button class="btn btn--small" type="button" data-action="copy-result-link">${icon('copy')}复制分享链接</button><a class="btn btn--small btn--primary" href="${dataUrl}" download="${esc(filename)}">${icon('save')}下载镭射卡片</a>`,
+      footer: `<button class="btn btn--small btn--quiet" type="button" data-modal-close>收起</button><button class="btn btn--small" type="button" data-action="copy-result-link">${icon('copy')}复制分享链接</button><a class="btn btn--small btn--primary" href="${dataUrl}" download="${esc(filename)}">${icon('save')}下载镭射卡片</a>`,
       narrow: true
     });
   }
@@ -2268,10 +2286,11 @@
      --------------------------------------------------------------------- */
   function reportDefaults() {
     const prefs = Memory.getAuthorized();
+    const carriedQuestion = state.reportDraft.question || state.tarotQuestion || state.yijingQuestion || state.diceQuestion || '';
     return {
       style: state.reportDraft.style || (prefs && prefs.style) || 'rational',
       length: state.reportDraft.length || (prefs && prefs.length) || 'standard',
-      question: state.reportDraft.question || ''
+      question: carriedQuestion
     };
   }
 
@@ -2627,7 +2646,7 @@
     const saveVaultCheck = document.getElementById('save-to-vault');
     let vaulted = false;
     if (saveVaultCheck && saveVaultCheck.checked) {
-      const model = state.shareModel || buildSessionModel('all');
+      const model = state.shareModel || buildSessionModel(report.scope || 'all');
       if (model) {
         vaulted = saveModelToVault(model, { sourceType: 'report' });
       }
@@ -2854,12 +2873,13 @@
           <div class="source-item"><span class="source-item__num">肆</span><div><h4>MBTI 与星骰 · 心理与现代占星镜像</h4><p>MBTI 十六型人格与 4 题直觉快测用于观察日常认知偏好；星骰（行星 × 星座 × 宫位）用于轻量灵感投射与自我觉察。</p></div></div>
           <div class="source-item"><span class="source-item__num">伍</span><div><h4>AI 报告 · 本地模拟</h4><p>当前版本由本地规则与模板生成，不调用外部大模型。DeepSeek 接口以安全代理方式预留，前端不保存 API Key。</p></div></div>
         </div>
-        <h3>三方边界</h3>
+        <h3>阅读边界</h3>
         <ul>
           <li>八字是节律与结构模型，不是人格定论。</li>
           <li>周易是变化与行动模型，不是结果保证；经典文本标注为未经逐字校勘的参考本。</li>
-          <li>塔罗是图像与投射模型，不是事实核查。</li>
-          <li>三种体系不能被合成一个「科学预测分数」。</li>
+          <li>塔罗与星骰是象征与直觉投射模型，不是事实核查或确定预言。</li>
+          <li>MBTI 用于观察日常信息与决策偏好，不限定能力或成长方向。</li>
+          <li>不同文化与心理体系不能被合成一个「科学预测分数」。</li>
         </ul>
       </div>`,
       footer: `<button class="btn btn--small btn--primary" type="button" data-modal-close>知道了</button>`
@@ -3005,6 +3025,7 @@
     state.tarotPicked = [];
     state.tarot = null;
     state.tarotSample = false;
+    state.tarotDeckOpen = true;
     renderCurrent({ preserveScroll: true });
     showToast('78 张塔罗牌已重新洗牌展开，请亲手点选。', 'info');
   }
@@ -3023,10 +3044,11 @@
       invalidateReportForNewSources();
       state.tarot = buildTarotDrawFromPicks(state.tarotPicked.slice(0, spread.count), state.tarotSpread);
       state.tarotSample = false;
+      state.tarotDeckOpen = false;
       state.tarotRevealing = true;
       renderCurrent({ preserveScroll: true });
       revealDrawnCards();
-      showToast(`你亲手抽定了${spread.label}！可点击牌面看详义或生成镭射卡片。`);
+      showToast(`你亲手抽定了${spread.label}！牌背已自动收起，点击牌面可看详义。`);
     } else {
       const nextPos = spread.positions[state.tarotPicked.length];
       renderCurrent({ preserveScroll: true });
@@ -3101,13 +3123,15 @@
     state.tarotTimer = setTimeout(() => {
       invalidateReportForNewSources();
       state.tarot = Tarot.drawSpread(state.tarotSpread, Math.random);
+      state.tarot.question = state.tarotQuestion.trim().slice(0, 160);
       state.tarotPicked = state.tarot.cards.map((c) => c.cardId);
       state.tarotSample = false;
+      state.tarotDeckOpen = false;
       state.tarotDrawing = false;
       state.tarotRevealing = true;
       renderCurrent({ preserveScroll: true });
       revealDrawnCards();
-      showToast('牌阵已落定。点击任意牌面查看完整牌义。');
+      showToast('牌阵已落定。牌背已自动收起，点击任意牌面查看完整牌义。');
     }, 900);
   }
 
@@ -3162,7 +3186,7 @@
     const defaults = reportDefaults();
     const preferences = Memory.getAuthorized();
     if (preferences) preferences.authorized = true;
-    const question = currentQuestionText() || `关于本次「${item.label}」的结果，我此刻最值得看见什么？`;
+    const question = currentQuestionText(moduleKey) || `关于本次「${item.label}」的结果，我此刻最值得看见什么？`;
     const report = await AIReport.generate(Object.assign({
       scope: moduleKey,
       question,
@@ -3412,6 +3436,7 @@
       state.tarotSpread = spread.dataset.spread;
       state.tarotPicked = [];
       state.tarot = null;
+      state.tarotDeckOpen = true;
       renderCurrent({ preserveScroll: true });
       return;
     }
@@ -3575,6 +3600,10 @@
         break;
       case 'cast-yijing': handleCastYijing(); break;
       case 'shake-lots': handleShakeLots(); break;
+      case 'toggle-tarot-deck':
+        state.tarotDeckOpen = !state.tarotDeckOpen;
+        renderCurrent({ preserveScroll: true });
+        break;
       case 'shuffle-tarot-deck': handleShuffleTarotDeck(); break;
       case 'draw-tarot': handleDrawTarot(); break;
       case 'roll-dice': handleRollDice(); break;
@@ -3697,6 +3726,8 @@
       if (count) count.textContent = `${event.target.value.length} / 1000`;
     } else if (event.target.id === 'cast-question-input') {
       state.yijingQuestion = event.target.value;
+    } else if (event.target.id === 'tarot-question-input') {
+      state.tarotQuestion = event.target.value;
     } else if (event.target.id === 'bazi-relation-note') {
       state.baziForm.relationNote = event.target.value;
     } else if (event.target.id === 'dice-question') {
