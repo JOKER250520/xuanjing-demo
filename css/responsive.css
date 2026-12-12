@@ -19,7 +19,7 @@
   .brand__name { font-size: 22px; }
   .brand__mark { flex-basis: 48px; }
   .brand__mark img { width: 48px; height: 48px; }
-  .nav__item { grid-template-columns: 19px 25px 1fr 7px; gap: 7px; padding: 0 8px; }
+  .nav__item { grid-template-columns: 25px 1fr 7px; gap: 7px; padding: 0 8px; }
   .nav__label { font-size: 11.5px; }
   .hero__title { font-size: clamp(46px, 5.8vw, 76px); }
   .hero__visual { min-height: 460px; }
@@ -47,7 +47,7 @@
   .brand__name { font-size: 25px; }
   .brand__mark { flex-basis: 54px; }
   .brand__mark img { width: 54px; height: 54px; }
-  .nav__item { grid-template-columns: 22px 28px 1fr 8px; gap: 8px; padding: 0 10px; }
+  .nav__item { grid-template-columns: 28px 1fr 8px; gap: 8px; padding: 0 10px; }
   .nav__label { font-size: 12.5px; }
   .menu-toggle { display: inline-flex; }
   .drawer-backdrop { display: block; }
@@ -410,4 +410,203 @@
   .badge { font-size: 10px; }
   .report-question::before { font-size: 10px; }
   .radar-value { font-size: 9px; }
+}
+
+
+/* ==========================================================================
+   手机屏幕深度适配（防横向溢出、触控友好、组件节奏对齐）
+   ========================================================================== */
+html, body {
+  overflow-x: clip;
+}
+
+.home-start-box__rel {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.home-sample-chips .chip {
+  white-space: normal;
+  text-align: left;
+  height: auto;
+  line-height: 1.45;
+  padding: 6px 12px;
+}
+
+@media (max-width: 760px) {
+  .hero__visual {
+    min-height: 320px;
+    overflow: hidden;
+  }
+  .hero__orbit { width: 260px; height: 260px; }
+  .hero__halo { width: 280px; height: 280px; }
+  .hero-card { width: min(58%, 240px); }
+
+  .home-start-box {
+    padding: 16px 14px;
+    margin-top: 16px;
+  }
+  .home-start-box input[type="text"] {
+    font-size: 16px; /* 防止 iOS Safari 聚焦输入框时自动缩放页面 */
+  }
+  .home-start-box__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .home-start-box__actions .btn--primary {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+  .home-start-box__actions .btn {
+    justify-content: center;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .home-flow-steps {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .view-tabs {
+    display: flex;
+    width: 100%;
+  }
+  .view-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+
+  .tarot-picker-panel { padding: 16px 14px; }
+  .tarot-picker-controls {
+    width: 100%;
+    align-items: stretch;
+  }
+  .tarot-picker-controls .spread-toggle {
+    display: flex;
+    width: 100%;
+  }
+  .tarot-picker-controls .spread-option {
+    flex: 1;
+    text-align: center;
+  }
+  .tarot-picker-btns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .tarot-picker-btns .btn {
+    padding: 0 8px;
+    font-size: 11.5px;
+    justify-content: center;
+  }
+  .tarot-78-deck {
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 5px;
+    padding: 10px;
+    max-height: 290px;
+  }
+  .tarot-slots {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 8px;
+  }
+
+  .bazi-import-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px 14px;
+  }
+  .bazi-import-bar__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .bazi-import-bar__actions .btn--primary {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .dice-desk, .dice-reading-panel { padding: 18px 14px; }
+  .dice-trio { gap: 8px; margin: 16px 0; }
+  .astro-die { padding: 14px 6px 12px; border-radius: 14px; }
+  .astro-die__sym { font-size: 32px; }
+  .astro-die strong { font-size: 14px; }
+  .astro-die small { font-size: 10.5px; }
+
+  .vault-summary-bar { padding: 14px; gap: 12px; }
+  .vault-stats { gap: 14px; }
+  .vault-stats strong { font-size: 22px; }
+
+  .report-materials { padding: 16px 14px; }
+  .primary-action-card { padding: 16px 14px; }
+  .primary-action-card h4 { font-size: 18px; }
+  .primary-action-card p { font-size: 13.5px; }
+
+  .gacha-card { max-width: 100%; }
+  .modal__foot { flex-wrap: wrap; }
+  .modal__foot .gacha-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .modal__foot .gacha-actions .btn {
+    justify-content: center;
+    padding: 0 10px;
+  }
+  .modal__foot .gacha-actions .btn--primary {
+    grid-column: 1 / -1;
+  }
+
+  /* 防止 iOS 聚焦表单输入框时自动缩放 */
+  input[type="text"], input[type="search"], input[type="date"], select, textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero__visual { min-height: 270px; }
+  .hero__orbit { width: 220px; height: 220px; }
+  .hero__halo { width: 240px; height: 240px; }
+  .hero-card { width: min(56%, 200px); }
+
+  .relation-pill {
+    font-size: 12px;
+    padding: 6px 11px;
+  }
+
+  .tarot-picker-btns {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tarot-picker-btns .btn:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .vault-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .vault-card { padding: 10px; }
+
+  .compose-orbit--five .compose-node--p1 { top: -14px; left: 50%; transform: translateX(-50%); }
+  .compose-orbit--five .compose-node--p2 { top: 52px; right: -8px; }
+  .compose-orbit--five .compose-node--p3 { bottom: 2px; right: 12px; }
+  .compose-orbit--five .compose-node--p4 { bottom: 2px; left: 12px; }
+  .compose-orbit--five .compose-node--p5 { top: 52px; left: -8px; }
+
+  .draw-summary__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .draw-summary__actions .btn--primary {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  .draw-summary__actions .btn {
+    justify-content: center;
+  }
 }

@@ -386,6 +386,14 @@
   /* ---------------------------------------------------------------------
      Home
      --------------------------------------------------------------------- */
+  function syncHomeQuestion(raw) {
+    const q = String(raw || '').slice(0, 200);
+    state.reportDraft.question = q;
+    state.tarotQuestion = q.slice(0, 160);
+    state.yijingQuestion = q.slice(0, 160);
+    state.diceQuestion = q.slice(0, 120);
+  }
+
   function renderHome() {
     const now = new Date();
     const todayHex = Yijing.daily(now);
@@ -396,22 +404,41 @@
     const memory = Memory.summarize();
     const memoryData = Memory.getAll();
     const readyCount = sourceStatus().filter((s) => s.ready).length;
+    const currentQ = state.reportDraft.question || state.tarotQuestion || state.yijingQuestion || state.diceQuestion || '';
+    const samplePrompts = [
+      '最近要不要调整学习或工作计划？',
+      '一件事反复犹豫，我到底在担心什么？',
+      '这段关系里卡住了，我需要看清什么？',
+      '最近有点内耗，想理清接下来的节奏'
+    ];
 
     return `<div class="view home-view">
       <section class="hero">
         <div class="hero__copy">
-          <div class="hero__kicker">东方智慧 · 西方象征 · 心理镜像</div>
-          <h1 class="hero__title"><span>在符号之间</span><em>看见自己</em></h1>
-          <p class="hero__lead">汇集<strong>八字</strong>、<strong>周易</strong>、<strong>塔罗</strong>、<strong>MBTI</strong> 与<strong>星骰</strong>五面镜子。任意单测或自由组合，全部在浏览器本地完成。</p>
-          <div class="hero__actions">
-            <button class="btn btn--primary btn--lg" type="button" data-nav="tarot">${icon('sparkle')}先抽一张塔罗</button>
-            <button class="btn btn--ghost btn--lg" type="button" data-nav="report">${icon('report')}${readyCount ? `融合报告（已就绪 ${readyCount} 项）` : '进入融合报告'}</button>
-          </div>
-          <div class="hero__meta">
-            <div class="hero__meta-item"><b>05</b><span>探索视角</span></div>
-            <div class="hero__meta-item"><b>64</b><span>周易卦象</span></div>
-            <div class="hero__meta-item"><b>78</b><span>塔罗牌面</span></div>
-            <div class="hero__meta-item"><b>100%</b><span>纯本地运行</span></div>
+          <div class="hero__kicker">文化探索 · 象征反思 · 本地运行</div>
+          <h1 class="hero__title"><span>围绕一个具体问题</span><em>整理你的思路</em></h1>
+          <p class="hero__lead">玄境 25 帮你借助不同文化象征视角观察当下，形成值得继续追问的问题和一个可尝试的小行动。</p>
+
+          <div class="home-start-box">
+            <div class="home-start-box__rel">
+              <span class="home-start-box__label">探索对象 / 关系<span>全局同步</span></span>
+              <div class="relation-pills" role="group" aria-label="选择探索对象或关系">
+                ${RELATION_OPTIONS.map((r) => `<button class="relation-pill ${state.baziForm.relation === r.key ? 'is-active' : ''} ${r.key === 'crush' ? 'is-crush' : ''}" type="button" data-bazi-relation="${r.key}">${esc(r.label)}</button>`).join('')}
+              </div>
+            </div>
+            <label class="home-start-box__label mt-12" for="home-question-input">第一步 · 写下你此刻想梳理的问题<span>可选</span></label>
+            <input id="home-question-input" type="text" maxlength="160" placeholder="例如：最近要不要调整学习计划？" value="${esc(currentQ)}">
+            <div class="home-sample-chips" role="group" aria-label="常见探索问题">
+              ${samplePrompts.map((p) => `<button class="chip chip--click" type="button" data-home-sample="${esc(p)}">${esc(p)}</button>`).join('')}
+            </div>
+            <div class="home-start-box__actions">
+              <button class="btn btn--primary" type="button" data-start-flow="tarot">${icon('tarot')}从塔罗开始（推荐）</button>
+              <button class="btn btn--ghost" type="button" data-start-flow="yijing">${icon('yijing')}从周易开始</button>
+              <button class="btn btn--ghost" type="button" data-nav="report">${icon('report')}${readyCount ? `AI 融合报告 (${readyCount})` : 'AI 融合报告'}</button>
+            </div>
+            <div class="home-flow-steps" aria-label="核心体验流程">
+              <span>01 写下问题</span><i>→</i><span>02 选一种方式</span><i>→</i><span>03 抽取 / 测算</span><i>→</i><span>04 读 AI 融合报告</span>
+            </div>
           </div>
         </div>
         <div class="hero__visual" aria-label="玄境 25 主视觉，Joker 25 塔罗牌">
@@ -422,6 +449,70 @@
             <figcaption><span><strong>JOKER 25</strong>ORIGINAL TAROT MOTIF</span><span>XXII / 25</span></figcaption>
           </figure>
           <div class="hero__stamp">玄境<br>XXV</div>
+        </div>
+      </section>
+
+      <section aria-labelledby="portal-heading">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">RECOMMENDED START / 推荐起点</span>
+            <h2 id="portal-heading">先用一种方式看清当下</h2>
+          </div>
+          <p>塔罗与周易最适合带着一个具体问题快速开启反思，完成后可直接生成 AI 融合报告。</p>
+        </div>
+        <div class="portal-grid portal-grid--compact">
+          <button class="portal portal--tarot portal--half" type="button" data-start-flow="tarot">
+            <div class="portal__top"><span class="portal__num">推荐起点 · 01</span><span class="portal__icon">${icon('tarot')}</span></div>
+            <div class="portal__body">
+              <h3>塔罗七十八牌</h3>
+              <p>亲手抽取单张或三张牌阵，借牌面意象照见此刻的情绪、处境与盲点。</p>
+            </div>
+            <div class="portal__foot"><span class="link-arrow">亲手抽牌 ${icon('arrow')}</span></div>
+          </button>
+          <button class="portal portal--yijing portal--half" type="button" data-start-flow="yijing">
+            <div class="portal__top"><span class="portal__num">推荐起点 · 02</span><span class="portal__icon">${icon('yijing')}</span></div>
+            <div class="portal__body">
+              <h3>周易六十四卦</h3>
+              <p>静心自选灵签或三枚铜钱起卦，从本卦、动爻与变卦看清变化与进退节奏。</p>
+            </div>
+            <div class="portal__foot"><span class="link-arrow">起卦探索 ${icon('arrow')}</span></div>
+          </button>
+          <button class="portal portal--wide" type="button" data-nav="report">
+            <div class="portal__body">
+              <span class="portal__eyebrow">AI FUSION REPORT</span>
+              <h3>AI 融合报告工作台</h3>
+              <p>任意完成 1 项探索即可生成结构化反思报告，多项自动对照交集与分歧，落到一个可尝试的小行动。</p>
+              <div class="portal__wide-cta"><span class="btn btn--primary">进入 AI 融合报告 ${icon('arrow')}</span><span class="badge badge--live">${readyCount ? `已就绪 ${readyCount} / 5` : '纯本地运行'}</span></div>
+            </div>
+            <div class="portal__bigmark">25</div>
+          </button>
+        </div>
+      </section>
+
+      <section class="more-mirrors-section" aria-labelledby="more-mirrors-heading">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">MORE PERSPECTIVES / 深入探索</span>
+            <h2 id="more-mirrors-heading">换个视角补充观察</h2>
+          </div>
+          <p>想从更长期的节律、性格惯性或轻量直觉补充线索时，可以继续叠加以下视角。</p>
+        </div>
+        <div class="more-mirrors-grid">
+          <button class="mini-portal" type="button" data-nav="bazi">
+            <span class="mini-portal__icon">${icon('bazi')}</span>
+            <div class="mini-portal__copy"><strong>生辰八字</strong><span>从四柱五行与关系视角看长期节律（时间选填）</span></div>
+            ${icon('chevron')}
+          </button>
+          <button class="mini-portal" type="button" data-nav="mbti">
+            <span class="mini-portal__icon">${icon('mbti')}</span>
+            <div class="mini-portal__copy"><strong>MBTI 十六人格</strong><span>30 秒四维快测或直接选型，辨认决策惯性</span></div>
+            ${icon('chevron')}
+          </button>
+          <button class="mini-portal" type="button" data-start-flow="dice">
+            <span class="mini-portal__icon">${icon('dice')}</span>
+            <div class="mini-portal__copy"><strong>星骰占星</strong><span>行星 × 星座 × 宫位三骰即掷，捕捉轻量灵感</span></div>
+            ${icon('chevron')}
+          </button>
         </div>
       </section>
 
@@ -450,67 +541,6 @@
         </button>
       </section>
 
-      <section aria-labelledby="portal-heading">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">FIVE MIRRORS</span>
-            <h2 id="portal-heading">选择一个入口</h2>
-          </div>
-          <p>每个模块均可独立出专属报告，也可任意组合汇入融合报告。</p>
-        </div>
-        <div class="portal-grid portal-grid--compact">
-          <button class="portal portal--bazi" type="button" data-nav="bazi">
-            <div class="portal__top"><span class="portal__num">01 / BAZI</span><span class="portal__icon">${icon('bazi')}</span></div>
-            <div class="portal__body">
-              <h3>生辰八字</h3>
-              <p>四柱干支、五行节律与关系互动视角，出生时间选填。</p>
-            </div>
-            <div class="portal__foot"><span class="link-arrow">生成排盘 ${icon('arrow')}</span></div>
-          </button>
-          <button class="portal portal--yijing" type="button" data-nav="yijing">
-            <div class="portal__top"><span class="portal__num">02 / YIJING</span><span class="portal__icon">${icon('yijing')}</span></div>
-            <div class="portal__body">
-              <h3>周易六十四卦</h3>
-              <p>静心自选灵签或铜钱起卦，观本卦、动爻与变卦。</p>
-            </div>
-            <div class="portal__foot"><span class="link-arrow">进入卦境 ${icon('arrow')}</span></div>
-          </button>
-          <button class="portal portal--tarot" type="button" data-nav="tarot">
-            <div class="portal__top"><span class="portal__num">03 / TAROT</span><span class="portal__icon">${icon('tarot')}</span></div>
-            <div class="portal__body">
-              <h3>塔罗七十八牌</h3>
-              <p>78 张牌背展开亲手抽选，支持正逆位与 3D 镭射卡面。</p>
-            </div>
-            <div class="portal__foot"><span class="link-arrow">亲手抽牌 ${icon('arrow')}</span></div>
-          </button>
-          <button class="portal portal--mbti portal--half" type="button" data-nav="mbti">
-            <div class="portal__top"><span class="portal__num">04 / MBTI</span><span class="portal__icon">${icon('mbti')}</span></div>
-            <div class="portal__body">
-              <h3>MBTI 十六人格</h3>
-              <p>30 秒四维直觉快测或直接选型，照见决策惯性。</p>
-            </div>
-            <div class="portal__foot"><span class="link-arrow">选定镜像 ${icon('arrow')}</span></div>
-          </button>
-          <button class="portal portal--dice portal--half" type="button" data-nav="dice">
-            <div class="portal__top"><span class="portal__num">05 / ASTRO DICE</span><span class="portal__icon">${icon('dice')}</span></div>
-            <div class="portal__body">
-              <h3>星骰占星</h3>
-              <p>行星 × 星座 × 宫位三骰即掷，轻量捕捉当下线索。</p>
-            </div>
-            <div class="portal__foot"><span class="link-arrow">投掷星骰 ${icon('arrow')}</span></div>
-          </button>
-          <button class="portal portal--wide" type="button" data-nav="report">
-            <div class="portal__body">
-              <span class="portal__eyebrow">THE FUSION REPORT</span>
-              <h3>将已测视角，编成一份融合报告</h3>
-              <p>任意 1 项起即可生成，多项自动并置异同，给出综合反思与可执行建议。</p>
-              <div class="portal__wide-cta"><span class="btn btn--primary">进入报告工作台 ${icon('arrow')}</span><span class="badge badge--live">${readyCount ? `已就绪 ${readyCount} / 5` : '本地模拟'}</span></div>
-            </div>
-            <div class="portal__bigmark">25</div>
-          </button>
-        </div>
-      </section>
-
       <section class="home-lower">
         <div class="panel recent-panel">
           <div class="section-head" style="margin-bottom:12px">
@@ -524,7 +554,7 @@
               <span class="recent-item__main"><strong>${esc(item.title)}</strong><span>${item.questionRedacted ? '提问已隐藏' : '含提问'} · ${reportStyleLabel(item.style)}</span></span>
               ${icon('chevron')}
             </button>`;
-          }).join('')}</div>` : `<div class="recent-empty">暂无保存的报告。完成任意一项测算后即可生成并保存。<br><button class="text-button mt-8" type="button" data-nav="report">去生成第一份 ${icon('arrow')}</button></div>`}
+          }).join('')}</div>` : `<div class="recent-empty">暂无保存的报告。完成一次抽取后，即可在 AI 融合报告页确认保存。<br><button class="text-button mt-8" type="button" data-nav="report">去生成第一份 ${icon('arrow')}</button></div>`}
         </div>
         <div class="panel memory-teaser">
           <div>
@@ -2343,9 +2373,9 @@
     const orbitLabels = { bazi: '八字', yijing: '周易', tarot: '塔罗', mbti: 'MBTI', dice: '星骰' };
     return `<div class="view">
       ${pageHead({
-        eyebrow: 'FUSION REPORT / 融合报告',
-        title: '把已测视角，<em>编成一份报告</em>',
-        description: '任意 1 项起即可生成专属解读，多项自动并置比较。全部由本地规则引擎生成。',
+        eyebrow: 'AI FUSION REPORT / AI 融合报告',
+        title: 'AI 融合报告<em>工作台</em>',
+        description: '围绕你的问题整理已测素材，形成反思角度、值得追问的问题和一个可尝试的小行动。',
         badge: `已就绪 ${readyCount} / 5 项`
       })}
       <div class="report-builder">
@@ -2439,9 +2469,33 @@
     </div>`;
   }
 
+  function renderReportMaterials(report) {
+    if (!report || !report.sources) return '';
+    const entries = Object.values(report.sources).filter(Boolean);
+    if (!entries.length) return '';
+    return `<section class="report-materials" aria-label="本次素材">
+      <div class="report-materials__head">
+        <div>
+          <span class="eyebrow">01 / MATERIALS</span>
+          <h2>本次素材</h2>
+        </div>
+        <span class="badge">象征反思素材 · 非确定预测</span>
+      </div>
+      <div class="report-materials__grid">
+        ${entries.map((item) => `<div class="report-material-item">
+          <span class="report-material-item__label">${esc(item.label || '')}</span>
+          <strong class="report-material-item__val">${esc(item.summary || '')}</strong>
+        </div>`).join('')}
+      </div>
+    </section>`;
+  }
+
   function renderReportDocument(report) {
     const dt = formatDateTime(report.createdAt);
     const sourceCount = report.sources ? Object.values(report.sources).filter(Boolean).length : 0;
+    const actions = Array.isArray(report.actions) ? report.actions : [];
+    const primaryAction = actions[0] || null;
+    const extraActions = actions.slice(1);
     return `<article class="report-sheet" id="report-sheet">
       <header class="report-cover">
         <div class="report-cover__top">
@@ -2458,14 +2512,16 @@
         <div class="report-cover__meta">
           <div class="report-meta-item"><span>GENERATED</span><strong>${dt.full}</strong></div>
           <div class="report-meta-item"><span>STYLE</span><strong>${esc(report.styleLabel || reportStyleLabel(report.style))} · ${esc(report.lengthLabel || reportLengthLabel(report.length))}</strong></div>
-          <div class="report-meta-item"><span>SOURCES</span><strong>${sourceCount} 套文化体系</strong></div>
+          <div class="report-meta-item"><span>SOURCES</span><strong>${sourceCount} 项探索素材</strong></div>
           <div class="report-meta-item"><span>ENGINE</span><strong>${esc(report.engineLabel || '本地模拟 AI')}</strong></div>
         </div>
         ${report.isSample ? `<div class="compare-extra" style="margin-top:16px">本报告包含一套明确标注的示例数据，仅用于展示完整流程。示例结果不代表任何真实个人的排盘、起卦或抽牌。</div>` : ''}
       </header>
 
+      ${renderReportMaterials(report)}
+
       <section class="report-opening">
-        <span class="eyebrow">${esc((report.opening && report.opening.eyebrow) || 'THREE MIRRORS')}</span>
+        <span class="eyebrow">${esc((report.opening && report.opening.eyebrow) || 'SYMBOLIC MIRROR')}</span>
         ${(report.opening && report.opening.paragraphs ? report.opening.paragraphs : []).map((p) => `<p>${esc(p)}</p>`).join('')}
         ${report.opening && report.opening.chips && report.opening.chips.length ? `<div class="chip-row">${chipHTML(report.opening.chips)}</div>` : ''}
       </section>
@@ -2474,7 +2530,7 @@
         <div class="report-section__marker">
           <span class="report-section__index">${esc(section.index || '')}</span>
           <h2>${esc(section.title)}</h2>
-          <span class="eyebrow">${esc(section.eyebrow || '')}</span>
+          <span class="eyebrow">SYMBOLIC PERSPECTIVE · 象征反思</span>
         </div>
         <div class="report-section__body">
           <div class="report-kicker">${esc(section.kicker || '')}</div>
@@ -2489,22 +2545,34 @@
 
       <section class="report-reflection">
         <span class="eyebrow">REFLECTION / 留给你自己</span>
-        <h2 style="font-family:var(--font-serif);font-size:28px;font-weight:400;margin-top:6px">综合反思</h2>
-        <p class="report-reflection__intro">${esc(report.reflectionIntro || '把解释放下之后，留几个问题给你自己。')}</p>
+        <h2 style="font-family:var(--font-serif);font-size:28px;font-weight:400;margin-top:6px">值得追问的问题</h2>
+        <p class="report-reflection__intro">${esc(report.reflectionIntro || '把解释放下之后，把注意力放回你自己的真实处境。')}</p>
         <div class="reflection-list">
           ${(report.reflection || []).map((q) => `<div class="reflection-item"><p>${esc(q)}</p></div>`).join('')}
         </div>
       </section>
 
       <section class="report-actions">
-        <span class="eyebrow">NEXT STEPS / 可执行建议</span>
-        <h2 style="font-family:var(--font-serif);font-size:28px;font-weight:400;margin-top:6px">把象征带回现实</h2>
-        <div class="action-grid">
-          ${(report.actions || []).map((a, i) => `<article class="action-card">
-            <div class="action-card__top"><span class="action-card__num">0${i + 1}</span><span class="action-card__time">${esc(a.timeframe || '')}</span></div>
-            <h4>${esc(a.title)}</h4><p>${esc(a.body)}</p><small>${esc(a.source || '综合反思')}</small>
-          </article>`).join('')}
-        </div>
+        <span class="eyebrow">ONE SMALL STEP / 可自行决定是否尝试</span>
+        <h2 style="font-family:var(--font-serif);font-size:28px;font-weight:400;margin-top:6px">一个小行动</h2>
+        ${primaryAction ? `<article class="primary-action-card">
+          <div class="primary-action-card__top">
+            <span class="badge badge--live">优先尝试</span>
+            <span class="action-card__time">${esc(primaryAction.timeframe || '接下来 48 小时')}</span>
+          </div>
+          <h4>${esc(primaryAction.title)}</h4>
+          <p>${esc(primaryAction.body)}</p>
+          <small>来源：${esc(primaryAction.source || '综合反思')} · 你可以自行决定是否尝试这一步</small>
+        </article>` : ''}
+        ${extraActions.length ? `<details class="more-actions mt-16">
+          <summary>查看更多备选行动（${extraActions.length} 项） <span>${icon('chevron')}</span></summary>
+          <div class="action-grid mt-12">
+            ${extraActions.map((a, i) => `<article class="action-card">
+              <div class="action-card__top"><span class="action-card__num">0${i + 2}</span><span class="action-card__time">${esc(a.timeframe || '')}</span></div>
+              <h4>${esc(a.title)}</h4><p>${esc(a.body)}</p><small>${esc(a.source || '综合反思')}</small>
+            </article>`).join('')}
+          </div>
+        </details>` : ''}
       </section>
 
       <footer class="report-closing">
@@ -2528,7 +2596,7 @@
       : [{ key: 'bazi', label: '八字' }, { key: 'yijing', label: '周易' }, { key: 'tarot', label: '塔罗' }];
     const axesRows = (compare.axes || []).filter((a) => a && a.lens);
     return `<section class="report-compare">
-      <div class="report-compare__head"><div><span class="eyebrow">DIALOGUE / 异同比较</span><h2>${esc(compare.title || '多视角的异同')}</h2></div><span class="badge">NO SYNTHETIC SCORE</span></div>
+      <div class="report-compare__head"><div><span class="eyebrow">DIALOGUE / 交集与分歧</span><h2>不同视角的交集与分歧</h2></div><span class="badge">NO SYNTHETIC SCORE</span></div>
       <p class="report-compare__intro">${esc(compare.intro || '')}</p>
       ${compare.sharedLabels && compare.sharedLabels.length ? `<div class="chip-row mt-16">${compare.sharedLabels.map((l) => `<span class="chip chip--gold">${esc(l)}</span>`).join('')}</div>` : ''}
       <div class="compare-cards">
@@ -2548,6 +2616,12 @@
     lines.push(`问题：${report.questionRedacted ? '（原始提问未保存）' : report.question}`);
     lines.push(`模式：本地模拟 AI · ${report.styleLabel || ''} · ${report.lengthLabel || ''}`);
     lines.push('');
+    const srcItems = report.sources ? Object.values(report.sources).filter(Boolean) : [];
+    if (srcItems.length) {
+      lines.push('【本次素材】');
+      srcItems.forEach((s) => lines.push(`- ${s.label}：${s.summary}`));
+      lines.push('');
+    }
     (report.opening && report.opening.paragraphs || []).forEach((p) => { lines.push(p); lines.push(''); });
     (report.sections || []).forEach((section) => {
       lines.push(`【${section.title}】`);
@@ -2555,15 +2629,15 @@
       lines.push('');
     });
     if (report.compare && report.compare.intro) {
-      lines.push(`【${report.compare.title || '多视角的异同'}】`);
+      lines.push('【不同视角的交集与分歧】');
       lines.push(report.compare.intro || '');
       (report.compare.differences || []).forEach((d) => lines.push(`${d.title}：${d.text}`));
       lines.push('');
     }
-    lines.push('【综合反思】');
+    lines.push('【值得追问的问题】');
     (report.reflection || []).forEach((q, i) => lines.push(`${i + 1}. ${q}`));
     lines.push('');
-    lines.push('【可执行建议】');
+    lines.push('【一个小行动】');
     (report.actions || []).forEach((a, i) => lines.push(`${i + 1}. ${a.title}（${a.timeframe || ''}）：${a.body}`));
     lines.push('');
     lines.push(report.closing || '');
@@ -3171,12 +3245,13 @@
   }
 
   async function handleModuleReport(moduleKey) {
+    const rel = currentRelationInfo();
     const map = {
-      bazi: { ready: Boolean(state.bazi), label: '生辰八字', ctx: { bazi: state.bazi, relation: currentRelationInfo() } },
-      yijing: { ready: Boolean(state.yijing), label: '周易卦象', ctx: { yijing: state.yijing } },
-      tarot: { ready: Boolean(state.tarot), label: '塔罗牌阵', ctx: { tarot: state.tarot } },
-      mbti: { ready: Boolean(state.mbti), label: 'MBTI 人格', ctx: { mbti: state.mbti } },
-      dice: { ready: Boolean(state.dice), label: '星骰占星', ctx: { dice: state.dice } }
+      bazi: { ready: Boolean(state.bazi), label: '生辰八字', ctx: { bazi: state.bazi, relation: rel } },
+      yijing: { ready: Boolean(state.yijing), label: '周易卦象', ctx: { yijing: state.yijing, relation: rel } },
+      tarot: { ready: Boolean(state.tarot), label: '塔罗牌阵', ctx: { tarot: state.tarot, relation: rel } },
+      mbti: { ready: Boolean(state.mbti), label: 'MBTI 人格', ctx: { mbti: state.mbti, relation: rel } },
+      dice: { ready: Boolean(state.dice), label: '星骰占星', ctx: { dice: state.dice, relation: rel } }
     };
     const item = map[moduleKey];
     if (!item || !item.ready) {
@@ -3421,6 +3496,31 @@
      Global events
      --------------------------------------------------------------------- */
   document.addEventListener('click', async (event) => {
+    const homeSample = event.target.closest('[data-home-sample]');
+    if (homeSample) {
+      const q = homeSample.dataset.homeSample || '';
+      syncHomeQuestion(q);
+      const input = document.getElementById('home-question-input');
+      if (input) {
+        input.value = q;
+        input.focus();
+      }
+      return;
+    }
+
+    const startFlow = event.target.closest('[data-start-flow]');
+    if (startFlow) {
+      const input = document.getElementById('home-question-input');
+      if (input && input.value.trim()) {
+        syncHomeQuestion(input.value.trim());
+      }
+      const target = startFlow.dataset.startFlow;
+      if (target === 'tarot') state.tarotTab = 'draw';
+      if (target === 'yijing') state.yijingTab = 'cast';
+      navigate(target);
+      return;
+    }
+
     const nav = event.target.closest('[data-nav]');
     if (nav) {
       event.preventDefault();
@@ -3457,7 +3557,14 @@
 
     const baziRel = event.target.closest('[data-bazi-relation]');
     if (baziRel) {
-      state.baziForm.relation = baziRel.dataset.baziRelation;
+      const nextRel = baziRel.dataset.baziRelation;
+      if (state.baziForm.relation !== nextRel) {
+        invalidateReportForNewSources();
+        state.baziForm.relation = nextRel;
+        if (nextRel === 'crush') state.diceTopic = 'crush';
+        else if (nextRel === 'lover') state.diceTopic = 'love';
+        else if (nextRel === 'colleague') state.diceTopic = 'career';
+      }
       renderCurrent({ preserveScroll: true });
       return;
     }
@@ -3724,6 +3831,8 @@
       state.reportDraft.question = event.target.value;
       const count = document.getElementById('question-count');
       if (count) count.textContent = `${event.target.value.length} / 1000`;
+    } else if (event.target.id === 'home-question-input') {
+      syncHomeQuestion(event.target.value);
     } else if (event.target.id === 'cast-question-input') {
       state.yijingQuestion = event.target.value;
     } else if (event.target.id === 'tarot-question-input') {
